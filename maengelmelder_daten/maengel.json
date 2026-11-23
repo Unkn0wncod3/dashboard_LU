@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "erstellt_am": "2026-11-10T14:28:35.780481+00:00",
+  "erstellt_am": "2026-11-23T07:50:40.932891+00:00",
   "quelle": {
     "system": "Maengelmelder Ludwigshafen",
     "listen_endpunkt": "https://ludwigshafen.maengelmelder.de/bms/list.ajax",
@@ -8,18 +8,18 @@
   },
   "aktualisierung": {
     "modus": "inkrementell",
-    "abgerufen_am": "2026-11-10T14:28:35.780481+00:00",
+    "abgerufen_am": "2026-11-23T07:50:40.932891+00:00",
     "abgerufene_seiten": 1,
-    "vorherige_maengel": 9972,
-    "neue_maengel": 12,
-    "bekannte_ids_im_abruf": 88,
+    "vorherige_maengel": 10179,
+    "neue_maengel": 20,
+    "bekannte_ids_im_abruf": 80,
     "abbruchgrund": "bekannte_id_gefunden"
   },
   "abdeckung": {
     "analysierte_html_seiten": 1,
     "extrahierte_eintraege_vor_deduplizierung": 100,
-    "eindeutige_maengel": 9984,
-    "vom_portal_gemeldete_gesamtzahl": 9982,
+    "eindeutige_maengel": 10199,
+    "vom_portal_gemeldete_gesamtzahl": 10169,
     "vollstaendig": false,
     "hinweis": "Inkrementeller Gesamtbestand; der Abruf endet bei der ersten Seite mit einer bekannten Meldungs-ID."
   },
@@ -27,7 +27,7 @@
     "seiten_mit_feldfehlern": [],
     "doppelte_ids": [
       {
-        "id": "3188859",
+        "id": "3210029",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -36,11 +36,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 13
+          "position": 21
         }
       },
       {
-        "id": "3188833",
+        "id": "3210005",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -49,11 +49,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 14
+          "position": 22
         }
       },
       {
-        "id": "3188801",
+        "id": "3209935",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -62,11 +62,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 15
+          "position": 23
         }
       },
       {
-        "id": "3188719",
+        "id": "3209907",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -75,11 +75,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 16
+          "position": 24
         }
       },
       {
-        "id": "3188691",
+        "id": "3209773",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -88,11 +88,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 17
+          "position": 25
         }
       },
       {
-        "id": "3188567",
+        "id": "3209753",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -101,11 +101,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 18
+          "position": 26
         }
       },
       {
-        "id": "3188555",
+        "id": "3209723",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -114,11 +114,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 19
+          "position": 27
         }
       },
       {
-        "id": "3188427",
+        "id": "3209701",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -127,11 +127,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 20
+          "position": 28
         }
       },
       {
-        "id": "3188383",
+        "id": "3209493",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -140,11 +140,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 21
+          "position": 29
         }
       },
       {
-        "id": "3188331",
+        "id": "3209491",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -153,11 +153,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 22
+          "position": 30
         }
       },
       {
-        "id": "3188307",
+        "id": "3209235",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -166,119 +166,15 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 23
-        }
-      },
-      {
-        "id": "3188301",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 12
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 24
-        }
-      },
-      {
-        "id": "3188179",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 13
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 25
-        }
-      },
-      {
-        "id": "3188177",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 14
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 26
-        }
-      },
-      {
-        "id": "3188101",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 15
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 27
-        }
-      },
-      {
-        "id": "3188095",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 16
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 28
-        }
-      },
-      {
-        "id": "3188059",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 17
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 29
-        }
-      },
-      {
-        "id": "3187709",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 18
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 30
-        }
-      },
-      {
-        "id": "3187707",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 19
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
           "position": 31
         }
       },
       {
-        "id": "3187667",
+        "id": "3209167",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 20
+          "position": 12
         },
         "doppelt": {
           "datei": "seite_1.html",
@@ -287,176 +183,7 @@
         }
       },
       {
-        "id": "3187505",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 21
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 33
-        }
-      },
-      {
-        "id": "3187485",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 1
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 34
-        }
-      },
-      {
-        "id": "3187411",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 2
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 35
-        }
-      },
-      {
-        "id": "3187377",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 3
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 36
-        }
-      },
-      {
-        "id": "3187271",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 4
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 37
-        }
-      },
-      {
-        "id": "3187245",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 5
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 38
-        }
-      },
-      {
-        "id": "3187199",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 6
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 39
-        }
-      },
-      {
-        "id": "3187129",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 7
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 40
-        }
-      },
-      {
-        "id": "3187095",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 8
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 41
-        }
-      },
-      {
-        "id": "3187067",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 9
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 42
-        }
-      },
-      {
-        "id": "3187049",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 10
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 43
-        }
-      },
-      {
-        "id": "3186927",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 11
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 44
-        }
-      },
-      {
-        "id": "3186705",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 12
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 45
-        }
-      },
-      {
-        "id": "3186423",
+        "id": "3209165",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -465,11 +192,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 46
+          "position": 33
         }
       },
       {
-        "id": "3186401",
+        "id": "3209047",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -478,11 +205,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 47
+          "position": 34
         }
       },
       {
-        "id": "3186379",
+        "id": "3208947",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -491,11 +218,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 48
+          "position": 35
         }
       },
       {
-        "id": "3186173",
+        "id": "3208817",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -504,11 +231,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 49
+          "position": 36
         }
       },
       {
-        "id": "3186054",
+        "id": "3208795",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -517,11 +244,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 50
+          "position": 37
         }
       },
       {
-        "id": "3185967",
+        "id": "3208775",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -530,11 +257,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 51
+          "position": 38
         }
       },
       {
-        "id": "3185845",
+        "id": "3208651",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -543,11 +270,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 52
+          "position": 39
         }
       },
       {
-        "id": "3185811",
+        "id": "3208625",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -556,11 +283,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 53
+          "position": 40
         }
       },
       {
-        "id": "3185807",
+        "id": "3208149",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -569,11 +296,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 54
+          "position": 41
         }
       },
       {
-        "id": "3185719",
+        "id": "3207813",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -582,11 +309,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 55
+          "position": 42
         }
       },
       {
-        "id": "3185679",
+        "id": "3207463",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -595,11 +322,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 56
+          "position": 43
         }
       },
       {
-        "id": "3185539",
+        "id": "3207439",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -608,11 +335,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 57
+          "position": 44
         }
       },
       {
-        "id": "3185537",
+        "id": "3207413",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -621,11 +348,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 58
+          "position": 45
         }
       },
       {
-        "id": "3185533",
+        "id": "3207245",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -634,11 +361,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 59
+          "position": 46
         }
       },
       {
-        "id": "3185503",
+        "id": "3207133",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -647,11 +374,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 60
+          "position": 47
         }
       },
       {
-        "id": "3185285",
+        "id": "3206671",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -660,11 +387,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 61
+          "position": 48
         }
       },
       {
-        "id": "3185009",
+        "id": "3206277",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -673,11 +400,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 62
+          "position": 49
         }
       },
       {
-        "id": "3184901",
+        "id": "3206179",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -686,15 +413,184 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 63
+          "position": 50
         }
       },
       {
-        "id": "3184793",
+        "id": "3205939",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
           "position": 31
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 51
+        }
+      },
+      {
+        "id": "3205835",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 32
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 52
+        }
+      },
+      {
+        "id": "3205791",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 33
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 53
+        }
+      },
+      {
+        "id": "3205703",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 34
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 54
+        }
+      },
+      {
+        "id": "3205577",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 35
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 55
+        }
+      },
+      {
+        "id": "3205465",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 36
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 56
+        }
+      },
+      {
+        "id": "3205461",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 37
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 57
+        }
+      },
+      {
+        "id": "3205333",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 38
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 58
+        }
+      },
+      {
+        "id": "3205309",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 39
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 59
+        }
+      },
+      {
+        "id": "3205227",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 40
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 60
+        }
+      },
+      {
+        "id": "3205029",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 41
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 61
+        }
+      },
+      {
+        "id": "3204681",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 42
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 62
+        }
+      },
+      {
+        "id": "3204629",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 43
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 63
+        }
+      },
+      {
+        "id": "3204581",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 44
         },
         "doppelt": {
           "datei": "seite_1.html",
@@ -703,202 +599,7 @@
         }
       },
       {
-        "id": "3184679",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 32
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 65
-        }
-      },
-      {
-        "id": "3184601",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 33
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 66
-        }
-      },
-      {
-        "id": "3184459",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 34
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 67
-        }
-      },
-      {
-        "id": "3184277",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 56
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 68
-        }
-      },
-      {
-        "id": "3184257",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 35
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 69
-        }
-      },
-      {
-        "id": "3184065",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 36
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 70
-        }
-      },
-      {
-        "id": "3183973",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 37
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 71
-        }
-      },
-      {
-        "id": "3183807",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 60
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 72
-        }
-      },
-      {
-        "id": "3183565",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 38
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 73
-        }
-      },
-      {
-        "id": "3183463",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 39
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 74
-        }
-      },
-      {
-        "id": "3183401",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 40
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 75
-        }
-      },
-      {
-        "id": "3183397",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 41
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 76
-        }
-      },
-      {
-        "id": "3183201",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 42
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 77
-        }
-      },
-      {
-        "id": "3183025",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 43
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 78
-        }
-      },
-      {
-        "id": "3183021",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 44
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 79
-        }
-      },
-      {
-        "id": "3182723",
+        "id": "3204549",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -907,11 +608,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 80
+          "position": 65
         }
       },
       {
-        "id": "3182399",
+        "id": "3204431",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -920,11 +621,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 81
+          "position": 66
         }
       },
       {
-        "id": "3182227",
+        "id": "3204429",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -933,11 +634,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 82
+          "position": 67
         }
       },
       {
-        "id": "3182195",
+        "id": "3204423",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -946,11 +647,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 83
+          "position": 68
         }
       },
       {
-        "id": "3182161",
+        "id": "3204409",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -959,24 +660,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 84
+          "position": 69
         }
       },
       {
-        "id": "3182113",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 73
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 85
-        }
-      },
-      {
-        "id": "3182057",
+        "id": "3204395",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -985,11 +673,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 86
+          "position": 70
         }
       },
       {
-        "id": "3182055",
+        "id": "3204385",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -998,24 +686,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 87
+          "position": 71
         }
       },
       {
-        "id": "3181855",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 76
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 88
-        }
-      },
-      {
-        "id": "3181707",
+        "id": "3204373",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1024,11 +699,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 89
+          "position": 72
         }
       },
       {
-        "id": "3181547",
+        "id": "3204367",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1037,11 +712,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 90
+          "position": 73
         }
       },
       {
-        "id": "3181525",
+        "id": "3204309",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1050,11 +725,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 91
+          "position": 74
         }
       },
       {
-        "id": "3181519",
+        "id": "3204221",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1063,11 +738,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 92
+          "position": 75
         }
       },
       {
-        "id": "3181495",
+        "id": "3204211",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1076,11 +751,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 93
+          "position": 76
         }
       },
       {
-        "id": "3181409",
+        "id": "3204157",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1089,11 +764,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 94
+          "position": 77
         }
       },
       {
-        "id": "3181365",
+        "id": "3203987",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1102,11 +777,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 95
+          "position": 78
         }
       },
       {
-        "id": "3181363",
+        "id": "3203879",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1115,11 +790,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 96
+          "position": 79
         }
       },
       {
-        "id": "3181343",
+        "id": "3203861",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1128,11 +803,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 97
+          "position": 80
         }
       },
       {
-        "id": "3181301",
+        "id": "3203825",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1141,11 +816,11 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 98
+          "position": 81
         }
       },
       {
-        "id": "3181007",
+        "id": "3203815",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1154,15 +829,236 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 99
+          "position": 82
         }
       },
       {
-        "id": "3180979",
+        "id": "3203683",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
           "position": 63
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 83
+        }
+      },
+      {
+        "id": "3203503",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 64
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 84
+        }
+      },
+      {
+        "id": "3203495",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 65
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 85
+        }
+      },
+      {
+        "id": "3203489",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 66
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 86
+        }
+      },
+      {
+        "id": "3203471",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 67
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 87
+        }
+      },
+      {
+        "id": "3203105",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 1
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 88
+        }
+      },
+      {
+        "id": "3202859",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 69
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 89
+        }
+      },
+      {
+        "id": "3202651",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 70
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 90
+        }
+      },
+      {
+        "id": "3202369",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 2
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 91
+        }
+      },
+      {
+        "id": "3202357",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 3
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 92
+        }
+      },
+      {
+        "id": "3202253",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 4
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 93
+        }
+      },
+      {
+        "id": "3202213",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 5
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 94
+        }
+      },
+      {
+        "id": "3202073",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 6
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 95
+        }
+      },
+      {
+        "id": "3201939",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 7
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 96
+        }
+      },
+      {
+        "id": "3201803",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 1
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 97
+        }
+      },
+      {
+        "id": "3201729",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 2
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 98
+        }
+      },
+      {
+        "id": "3201555",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 3
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 99
+        }
+      },
+      {
+        "id": "3201553",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 4
         },
         "doppelt": {
           "datei": "seite_1.html",
@@ -1173,46 +1069,20 @@
     ],
     "widerspruechliche_doppelte_ids": [
       {
-        "id": "3188691",
+        "id": "3209907",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 5
+          "position": 4
         },
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 17
+          "position": 24
         }
       },
       {
-        "id": "3188177",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 14
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 26
-        }
-      },
-      {
-        "id": "3187245",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 5
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 38
-        }
-      },
-      {
-        "id": "3187199",
+        "id": "3209753",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1221,102 +1091,63 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 39
+          "position": 26
         }
       },
       {
-        "id": "3187129",
+        "id": "3208947",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 7
+          "position": 15
         },
         "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 35
+        }
+      },
+      {
+        "id": "3207245",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 26
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 46
+        }
+      },
+      {
+        "id": "3205577",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 35
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 55
+        }
+      },
+      {
+        "id": "3205227",
+        "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
           "position": 40
-        }
-      },
-      {
-        "id": "3187067",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 9
         },
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 42
+          "position": 60
         }
       },
       {
-        "id": "3187049",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 10
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 43
-        }
-      },
-      {
-        "id": "3186927",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 11
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 44
-        }
-      },
-      {
-        "id": "3186173",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 16
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 49
-        }
-      },
-      {
-        "id": "3186054",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 17
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 50
-        }
-      },
-      {
-        "id": "3185679",
-        "behalten": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 23
-        },
-        "doppelt": {
-          "datei": "seite_1.html",
-          "seite": 1,
-          "position": 56
-        }
-      },
-      {
-        "id": "3183201",
+        "id": "3204681",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1325,11 +1156,37 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 77
+          "position": 62
         }
       },
       {
-        "id": "3181343",
+        "id": "3204431",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 46
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 66
+        }
+      },
+      {
+        "id": "3204429",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 47
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 67
+        }
+      },
+      {
+        "id": "3203861",
         "behalten": {
           "datei": "seite_1.html",
           "seite": 1,
@@ -1338,7 +1195,59 @@
         "doppelt": {
           "datei": "seite_1.html",
           "seite": 1,
-          "position": 97
+          "position": 80
+        }
+      },
+      {
+        "id": "3203105",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 1
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 88
+        }
+      },
+      {
+        "id": "3202859",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 69
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 89
+        }
+      },
+      {
+        "id": "3202253",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 4
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 93
+        }
+      },
+      {
+        "id": "3201553",
+        "behalten": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 4
+        },
+        "doppelt": {
+          "datei": "seite_1.html",
+          "seite": 1,
+          "position": 100
         }
       }
     ],
@@ -1346,6 +1255,3446 @@
     "hinweis": "Beschreibungstexte koennen bereits in der HTML-Listenansicht gekuerzt sein; Bild-URLs werden nicht exportiert."
   },
   "maengel": [
+    {
+      "id": "3211631",
+      "beschreibung": "Auf der Bayreuther Straße ungefähr Höhe Ausfahrt PP MC Donalds ist ein noch! ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Bayreuther Str. 3, 67059 Ludwigshafen am Rhein-West, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211631",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 1
+      }
+    },
+    {
+      "id": "3211579",
+      "beschreibung": "In der Roonstraße ecke Pfalzgrafenstraße wurde eine Abperrstange umgefahren.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Roonstraße 6A, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211579",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 2
+      }
+    },
+    {
+      "id": "3211541",
+      "beschreibung": "Grünlicht ist an der oberen Ampel defekt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Hohenzollernstraße 11, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Lichtsignalanlagen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211541",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 3
+      }
+    },
+    {
+      "id": "3211525",
+      "beschreibung": "Hier im Albert-Haueisen-Ring 14-8, müssen dringend die Bäume und Hecken gesch...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Albert-Haueisen-Ring 14, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Bäume",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211525",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 4
+      }
+    },
+    {
+      "id": "3211421",
+      "beschreibung": "Hier fehlt Seite einiger Zeit der Zebrastreifen. Überall am Kreisverkehr ist ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Taubenstraße 2, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211421",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 5
+      }
+    },
+    {
+      "id": "3211341",
+      "beschreibung": "Bürgerin hat sich telefonisch gemeldet: Es liegen seit langem Glasscherben a...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Bürgermeister-Grünzweig-Straße 55, 67059 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211341",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 6
+      }
+    },
+    {
+      "id": "3211171",
+      "beschreibung": "Auf dem Bastenhorstweg gegenüber der Kleingartenanlage liegt Müll neben dem G...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Sternstraße 198, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211171",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 7
+      }
+    },
+    {
+      "id": "3211121",
+      "beschreibung": "Altreifen hinter dem Baum abgelegt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Leuschnerstraße 21, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211121",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 8
+      }
+    },
+    {
+      "id": "3211119",
+      "beschreibung": "Mit dem Fahrrad von der Rhein Galerie Richtung BASF, taucht mitten auf dem Fa...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Im Zollhof 4, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Radwegschäden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211119",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 9
+      }
+    },
+    {
+      "id": "3211025",
+      "beschreibung": "im April, August und September wurde hier Bauschutt gemeldet. Seither tut sic...",
+      "beschreibung_gekuerzt": true,
+      "ort": "F9JJ+5Q Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3211025",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 10
+      }
+    },
+    {
+      "id": "3210961",
+      "beschreibung": "An den Glasboxen Sternstraße Ecke Carl-Bosch-Straße wurde Sperrabfall, Kleint...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Friesenheim, Mitte, Friesenheim, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210961",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 11
+      }
+    },
+    {
+      "id": "3210953",
+      "beschreibung": "Auf der Grünfläche Carl-Bosch-Straße Ecke Geibelstraße wurde Sperrabfall, ein...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Wolframstraße 16, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210953",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 12
+      }
+    },
+    {
+      "id": "3210929",
+      "beschreibung": "Absenkung der Gehwegplatten, darunter wohl Hohlraum, Gefahr für Stolpern oder...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kleestraße 33, 67067 Ludwigshafen am Rhein-Maudach, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210929",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 13
+      }
+    },
+    {
+      "id": "3210923",
+      "beschreibung": "Am Baum schon wieder Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Maxstraße 68, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-20",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210923",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 14
+      }
+    },
+    {
+      "id": "3210695",
+      "beschreibung": "Hiermit möchte ich melden, dass auf einem öffentlichen Parkplatz in meiner St...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Nordring 37, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210695",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 15
+      }
+    },
+    {
+      "id": "3210619",
+      "beschreibung": "Martinsgasse 8. Liegt seit Dienstag.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Martinsgasse 6, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210619",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 16
+      }
+    },
+    {
+      "id": "3210557",
+      "beschreibung": "Konkretisierung zum Ticket Gehwegschäden nach Glasfaserausbau",
+      "beschreibung_gekuerzt": false,
+      "ort": "Verschaffeltstraße 15, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210557",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 17
+      }
+    },
+    {
+      "id": "3210507",
+      "beschreibung": "Diese Rückmeldung ist nicht richtig: Anliegen Nr. 3199585 gelöst \"In dem Bere...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Erfurter Ring 42, 67071 Ludwigshafen am Rhein-Ruchheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210507",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 18
+      }
+    },
+    {
+      "id": "3210365",
+      "beschreibung": "vor der Luitpoldstraße 86 liegt eine große Matratze und ein Farbfernseher, di...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Luitpoldstraße 86, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210365",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 19
+      }
+    },
+    {
+      "id": "3210211",
+      "beschreibung": "Hohenzollernstraße Ecke Pettenkoferstraße am dortigen Bunker - illegale Mülla...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Pettenkoferstraße 9, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210211",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 20
+      }
+    },
+    {
+      "id": "3210029",
+      "beschreibung": "Lockere, wackelige Gehwegplatten.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Dubliner Str. 21, 67069 Pfingstweide, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210029",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 1
+      }
+    },
+    {
+      "id": "3210005",
+      "beschreibung": "Am Wendehammer vor der Musikschule hat sich Nahe der Hecken ein großer Haufen...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Friedrich-Wilhelm-Wagner-Platz 2, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3210005",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 2
+      }
+    },
+    {
+      "id": "3209935",
+      "beschreibung": "Zudem weist der Fahrbahnbelag große Schlaglöcher auf. Dadurch besteht insbeso...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kalmitstraße 3A, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209935",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 3
+      }
+    },
+    {
+      "id": "3209907",
+      "beschreibung": "S. O.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Max-Planck-Straße 23, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209907",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 4
+      }
+    },
+    {
+      "id": "3209773",
+      "beschreibung": "Hier fallen wiederholt Betonteile zu Boden, insbesondere im Bereich der Conta...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ludwigshafen, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Bauwerke wie Brücken oder Unterführungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209773",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 5
+      }
+    },
+    {
+      "id": "3209753",
+      "beschreibung": "In diesem Bereich ragen zahlreiche Sträucher in den Fahrbahnbereich. Dadurch ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kalmitstraße 3A, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209753",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 6
+      }
+    },
+    {
+      "id": "3209723",
+      "beschreibung": "Im nördlichen Teil der Prinzregentenstraße, die als Ausweichroute für Radfahr...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kanalstraße 104, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209723",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 7
+      }
+    },
+    {
+      "id": "3209701",
+      "beschreibung": "Auf der Innenseite der Kurve an der Ecke Hartmannstraße/Von-der-Tann-Straße s...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Von-der-Tann-Straße 30, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209701",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 8
+      }
+    },
+    {
+      "id": "3209493",
+      "beschreibung": "Die Unterführung in der Nähe des Mundenheimer Bahnhofs wurde komplett schwarz...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ludwigshafen-Mundenheim Station, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Bauwerke wie Brücken oder Unterführungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209493",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 9
+      }
+    },
+    {
+      "id": "3209491",
+      "beschreibung": "Sperrabfall, Händelstraße 13",
+      "beschreibung_gekuerzt": false,
+      "ort": "Händelstraße 13, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209491",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 10
+      }
+    },
+    {
+      "id": "3209235",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Holzhofstraße 1, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209235",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 11
+      }
+    },
+    {
+      "id": "3209167",
+      "beschreibung": "Benzin Geruch kein Nummernschild und schon eine extrem lange stand Zeit.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Kopernikusstraße 25, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209167",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 12
+      }
+    },
+    {
+      "id": "3209165",
+      "beschreibung": "Im Gebüsch sowie vor dem Zaun liegen diverse Abfallablagerungen",
+      "beschreibung_gekuerzt": false,
+      "ort": "Freiastraße 10, 67059 Ludwigshafen am Rhein-West, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209165",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 13
+      }
+    },
+    {
+      "id": "3209047",
+      "beschreibung": "Radweg in der Sternstraße (Zwischen Bastenhorstweg und Erzbergerstr.) in beid...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Sternstraße 128, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3209047",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 14
+      }
+    },
+    {
+      "id": "3208947",
+      "beschreibung": "6 NORMA Einkaufswägen stehen seit mehreren Tagen AUF DER FAHRBAHN - zuvor la...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Oberstraße 19, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3208947",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 15
+      }
+    },
+    {
+      "id": "3208817",
+      "beschreibung": "Eimer am Schild Niederfeldstrasse 12-18 // Einfang zum Bolzplatz Abteistrasse",
+      "beschreibung_gekuerzt": false,
+      "ort": "Niederfeldstraße 12, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3208817",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 16
+      }
+    },
+    {
+      "id": "3208795",
+      "beschreibung": "Große Blies, auf dem Weg am Gewässer, Nähe Insel // leerer Einkaufswagen",
+      "beschreibung_gekuerzt": false,
+      "ort": "FCC9+W7 Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3208795",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 17
+      }
+    },
+    {
+      "id": "3208775",
+      "beschreibung": "Rund um den Dürerplatzes in der Dürerstr./Ecke Holbeinstr. liegt aktuell viel...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Dürerstraße 32, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3208775",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 18
+      }
+    },
+    {
+      "id": "3208651",
+      "beschreibung": "Müllablagerung neben Eingang zum Ebertpark",
+      "beschreibung_gekuerzt": false,
+      "ort": "Erzbergerstraße 14, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3208651",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 19
+      }
+    },
+    {
+      "id": "3208625",
+      "beschreibung": "Möbel vor GLASCONTAINER vor Erich-Kästner-Schule bei Bäckerei Theurer",
+      "beschreibung_gekuerzt": false,
+      "ort": "Bahnhofstraße 52, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-19",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3208625",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 20
+      }
+    },
+    {
+      "id": "3208149",
+      "beschreibung": "Ich bin am 18.11.26 um 6:40 Uhr auf dem markierten Fahrradweg gefahren als ic...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Muldenstraße 17, 67069 Pfingstweide, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Bäume",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3208149",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 21
+      }
+    },
+    {
+      "id": "3207813",
+      "beschreibung": "Seit mehreren Wochen liegt dieses Schild entweder am Boden bzw. in der Fahrba...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Mohnstraße 4C, 67067 Ludwigshafen am Rhein-Maudach, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3207813",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 22
+      }
+    },
+    {
+      "id": "3207463",
+      "beschreibung": "hallo, der ortsfeste Mülleimer neben der Parkbank im Mauderer Bruch an den an...",
+      "beschreibung_gekuerzt": true,
+      "ort": "F9CW+J7 Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Überfüllte Müllbehälter auf Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3207463",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 23
+      }
+    },
+    {
+      "id": "3207439",
+      "beschreibung": "Müllablagerung Autoreifen liegen im Gebüsch hinter dem WSV Parkplatz am Wille...",
+      "beschreibung_gekuerzt": true,
+      "ort": "F9XR+CR Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3207439",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 24
+      }
+    },
+    {
+      "id": "3207413",
+      "beschreibung": "2 Autoreifen im Gebüsch",
+      "beschreibung_gekuerzt": false,
+      "ort": "Trifelsstraße 65, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3207413",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 25
+      }
+    },
+    {
+      "id": "3207245",
+      "beschreibung": "Es befindet sich ein Loch auf der Straße was ständig wächst",
+      "beschreibung_gekuerzt": false,
+      "ort": "Leininger Str. 1, 67067 Ludwigshafen am Rhein-Gartenstadt, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3207245",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 26
+      }
+    },
+    {
+      "id": "3207133",
+      "beschreibung": "Waschbecken und Müll bei der Kurfürstenstr 2",
+      "beschreibung_gekuerzt": false,
+      "ort": "Kurfürstenstr 4, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3207133",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 27
+      }
+    },
+    {
+      "id": "3206671",
+      "beschreibung": "Die 1. Laterne am Radweg nach der neuen Abfahrt kurz bevor es Richtung Norden...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Handelspartner brückenÜberlegung 2, 68159 Mannheim, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3206671",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 28
+      }
+    },
+    {
+      "id": "3206277",
+      "beschreibung": "An der Straßenlaterne gegenüber Haus Nr 11 Ist die Elektroverkleidung für den...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Diedesfelder Weg 13, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3206277",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 29
+      }
+    },
+    {
+      "id": "3206179",
+      "beschreibung": "Straßenbeleuchtung defekt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Lüderitzstraße 80, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3206179",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 30
+      }
+    },
+    {
+      "id": "3205939",
+      "beschreibung": "Bei den Glascontainern stehen Kisten mit Geschirr.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Kreuzgraben 4, 67071 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205939",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 31
+      }
+    },
+    {
+      "id": "3205835",
+      "beschreibung": "Wilder Müll an Unterführung DANZIGER PLATZ",
+      "beschreibung_gekuerzt": false,
+      "ort": "BBS Franz-Zang Straße, West, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205835",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 32
+      }
+    },
+    {
+      "id": "3205791",
+      "beschreibung": "auf dem kleinen Parkplatz an der Kleingärtner Anlage sind große planen und Ba...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Wißmannstraße 99, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205791",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 33
+      }
+    },
+    {
+      "id": "3205703",
+      "beschreibung": "Ausfall Straßenbeleuchtung",
+      "beschreibung_gekuerzt": false,
+      "ort": "Landauer Str. 7, 67067 Ludwigshafen am Rhein-Maudach, Germany",
+      "gemeldet_am": "2026-11-18",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205703",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 34
+      }
+    },
+    {
+      "id": "3205577",
+      "beschreibung": "Entlang der ganzen Straße ragen z.T. lange Dornenäste aus der Hecke heraus. F...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Richard-Dehmel-Straße 29A, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205577",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 35
+      }
+    },
+    {
+      "id": "3205465",
+      "beschreibung": "Beleuchtung kein Funktion",
+      "beschreibung_gekuerzt": false,
+      "ort": "Schreberstraße 9, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205465",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 36
+      }
+    },
+    {
+      "id": "3205461",
+      "beschreibung": "Bei der Laterne flackert das Licht dauerhaft",
+      "beschreibung_gekuerzt": false,
+      "ort": "Sodastraße 52A, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205461",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 37
+      }
+    },
+    {
+      "id": "3205333",
+      "beschreibung": "GroßesSchlaglovh am Fahrbahnrand, bei Dunkelheit schlecht zu sehe",
+      "beschreibung_gekuerzt": false,
+      "ort": "Mußbacher Str. 7, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205333",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 38
+      }
+    },
+    {
+      "id": "3205309",
+      "beschreibung": "In Höhe der Hausnummer 113 steht seit zwei Wochen ein Kühlschrank auf den Geh...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Lisztstraße 113, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205309",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 39
+      }
+    },
+    {
+      "id": "3205227",
+      "beschreibung": "Weißer Skoda Fabia",
+      "beschreibung_gekuerzt": false,
+      "ort": "Dubliner Str. 19, 67069 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205227",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 40
+      }
+    },
+    {
+      "id": "3205029",
+      "beschreibung": "Andres Problem Fußgänger Ampel Brunckstrasse Seite BASF: Diese fußgängerampe...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Brunckstraße 83, 67063 Ludwigshafen am Rhein-Friesenheim, Deutschland",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Lichtsignalanlagen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3205029",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 41
+      }
+    },
+    {
+      "id": "3204681",
+      "beschreibung": "Dörrhorststraße 1 - Wilde Müllablagerung",
+      "beschreibung_gekuerzt": false,
+      "ort": "Dörrhorststraße 1, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204681",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 42
+      }
+    },
+    {
+      "id": "3204629",
+      "beschreibung": "Im Ginsterweg zwischen 4-6 ist eine Straßenlaterne ausgefallen.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Ginsterweg 28, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204629",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 43
+      }
+    },
+    {
+      "id": "3204581",
+      "beschreibung": "Mülleimer, Straßenschild und Gehwegpfosten liegen auf dem Gehweg.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Ganderhofstraße 15, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204581",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 44
+      }
+    },
+    {
+      "id": "3204549",
+      "beschreibung": "Die Fußgänger Ampel über die carl-bosch-straße ist gestört. Die Pkw haben 2x...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Friesenheim, Schopenh. (AWETA), Friesenheim, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Lichtsignalanlagen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204549",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 45
+      }
+    },
+    {
+      "id": "3204431",
+      "beschreibung": "Vor dem Haus Maxstraße 69 steht auf dem Gehweg eine Sofa.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Maxstraße 69, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204431",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 46
+      }
+    },
+    {
+      "id": "3204429",
+      "beschreibung": "Auf dem Gehweg vor dem Haus - Danziger Platz 20 steht Sperrabfall.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Danziger Pl. 20, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204429",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 47
+      }
+    },
+    {
+      "id": "3204423",
+      "beschreibung": "Ein oder mehrere Gulli verstopft, Gehweg und Radweg sind überflutet. Parkende...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Mundenheimer Str. 162, 67061 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204423",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 48
+      }
+    },
+    {
+      "id": "3204409",
+      "beschreibung": "Auf dem Gehweg vor dem Haus Lichtenberger Straße 6 liegen Holzteile.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Lichtenbergerstraße 8, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204409",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 49
+      }
+    },
+    {
+      "id": "3204395",
+      "beschreibung": "Bgm.-Kutterer-Straße 35 - An der Baumscheibe liegen Holzteile und ein Bürostuhl",
+      "beschreibung_gekuerzt": false,
+      "ort": "Bgm.-Kutterer-Straße, Mitte, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204395",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 50
+      }
+    },
+    {
+      "id": "3204385",
+      "beschreibung": "An der Baumscheibe Schulstraße 9 steht ein Kühlschrank und ein Wäscheständer ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Schulstraße 7, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204385",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 51
+      }
+    },
+    {
+      "id": "3204373",
+      "beschreibung": "In der Schulstraße gegenüber vom Bismarckzentrum an den Glasboxen liegen Klei...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Schulstraße 7, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204373",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 52
+      }
+    },
+    {
+      "id": "3204367",
+      "beschreibung": "An der Schulstraße (9) Richtung Bismarckzentrum liegt Sperrabfall.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Schulstraße 9, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204367",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 53
+      }
+    },
+    {
+      "id": "3204309",
+      "beschreibung": "Seit Woche keine Reinigung der Straße , Regenwasser kann nicht ablaufen. Rube...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Rubensstraße 21, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204309",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 54
+      }
+    },
+    {
+      "id": "3204221",
+      "beschreibung": "Hinter der Karl-Dillinger-Straße 1 in Oggersheim ist der Weg vom und zum Spie...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Karl-Dillinger-Straße 9, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204221",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 55
+      }
+    },
+    {
+      "id": "3204211",
+      "beschreibung": "Müll in Einkaufstüte auf dem Gehweg abgelagert",
+      "beschreibung_gekuerzt": false,
+      "ort": "Raiffeisenstraße 33, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204211",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 56
+      }
+    },
+    {
+      "id": "3204157",
+      "beschreibung": "Straßenbeleuchtung defekt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Eduard-Jost-Straße 26, 67067 Ludwigshafen am Rhein-Rheingönheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3204157",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 57
+      }
+    },
+    {
+      "id": "3203987",
+      "beschreibung": "Rostfarbenes KFZ ohne Kennzeichen auf dem freien Grundstück Halbergstraße geg...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Halbergstraße 7, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203987",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 58
+      }
+    },
+    {
+      "id": "3203879",
+      "beschreibung": "Gulli verstopft, Wasser fließt nicht richtig ab",
+      "beschreibung_gekuerzt": false,
+      "ort": "Wilhelminenstraße 1, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203879",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 59
+      }
+    },
+    {
+      "id": "3203861",
+      "beschreibung": "An der Andreas-Streicher-Straße Ecke Niedererdstraße wurde zum wiederholten M...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Andreas-Streicher-Straße 29, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203861",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 60
+      }
+    },
+    {
+      "id": "3203825",
+      "beschreibung": "Gulli verstopft. Radweg komplett unter Wasser.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Mundenheim, Maudacher Straße, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203825",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 61
+      }
+    },
+    {
+      "id": "3203815",
+      "beschreibung": "Gulli ist verstopft",
+      "beschreibung_gekuerzt": false,
+      "ort": "K13 160, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203815",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 62
+      }
+    },
+    {
+      "id": "3203683",
+      "beschreibung": "Erhebliche Gehwegschäden (beschädigte Platten, große Abstände, fehlende Pflas...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Verschaffeltstraße 18, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Straßenschaden",
+      "status": "Gelöst",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203683",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 63
+      }
+    },
+    {
+      "id": "3203503",
+      "beschreibung": "Erste Straßenbeleuchtung von der Dürkheimer Straße kommend aus (noch im Berei...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Poststraße 22, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203503",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 64
+      }
+    },
+    {
+      "id": "3203495",
+      "beschreibung": "Straßenbeleuchtung auf der gegenüberliegenden Straßenseite aus",
+      "beschreibung_gekuerzt": false,
+      "ort": "Verschaffeltstraße 11, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203495",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 65
+      }
+    },
+    {
+      "id": "3203489",
+      "beschreibung": "Straßenbeleuchtung aus",
+      "beschreibung_gekuerzt": false,
+      "ort": "Verschaffeltstraße 22, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203489",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 66
+      }
+    },
+    {
+      "id": "3203471",
+      "beschreibung": "Gully auf Schulhof verstopft",
+      "beschreibung_gekuerzt": false,
+      "ort": "Pfalzgartenstraße 22, 67071 Ludwigshafen am Rhein-Ruchheim, Germany",
+      "gemeldet_am": "2026-11-17",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203471",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 67
+      }
+    },
+    {
+      "id": "3202859",
+      "beschreibung": "Ein Einkaufswagen steht auf dem Gehweg Sedanstrasse Ecke Carl Clemm strasse11",
+      "beschreibung_gekuerzt": false,
+      "ort": "Carl-Clemm-Straße 13, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3202859",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 69
+      }
+    },
+    {
+      "id": "3202651",
+      "beschreibung": "Auf dem Gehweg stehen immer nach dem Regen riesige Pfützen Bei den Erntearbei...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Christoph-Kröwerath-Straße 36A, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3202651",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 70
+      }
+    },
+    {
+      "id": "3200479",
+      "beschreibung": "Sehr geehrte Damen und Herren, ich möchte mich hiermit ausdrücklich über d...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kaiser-Wilhelm-Straße 15, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200479",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 91
+      }
+    },
+    {
+      "id": "3203105",
+      "beschreibung": "Die Luitpoldstraße ist gegen die Sternstraße mit Pfosten abgetrennt. Bis auf ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Luitpoldstraße 210, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3203105",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 1
+      }
+    },
+    {
+      "id": "3202369",
+      "beschreibung": "Parkplatz an der IGSLO, Speyrer Straße Säcke mit Bauschutt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Speyerer Str. 60, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3202369",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 2
+      }
+    },
+    {
+      "id": "3202357",
+      "beschreibung": "Am Hilbertshof unter der Brücke, Sperrabfall, Säcke mit Restabfall auch in de...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Karlsbader Str. 2, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3202357",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 3
+      }
+    },
+    {
+      "id": "3202253",
+      "beschreibung": "Hausmüll, Kleidung etc Kanalstr. Am Glascontainer",
+      "beschreibung_gekuerzt": false,
+      "ort": "Hartmannstr. 48, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3202253",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 4
+      }
+    },
+    {
+      "id": "3202213",
+      "beschreibung": "Hier wird einmal rundum den ganzen Hausstand alles abgelegt…..",
+      "beschreibung_gekuerzt": false,
+      "ort": "Bertolt-Brecht-Straße 14A, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3202213",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 5
+      }
+    },
+    {
+      "id": "3202073",
+      "beschreibung": "BMW ohne Kennzeichen",
+      "beschreibung_gekuerzt": false,
+      "ort": "Windthorststraße 2, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3202073",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 6
+      }
+    },
+    {
+      "id": "3201939",
+      "beschreibung": "Wilde Müllablagerung Berthold-Schwarzstr Ecke Riedsaumstr",
+      "beschreibung_gekuerzt": false,
+      "ort": "Franklinstraße 22, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201939",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 7
+      }
+    },
+    {
+      "id": "3201301",
+      "beschreibung": "Betreff: Bitte um Überprüfung einer mutmaßlich unberechtigten Grundstückseinf...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Wolfsgrubenweg 24, 67069 Edigheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201301",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 14
+      }
+    },
+    {
+      "id": "3199021",
+      "beschreibung": "Ü berwuchs Gehweg.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Rheinhorststraße 20, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199021",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 35
+      }
+    },
+    {
+      "id": "3198877",
+      "beschreibung": "Leider ist der Schulweg der Kinder stark mit Blättern versehen. = Erhöhte Ver...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Eugen-Roth-Straße 1, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3198877",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 36
+      }
+    },
+    {
+      "id": "3198761",
+      "beschreibung": "Ab Friedrichstraße 107 in Oppau Richtung Oggersheim Melm sind seit einer Woch...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Friedrichstraße 107, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3198761",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 37
+      }
+    },
+    {
+      "id": "3198221",
+      "beschreibung": "Starker Wildwuchs am Grundstück.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Riedlangstraße 40, 67067 Ludwigshafen am Rhein-Rheingönheim, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3198221",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 38
+      }
+    },
+    {
+      "id": "3198127",
+      "beschreibung": "Mundenheimer Strasse / Ecke Herzogstrasse befindet sich auf dem Parkplatz ein...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Mundenheimer Str. 157, 67061 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3198127",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 39
+      }
+    },
+    {
+      "id": "3198103",
+      "beschreibung": "hinter einer Hecke",
+      "beschreibung_gekuerzt": false,
+      "ort": "Eichenstraße 8b, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3198103",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 40
+      }
+    },
+    {
+      "id": "3198029",
+      "beschreibung": "Hausmüll, Kleidung etc Hemshofpark Ecke Gräfenaustr.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Hartmannstr. 48, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "Ungelöst Abgeschlossen",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3198029",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 41
+      }
+    },
+    {
+      "id": "3197921",
+      "beschreibung": "Hallo in der Benzstraße 1 ist auf der Fahrbahn am Bordstein eine sehr große U...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Hohenzollernstraße 47, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197921",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 42
+      }
+    },
+    {
+      "id": "3197887",
+      "beschreibung": "Unter der Sternstrassenbrücke Prälat Caire Str rechts Richtung Bahnhof Oggers...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Prälat-Caire-Straße 9, 67071 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197887",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 43
+      }
+    },
+    {
+      "id": "3197843",
+      "beschreibung": "hiermit möchte ich eine wilde Müllablagerung im öffentlichen Raum melden und ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Stefan-Zweig-Straße 2, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197843",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 44
+      }
+    },
+    {
+      "id": "3197751",
+      "beschreibung": "Straßenbeleuchtung wiederholt ausgefallen oder defekt. Aktuell keine Funktion...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Hauptstraße 136, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197751",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 45
+      }
+    },
+    {
+      "id": "3197675",
+      "beschreibung": "Guten Tag, seit Wochen beobachten wir, dass ständig blaue Müllsäcke oder Kart...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Oppau, Kirchenstraße, Oppau, 67069 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197675",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 46
+      }
+    },
+    {
+      "id": "3197559",
+      "beschreibung": "Entsorgter Einkaufswagen am Pfalzgrafenplatz, Ecke Pranckhstr / Seydlitzstr.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Seydlitzstraße 12, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-14",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197559",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 47
+      }
+    },
+    {
+      "id": "3197519",
+      "beschreibung": "Mal wieder wilder Sperrmüll am Behringsplatz. Der restliche Müll dazu steht n...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Berthold-Schwarz-Straße 18, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197519",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 48
+      }
+    },
+    {
+      "id": "3197455",
+      "beschreibung": "Neue Müllablagerung am üblichen Platz neben dem Spielplatz am Pfalzgrafenplatz.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Pfalzgrafenstraße 17, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197455",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 49
+      }
+    },
+    {
+      "id": "3197449",
+      "beschreibung": "Entsorgter Staubsauger im Gebüsch am Bayernplatz, Ecke Lisztstr / Kurfürstens...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Lisztstraße 154, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197449",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 50
+      }
+    },
+    {
+      "id": "3197445",
+      "beschreibung": "Der ganze Grünstreifen parallel zur Von-Weber-Str ist vermüllt. Insbesondere ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Lisztstraße 97, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197445",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 51
+      }
+    },
+    {
+      "id": "3197257",
+      "beschreibung": "kfz ohne Kennzeichen seit ca. drei Wochen",
+      "beschreibung_gekuerzt": false,
+      "ort": "Palmenstraße 34, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197257",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 52
+      }
+    },
+    {
+      "id": "3197235",
+      "beschreibung": "Auf dem Gehweg bei der Pralzgrafenstrasse 30 es wird jeden Tag merh wild Müll...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Bleichstraße 28, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197235",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 53
+      }
+    },
+    {
+      "id": "3197163",
+      "beschreibung": "Am Abelweiher wurde ein Möbelstück entsorgt.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Ludwig-Wolker-Straße, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3197163",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 54
+      }
+    },
+    {
+      "id": "3196713",
+      "beschreibung": "Mehrere Asphaltsteine sind beschädigt bitte um Austausch / Erneuerung.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Eichenstraße 66, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196713",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 55
+      }
+    },
+    {
+      "id": "3196707",
+      "beschreibung": "Fahrrad im Gebüsch Am Fußweg von der Maudacher Straße Richtung Weisenheimers...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Weisenheimer Str. 1, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196707",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 56
+      }
+    },
+    {
+      "id": "3196635",
+      "beschreibung": "siehe Foto, viel Dreck im Gully",
+      "beschreibung_gekuerzt": false,
+      "ort": "Saarlandstraße 2 a, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196635",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 57
+      }
+    },
+    {
+      "id": "3196631",
+      "beschreibung": "Gully komplett zu",
+      "beschreibung_gekuerzt": false,
+      "ort": "Rheingönheimer Str. 110, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196631",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 58
+      }
+    },
+    {
+      "id": "3196625",
+      "beschreibung": "Vor dem Haus Limburgstraße 17 wurde ein Elektroherd abgestellt.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Limburgstraße 17, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196625",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 59
+      }
+    },
+    {
+      "id": "3196623",
+      "beschreibung": "Auf dem öffentlichen Parkplatz im Albert Haueisen Ring steht seid gut drei Wo...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Albert-Haueisen-Ring 46A, 67071 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196623",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 60
+      }
+    },
+    {
+      "id": "3201803",
+      "beschreibung": "Seit dem 22.10.2026 werden immer wieder größere Mengen an Grünabfällen vor de...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ganghoferstraße 35, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201803",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 1
+      }
+    },
+    {
+      "id": "3201729",
+      "beschreibung": "Fußweg ist nicht nutzbar. Komplett zu gewuchert auch die Bepfkasterung, also ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Wolfsgrubenweg 15, 67069 Edigheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201729",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 2
+      }
+    },
+    {
+      "id": "3201555",
+      "beschreibung": "Diverser Müll bei dem Strommast",
+      "beschreibung_gekuerzt": false,
+      "ort": "G9MX+2R Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201555",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 3
+      }
+    },
+    {
+      "id": "3201553",
+      "beschreibung": "Müllablagerung neben dem öffentlichen Abfallbehälter auf dem Pfalzgrafenplatz.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Seydlitzstraße 2, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201553",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 4
+      }
+    },
+    {
+      "id": "3201545",
+      "beschreibung": "Neuer Müll und Sperrmüll am üblichen Platz neben dem Spielplatz am Pfalzgrafe...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Pfalzgrafenstraße 21, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201545",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 5
+      }
+    },
+    {
+      "id": "3201543",
+      "beschreibung": "Die Auffahrt vom Radweg auf der Fahrbahn auf den benutzungspflichtigen Geh- u...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Industriestraße 3, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201543",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 6
+      }
+    },
+    {
+      "id": "3201221",
+      "beschreibung": "Am Bahnhof Rheingönheim - Limburgerhofweg liegt Abfall.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Von-Kieffer-Straße 1, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201221",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 7
+      }
+    },
+    {
+      "id": "3201185",
+      "beschreibung": "An der Bahnlinie Rheingönheim Richtung Limburgerhof liegt Abfall",
+      "beschreibung_gekuerzt": false,
+      "ort": "C9MW+5P Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3201185",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 8
+      }
+    },
+    {
+      "id": "3199107",
+      "beschreibung": "Gehweg ist zugewachsen und nicht gereinigt. Es liegen Fußmatten und Holzteile...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Hindenburgstraße 25, 67067 Ludwigshafen am Rhein-Maudach, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199107",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 25
+      }
+    },
+    {
+      "id": "3199083",
+      "beschreibung": "Sperrmüll auf dem Gehweg und der Strasse",
+      "beschreibung_gekuerzt": false,
+      "ort": "Beethovenstraße 2, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199083",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 26
+      }
+    },
+    {
+      "id": "3196487",
+      "beschreibung": "Ein mehrere Kilogramm schwerer Ast ist heute direkt auf die Zufahrt zur Garag...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Hafenstraße 77, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Bäume",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196487",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 27
+      }
+    },
+    {
+      "id": "3200929",
+      "beschreibung": "in der Friedrich-Bassemirstr. liegen an dem Bäumen Pizzakarton u,s,w,",
+      "beschreibung_gekuerzt": false,
+      "ort": "Friedrich-Bassemir-Straße 9, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "Ungelöst Abgeschlossen",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200929",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 1
+      }
+    },
+    {
+      "id": "3200783",
+      "beschreibung": "Unterführung Straßenbahnhaltestelle BASF Tor 2. Es liegt sehr viel Laub und S...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ludwigshafen, BASF (Tor 1+2), 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200783",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 2
+      }
+    },
+    {
+      "id": "3200781",
+      "beschreibung": "Der Radweg ist voller Laub, man sieht den Radweg gar nicht mehr, als Radfahre...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Friesenheim, Ammoniakstraße, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-16",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200781",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 3
+      }
+    },
+    {
+      "id": "3200601",
+      "beschreibung": "Kaputte Straßenlaterne an der Ecke Pranckhstr / Rottstr.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Rottstraße 20, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200601",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 4
+      }
+    },
+    {
+      "id": "3200529",
+      "beschreibung": "Begann mit einer Bücherkiste, aktuell zunehmende Ablage.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Erfurter Ring 42, 67071 Ludwigshafen am Rhein-Ruchheim, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200529",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 5
+      }
+    },
+    {
+      "id": "3200375",
+      "beschreibung": "Zwei Bänke auf den Grünflächen sind beschädigt,man kann darauf nicht mehr sit...",
+      "beschreibung_gekuerzt": true,
+      "ort": "FFC6+9G Parkinsel - City Park Ludwigshafen, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200375",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 6
+      }
+    },
+    {
+      "id": "3200019",
+      "beschreibung": "Die gesamte Schwedlerstraße ist ab der Kreuzung Schwedler/Völklinger Str. in ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Schwedlerstraße 39, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3200019",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 7
+      }
+    },
+    {
+      "id": "3199817",
+      "beschreibung": "Müllablagerung im Gebüsch am Spielplatz Pfalzgrafenplatz, Nähe Spielplatzeing...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Pfalzgrafenstraße 23, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199817",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 8
+      }
+    },
+    {
+      "id": "3199807",
+      "beschreibung": "Defekte Straßenlaterne vor Haus Rottstr. 39.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Rottstraße 39, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199807",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 9
+      }
+    },
+    {
+      "id": "3199789",
+      "beschreibung": "Bitte die Steine auf beiden Seiten der Verkehrsinsel wieder richtig legen. Wu...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Albert-Haueisen-Ring 36, 67071 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199789",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 10
+      }
+    },
+    {
+      "id": "3199589",
+      "beschreibung": "Müll abgelegt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Erfurter Ring 2d, 67071 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199589",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 11
+      }
+    },
+    {
+      "id": "3199585",
+      "beschreibung": "In dem Bereich ist an drei Stellen Müll abgelagert",
+      "beschreibung_gekuerzt": false,
+      "ort": "Erfurter Ring 42, 67071 Ludwigshafen am Rhein-Ruchheim, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199585",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 12
+      }
+    },
+    {
+      "id": "3199427",
+      "beschreibung": "Die erste Straßenlaterne von der Maudacher Str. Kommend ist defekt.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Weisenheimer Str. 1, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199427",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 13
+      }
+    },
+    {
+      "id": "3199349",
+      "beschreibung": "zwischen Froschbrunnen, Kirche und Schulhof liegt überall Unrat, Müll und Spi...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Luitpoldstraße 37, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199349",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 14
+      }
+    },
+    {
+      "id": "3199347",
+      "beschreibung": "Bank zerstört",
+      "beschreibung_gekuerzt": false,
+      "ort": "FFC6+9G, 67061 Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199347",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 15
+      }
+    },
+    {
+      "id": "3199183",
+      "beschreibung": "Oggersheim Friedrich-Naumannstr. gegenüber Kindergarten am Baum",
+      "beschreibung_gekuerzt": false,
+      "ort": "Friedrich-Bassemir-Straße 9, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-15",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3199183",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 16
+      }
+    },
+    {
+      "id": "3196235",
+      "beschreibung": "Am Großpartweiher - linke Seite - ein blaues Faß",
+      "beschreibung_gekuerzt": false,
+      "ort": "F9WP+Q7 Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196235",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 17
+      }
+    },
+    {
+      "id": "3196061",
+      "beschreibung": "Im kleinen Park zwischen Sternstraße und Ruthenstrasse ist viel Müll rund um ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Bürgermeister-Hoffmann-Straße 14, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3196061",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 18
+      }
+    },
+    {
+      "id": "3195947",
+      "beschreibung": "Im Nordring 54 bzw.43 wurde wilder Müll abgelegt (z. B. div. Müllsäcke und in...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Nordring 54, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3195947",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 19
+      }
+    },
+    {
+      "id": "3195709",
+      "beschreibung": "Ecke Ludwig-Wolker-Straße liegt zwischen den Containern ein Ölkanister, der H...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kirchenstraße 53, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-13",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3195709",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 20
+      }
+    },
+    {
+      "id": "3195483",
+      "beschreibung": "sehr geehrte Damen und Herren ich möchte Mängel an Gehweg Münchbuschweg Berei...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Münchbuschweg 19, 67069 Edigheim, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3195483",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 21
+      }
+    },
+    {
+      "id": "3195369",
+      "beschreibung": "Riedstraße 1, am Kleingartenverein, rechter Weg, rechte Seite - Richtung Schr...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Riedstraße 1, 67067 Ludwigshafen am Rhein-Maudach, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3195369",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 22
+      }
+    },
+    {
+      "id": "3195261",
+      "beschreibung": "Vor dem Haus in der Schützenstraße 20 ist ein großer Sitzsack entsorgt worden.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Schützenstraße 20, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3195261",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 23
+      }
+    },
+    {
+      "id": "3194891",
+      "beschreibung": "Spwrrmüll/ defekter TV in der Spielstraße. Vor Danziger Platz Nr. 3",
+      "beschreibung_gekuerzt": false,
+      "ort": "Danziger Pl. 14, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194891",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 24
+      }
+    },
+    {
+      "id": "3194841",
+      "beschreibung": "Sperrmüll/ TV auf Danziger Platz",
+      "beschreibung_gekuerzt": false,
+      "ort": "Benckiserstraße 47, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194841",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 25
+      }
+    },
+    {
+      "id": "3194821",
+      "beschreibung": "Seit nunmehr 4 Wochen ist vor dem Haus Weißenburger Str. 22 ein abgemeldeter/...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Weißenburger Str. 22, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194821",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 26
+      }
+    },
+    {
+      "id": "3194751",
+      "beschreibung": "Bei Reinigungsarbeiten in der Mundenheimerstr. 174 und 168 sind die Durchgang...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Mundenheimer Str. 176, 67061 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194751",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 27
+      }
+    },
+    {
+      "id": "3194723",
+      "beschreibung": "Wäre es möglich, den Taubenkot am Ausgang der Straßenbahnhaltestelle Rathaus ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Rathauspl. 20, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194723",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 28
+      }
+    },
+    {
+      "id": "3194689",
+      "beschreibung": "Hier hat jemand große Mengen Hausrat/Sperrmüll entsorgt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Freiastraße 5, 67059 Ludwigshafen am Rhein-West, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194689",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 29
+      }
+    },
+    {
+      "id": "3194675",
+      "beschreibung": "Nordring 37 - an den Parkplätzen, sowie direkt dahint im Grünen wurden 8 PKW ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Nordring 37, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194675",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 30
+      }
+    },
+    {
+      "id": "3194641",
+      "beschreibung": "An der Haltestelle Wollstraße in Fahrtrichtung Hauptbahnhof hat sich ein Müll...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Wollstraße 182, 67065 Ludwigshafen am Rhein-West, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Überfüllte Müllbehälter auf Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194641",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 31
+      }
+    },
+    {
+      "id": "3194583",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Kußmaulstraße 6, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194583",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 32
+      }
+    },
+    {
+      "id": "3194541",
+      "beschreibung": "Erneut Bauschutt im Grünstreifen",
+      "beschreibung_gekuerzt": false,
+      "ort": "Wormser Str. 46, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194541",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 33
+      }
+    },
+    {
+      "id": "3194521",
+      "beschreibung": "Einkaufswagen Ecke Roonstr /Rottstr",
+      "beschreibung_gekuerzt": false,
+      "ort": "Rottstraße 2, 67061 Ludwigshafen am Rhein-Süd, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194521",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 34
+      }
+    },
+    {
+      "id": "3194107",
+      "beschreibung": "Krügerstrasse 39-41 - Müllsäcke auf Gehweg",
+      "beschreibung_gekuerzt": false,
+      "ort": "Krügerstraße 39, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194107",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 35
+      }
+    },
+    {
+      "id": "3194051",
+      "beschreibung": "In der Corso Passage an der Ecke ist die Straßenlaterne defekt.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Wredestraße 18, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194051",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 36
+      }
+    },
+    {
+      "id": "3194029",
+      "beschreibung": "Katzenbaum auf dem Gehweg",
+      "beschreibung_gekuerzt": false,
+      "ort": "Schinkelstraße 18, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3194029",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 37
+      }
+    },
+    {
+      "id": "3193633",
+      "beschreibung": "Ein großer abgebrochener Ast hängt über dem Gehweg vorm Kindergarten. Könnte ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Rheinallee 3, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Bäume",
+      "status": "Gelöst",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3193633",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 38
+      }
+    },
+    {
+      "id": "3193617",
+      "beschreibung": "Viele Glasscherben im Bereich der Bushaltestelle",
+      "beschreibung_gekuerzt": false,
+      "ort": "Ludwigshafen, Parkinsel, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3193617",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 39
+      }
+    },
+    {
+      "id": "3193429",
+      "beschreibung": "DRECK / PLATTEN AM DANZIGER PLATZ AN DEN GLASCONTAINERN bei Aral Tankstelle",
+      "beschreibung_gekuerzt": false,
+      "ort": "BBS Franz-Zang Straße, West, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3193429",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 40
+      }
+    },
+    {
+      "id": "3193419",
+      "beschreibung": "Hier steht seit Monaten ein grüner Tandem LKW-Anhänger ohne Kennzeichen.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Flomersheimer Str. 4, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-12",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3193419",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 41
+      }
+    },
+    {
+      "id": "3193185",
+      "beschreibung": "Wildwuchs und hohe Sträucher in der Edigheimer Str. / Ecke Rosenthalstr, bei...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Hinkelgasse 26, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3193185",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 42
+      }
+    },
+    {
+      "id": "3193075",
+      "beschreibung": "Am Gehweg befindet sich ein riesiges Loch ca. 1 m2 mit einer Tiefe von 30 bis...",
+      "beschreibung_gekuerzt": true,
+      "ort": "An d. Bachfeg 8, 67071 Ludwigshafen am Rhein-Ruchheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3193075",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 43
+      }
+    },
+    {
+      "id": "3193035",
+      "beschreibung": "In der Walter Gropius Straße sind zwei Straßenlaternen defekt. Auf Höhe Hausn...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Walter-Gropius-Straße 3, 67069 Oppau, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3193035",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 44
+      }
+    },
+    {
+      "id": "3192801",
+      "beschreibung": "defekte Straßenbeleuchtung am Trafohäuschen",
+      "beschreibung_gekuerzt": false,
+      "ort": "Schilfstraße 17A, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192801",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 45
+      }
+    },
+    {
+      "id": "3192709",
+      "beschreibung": "Der Gehweg vor dem Haus Nr.4 in der Mußbacher Straße senkt sich und bekommt R...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Mußbacher Str. 4, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Straßenschaden",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192709",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 46
+      }
+    },
+    {
+      "id": "3192659",
+      "beschreibung": "Sehr geehrte Damen und Herren, ich möchte melden, dass sich am 11.11.2026 um...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ludwigshafen, Bliesstraße, West, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Bushaltestellen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192659",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 47
+      }
+    },
+    {
+      "id": "3192609",
+      "beschreibung": "Zwei Schrottfahrräder zwischen Pauluskirche und Grundschule Luipoldschule. Un...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Luitpoldstraße 37, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192609",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 48
+      }
+    },
+    {
+      "id": "3192583",
+      "beschreibung": "In der Hochfeldstrasse 139 Richtung Niederfeld sind die Stassenlaternen defekt.",
+      "beschreibung_gekuerzt": false,
+      "ort": "Hochfeldstraße 139, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192583",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 49
+      }
+    },
+    {
+      "id": "3192559",
+      "beschreibung": "Kotbeutel wurden an das Grünanlagenschild gebunden.",
+      "beschreibung_gekuerzt": false,
+      "ort": "CCWR+CF Ludwigshafen, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192559",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 50
+      }
+    },
+    {
+      "id": "3192317",
+      "beschreibung": "Gegenüber den Wohngebäuden der GAG befinden sich Wohngebäude der Vonovia. Di...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kurfürstenstr 54, 67061 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192317",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 51
+      }
+    },
+    {
+      "id": "3191939",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Holzhofstraße 1, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "Gelöst",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191939",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 57
+      }
+    },
+    {
+      "id": "3191863",
+      "beschreibung": "Am Eingang des Cafe Mellon in der Maxstr. 45, Ecke Bahnhofstraße wurde illega...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Bahnhofstraße 24, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191863",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 58
+      }
+    },
+    {
+      "id": "3191815",
+      "beschreibung": "Fahrrad seit Tagen abgestellt und nicht abgeholt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Friedrich-Profit-Straße 22, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "Gelöst",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191815",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 59
+      }
+    },
+    {
+      "id": "3192155",
+      "beschreibung": "Auf der Fahrbahn der Ellerstadter Str. zwischen den Hausnummern 22 und gegenü...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ellerstadter Str. 81, 67071 Ludwigshafen am Rhein-Ruchheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192155",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 1
+      }
+    },
+    {
+      "id": "3192145",
+      "beschreibung": "Die Ecken Heinrich-Lersch-Straße und Oppauer Straße wurde gestern mit dem Keh...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Oppauer Str. 28, 67069 Edigheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192145",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 2
+      }
+    },
+    {
+      "id": "3192099",
+      "beschreibung": "Sperr, Restmüll und Bauschutt",
+      "beschreibung_gekuerzt": false,
+      "ort": "Prinzregentenstraße 14, 67063 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192099",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 3
+      }
+    },
+    {
+      "id": "3192087",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Bismarckstraße 60, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192087",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 4
+      }
+    },
+    {
+      "id": "3192015",
+      "beschreibung": "Gullies auf beiden Straßenseiten auf Höhe der Laternen in Ebernburgstraße 15 ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ebernburgstraße 15, 67065 Ludwigshafen am Rhein-Mundenheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3192015",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 5
+      }
+    },
+    {
+      "id": "3191429",
+      "beschreibung": "An der markierten Positio, befindet sich eine größere Anzahl von Glasscherbe...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kurt-Kern-Straße 1, 67067 Ludwigshafen am Rhein-Maudach, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191429",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 6
+      }
+    },
+    {
+      "id": "3191389",
+      "beschreibung": "ein dicker Stamm ist nach rechts gebrochen und gekippt",
+      "beschreibung_gekuerzt": false,
+      "ort": "In den Neugärten 51, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Bäume",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191389",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 7
+      }
+    },
+    {
+      "id": "3191323",
+      "beschreibung": "Jemand hat Styropor und Müllsäcke abgeladen",
+      "beschreibung_gekuerzt": false,
+      "ort": "Bergstraße 87, 67067 Ludwigshafen am Rhein-Maudach, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191323",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 8
+      }
+    },
+    {
+      "id": "3191297",
+      "beschreibung": "Das Regenwasser fließt nicht ab und bildet einen großen \"See\"",
+      "beschreibung_gekuerzt": false,
+      "ort": "Karolina-Burger-Straße 11, 67065 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-11",
+      "kategorie": "Öffentliche Kanalisation",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191297",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 9
+      }
+    },
+    {
+      "id": "3191107",
+      "beschreibung": "Müll wurde über den Zaun geworfen",
+      "beschreibung_gekuerzt": false,
+      "ort": "Sternstraße 155, 67063 Ludwigshafen am Rhein-Friesenheim, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191107",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 10
+      }
+    },
+    {
+      "id": "3191043",
+      "beschreibung": "Papier, Kartons und Zeitungsstapel auf dem Gehweg vor dem Bunker",
+      "beschreibung_gekuerzt": false,
+      "ort": "Schanzstraße 69, 67063 Ludwigshafen am Rhein-Mühlauhafen, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191043",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 11
+      }
+    },
+    {
+      "id": "3191007",
+      "beschreibung": "Die Straßenlaterne am Ausgang Straßenbahnhaltestelle Rathaus Richtung Bismar...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Rathauspl. 20, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Defekte Straßenbeleuchtung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3191007",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 12
+      }
+    },
+    {
+      "id": "3190893",
+      "beschreibung": "Wilde Müllablagerungen zwischen den Gärten",
+      "beschreibung_gekuerzt": false,
+      "ort": "Im Neubruch 16, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190893",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 13
+      }
+    },
+    {
+      "id": "3190747",
+      "beschreibung": "Direkt vor unserer Hauseingangstür liegen Brennbaren Stoffe Kartons, Matratze...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Wörthstraße 15, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190747",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 14
+      }
+    },
+    {
+      "id": "3190541",
+      "beschreibung": "Weißer BMW auf öffentlichen Parkplatz ohne Zulassung",
+      "beschreibung_gekuerzt": false,
+      "ort": "Dhauner Str. 39, 67067 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Kfz ohne Zulassung",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190541",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 15
+      }
+    },
+    {
+      "id": "3190421",
+      "beschreibung": "Seitlich der ehemaligen Sparkasse auf Höhe der Litfaßsäule (Ampelbereich) wer...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Bismarckstraße 23, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "Ungelöst Abgeschlossen",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190421",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 16
+      }
+    },
+    {
+      "id": "3190287",
+      "beschreibung": "Hallo...wie jedes Jahr...es wurde bis jetzt nichts zurück geschnitten.Ich sch...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Kopenhagener Weg 28, 67069 Pfingstweide, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Sträucher und Grünflächen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190287",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 17
+      }
+    },
+    {
+      "id": "3190255",
+      "beschreibung": "Schulweg von der Karl-Kreuter-Schule zum Hort der KTS Melm stark voller Laub ...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Rheinhorststraße 40, 67071 Ludwigshafen am Rhein-Oggersheim, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Reinigung Fahrbahn etc.",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190255",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 18
+      }
+    },
+    {
+      "id": "3190207",
+      "beschreibung": "Fahrrad wurde markiert und Halter aufgefordert, es zu entfernen. Frist: 08.12...",
+      "beschreibung_gekuerzt": true,
+      "ort": "Ludwigstraße 10, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "Ungelöst Abgeschlossen",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190207",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 19
+      }
+    },
+    {
+      "id": "3190195",
+      "beschreibung": "Karton",
+      "beschreibung_gekuerzt": false,
+      "ort": "Wredestraße 51, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190195",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 20
+      }
+    },
+    {
+      "id": "3190193",
+      "beschreibung": "Altkleider",
+      "beschreibung_gekuerzt": false,
+      "ort": "Maxstraße 14, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190193",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 21
+      }
+    },
+    {
+      "id": "3190183",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Bismarckstraße 89, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190183",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 22
+      }
+    },
+    {
+      "id": "3190173",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Bismarckstraße 102, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190173",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 23
+      }
+    },
+    {
+      "id": "3190157",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Amtsstraße 5, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190157",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 24
+      }
+    },
+    {
+      "id": "3190149",
+      "beschreibung": "Sperrmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Ludwigstraße 51, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Kleinabfälle",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190149",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 25
+      }
+    },
+    {
+      "id": "3190133",
+      "beschreibung": "Sperr und Restmüll",
+      "beschreibung_gekuerzt": false,
+      "ort": "Wredestraße 20, 67059 Ludwigshafen am Rhein, Germany",
+      "gemeldet_am": "2026-11-10",
+      "kategorie": "Wilde Müllablagerungen",
+      "status": "in Bearbeitung",
+      "detail_url": "https://ludwigshafen.maengelmelder.de/bms/3190133",
+      "hat_bild": false,
+      "quelle": {
+        "datei": "seite_1.html",
+        "seite": 1,
+        "position": 26
+      }
+    },
     {
       "id": "3189999",
       "beschreibung": "Schuhe und leere Alkoholflaschen um die Bäume herum. Klamottenberg um den Bau...",

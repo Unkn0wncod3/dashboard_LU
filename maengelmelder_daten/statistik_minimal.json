@@ -1,30 +1,30 @@
 {
-  "anzahl_maengel": 9984,
+  "anzahl_maengel": 10199,
   "vollstaendig": false,
   "zeitraum": {
     "von": "2023-02-28",
-    "bis": "2026-11-10"
+    "bis": "2026-11-20"
   },
   "nach_status": {
-    "Gelöst": 9444,
-    "in Bearbeitung": 540
+    "Gelöst": 9452,
+    "in Bearbeitung": 747
   },
   "nach_kategorie": {
-    "Bauwerke wie Brücken oder Unterführungen": 21,
-    "Bushaltestellen": 14,
-    "Bäume": 204,
-    "Defekte Straßenbeleuchtung": 507,
-    "Kfz ohne Zulassung": 477,
-    "Kleinabfälle": 1846,
-    "Lichtsignalanlagen": 109,
-    "Radwegschäden": 100,
-    "Reinigung Fahrbahn etc.": 589,
+    "Bauwerke wie Brücken oder Unterführungen": 23,
+    "Bushaltestellen": 15,
+    "Bäume": 209,
+    "Defekte Straßenbeleuchtung": 528,
+    "Kfz ohne Zulassung": 487,
+    "Kleinabfälle": 1873,
+    "Lichtsignalanlagen": 112,
+    "Radwegschäden": 101,
+    "Reinigung Fahrbahn etc.": 607,
     "Spielplätze": 122,
-    "Straßenschaden": 1264,
-    "Sträucher und Grünflächen": 639,
-    "Wilde Müllablagerungen": 2903,
-    "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen": 469,
-    "Öffentliche Kanalisation": 316,
-    "Überfüllte Müllbehälter auf Grünflächen": 404
+    "Straßenschaden": 1282,
+    "Sträucher und Grünflächen": 649,
+    "Wilde Müllablagerungen": 2984,
+    "defekte ortsfeste Straßenschilder und Fahrbahnmarkierungen": 476,
+    "Öffentliche Kanalisation": 325,
+    "Überfüllte Müllbehälter auf Grünflächen": 406
   }
 }

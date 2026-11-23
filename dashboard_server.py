@@ -172,11 +172,11 @@ class DashboardRequestHandler(SimpleHTTPRequestHandler):
 
     def end_headers(self) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; connect-src 'self'; img-src 'self' data:; "
+            "default-src 'self'; connect-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; "
             "script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; "
             "form-action 'self'; frame-ancestors 'none'",
         )

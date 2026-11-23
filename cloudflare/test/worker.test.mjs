@@ -24,6 +24,8 @@ test("serves published JSON data through the API", async () => {
   assert.deepEqual(await response.json(), { maengel: [] });
   assert.equal(response.headers.get("Cache-Control"), "no-store");
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.match(response.headers.get("Content-Security-Policy"), /https:\/\/tile\.openstreetmap\.org/);
+  assert.equal(response.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
 });
 
 test("blocks direct access to internal data assets", async () => {

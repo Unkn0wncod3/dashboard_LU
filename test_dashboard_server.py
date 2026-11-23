@@ -101,6 +101,8 @@ class DashboardServerTests(unittest.TestCase):
         with urllib.request.urlopen(f"{self.base_url}/", timeout=2) as response:
             self.assertEqual(response.status, 200)
             self.assertIn("text/html", response.headers["Content-Type"])
+            self.assertIn("https://tile.openstreetmap.org", response.headers["Content-Security-Policy"])
+            self.assertEqual(response.headers["Referrer-Policy"], "strict-origin-when-cross-origin")
 
         for route in ("/api/maengel", "/api/statistik"):
             with urllib.request.urlopen(f"{self.base_url}{route}", timeout=2) as response:

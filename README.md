@@ -203,9 +203,15 @@ Serverdateien noch einmal ein.
 - CSV-Export des aktuell gefilterten Datenbestands
 - bildschirmfüllende Gesamtübersicht mit schrittweise verdichtbarer Anzeige
   der tatsächlich verfügbaren Kennzahlen
-- interaktive, zoombare und verschiebbare Kartenfläche für Ludwigshafen; bis
-  zur fachlichen und datenschutzrechtlichen Freigabe ohne externen
-  Kartenanbieter und ohne Fachdaten
+- interaktive, zoombare und verschiebbare OpenStreetMap-Kartenbasis für
+  Ludwigshafen, inklusive Attribution und sichtbarem Lade-/Fehlerstatus; noch
+  ohne freigegebene Fachdaten. Eine ein-/ausblendbare Markerebene lädt 30 klar
+  als synthetisch gekennzeichnete Demonstrationsobjekte aus
+  `web/assets/beispielmarker.json`; Marker öffnen ein Detailpanel mit Herkunft
+  und simuliertem Datenstand. Der Browser lädt Kartenkacheln direkt von
+  `tile.openstreetmap.org` und übermittelt dabei technisch bedingt IP-Adresse
+  und Abrufinformationen. Datenschutz, Nutzungsbedingungen, Betrieb und eine
+  gegebenenfalls intern gehostete Kartenbasis sind vor Produktion zu klären.
 
 ## Aufbau der Analyse
 
