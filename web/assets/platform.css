@@ -1,0 +1,151 @@
+.headin {
+  max-width: 1540px;
+  padding-block: 14px;
+}
+
+.side {
+  display: block;
+  padding: 10px;
+  border: 1px solid #dce7ee;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(23 65 88 / 6%);
+}
+
+.sideToggle {
+  min-height: 36px;
+  border-color: transparent;
+  background: #f0f5f8;
+  color: #35566a;
+}
+
+.side .navlabel {
+  margin: 20px 9px 7px;
+  color: #5b7382;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.side .navitem {
+  min-height: 42px;
+  margin-block: 3px;
+  padding-inline: 9px;
+  border-radius: 9px;
+  color: #365869;
+  overflow-wrap: anywhere;
+}
+
+.side .navitem svg { flex: none; }
+.side .navitem.selected { background: #e5f1f8; color: #104d6d; }
+.side .navitem:focus-visible,
+.side button:focus-visible,
+.fachCard:focus-visible,
+.fachMarker:focus-visible { outline: 2px solid #1476a3; outline-offset: 2px; }
+
+.navSections {
+  display: grid;
+  gap: 8px;
+  margin: 5px 0 6px 17px;
+  padding-left: 14px;
+  border-left: 1px solid #cadde8;
+  color: #365869;
+  font-size: 12px;
+}
+
+.navSections a:hover, .fachCrumbs a:hover { text-decoration: underline; }
+.sidebarCollapsed .navSections { display: none; }
+.sidebarCollapsed .side { padding-inline: 6px; }
+.sidebarCollapsed .navlabel { margin: 0; }
+.overviewDepartmentLink { color: #15577a; font-size: 12px; font-weight: 750; text-decoration: underline; }
+
+.departmentsMain { max-width: 1180px; }
+.fachCrumbs { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #496476; font-size: 13px; }
+.fachCrumbs > :not(:first-child)::before { content: "/"; margin-right: 12px; color: #687e8b; }
+.fachIntro { margin: 20px 0 26px; }
+.fachIntro h1 { margin: 0; font-size: clamp(26px, 3.2vw, 42px); line-height: 1.15; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.fachIntro p { margin: 8px 0 0; color: #4a6575; }
+.fachBadge { display: inline-block; margin-top: 12px; padding: 4px 11px; border-radius: 20px; background: #fff0d6; color: #714a17; font-size: 12px; font-weight: 700; }
+
+.fachCards, .fachMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+
+.fachCards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr)); }
+
+.fachCard {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 135px;
+  padding: 18px 34px 18px 18px;
+  border: 1px solid #dce7ee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.fachCard:hover { border-color: #6aabc8; background: #f5fafd; }
+.fachCaption { color: #276581; font-size: 12px; font-weight: 740; }
+.fachCard strong { font-size: 18px; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
+.fachCardStatus { color: #4b6574; font-size: 13px; }
+.fachArrow { position: absolute; top: 16px; right: 16px; color: #276581; }
+.fachMetrics { margin: 0 0 18px; }
+.fachMetrics dt { color: #4a6575; font-size: 13px; }
+.fachMetrics dd { margin: 5px 0 0; color: #134d6a; font-size: clamp(22px, 2.5vw, 33px); font-weight: 760; }
+.fachPanel { margin: 16px 0; }
+.fachPanel h2 { margin: 0 0 12px; font-size: 18px; }
+.fachTableWrap { overflow-x: auto; }
+.fachPanel th, .fachPanel td { padding: 10px 12px; }
+.fachFilter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.fachFilter input { min-width: 0; max-width: 100%; padding: 6px 9px; border: 1px solid #829cab; border-radius: 7px; }
+.fachBars { margin: 0; padding: 0; list-style: none; }
+.fachBars li { display: grid; grid-template-columns: 72px 1fr max-content; align-items: center; gap: 10px; margin: 10px 0; }
+.fachBar { height: 12px; overflow: hidden; border-radius: 6px; background: #edf3f7; }
+.fachBar span { display: block; height: 100%; border-radius: inherit; background: #237b9f; }
+.fachSchematic {
+  position: relative;
+  min-height: 200px;
+  overflow: hidden;
+  border: 1px solid #d1e2ea;
+  border-radius: 10px;
+  background: linear-gradient(110deg, transparent 70%, #b4d7e8 70% 79%, transparent 79%),
+    repeating-linear-gradient(15deg, #eef5f3 0 32px, #dce9e7 33px 35px);
+}
+
+.fachMarker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #174e6d;
+  color: white;
+  font-weight: 750;
+}
+
+.fachMarker[aria-pressed="true"] { background: #7a4812; }
+.fachMapDetails { margin: 10px 0 0; }
+
+@media (max-width: 720px) {
+  .headin { padding-inline: 14px; flex-wrap: wrap; }
+  .layout, .layout:not(.sidebarCollapsed), .layout.sidebarCollapsed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-inline: 12px;
+  }
+  .side { position: static; max-height: none; }
+  .sideToggle, .side .navitem { justify-content: flex-start; }
+  .sideToggle svg { transform: none; }
+  .sideToggle span, .side .navitem span, .side .navlabel {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    white-space: normal;
+  }
+}

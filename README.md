@@ -1,4 +1,4 @@
-# Mängelmelder-Auswertung Ludwigshafen
+# Dashboard Platform
 
 Dieses Repository enthält einen frühen Proof of Concept zur lokalen Auswertung
 öffentlich abrufbarer Listenseiten des Ludwigshafener Mängelmelders. Die
@@ -18,6 +18,7 @@ geklärt werden.
 - `maengelmelder_daten/statistik_minimal.json`: datensparsame Kennzahlen
 - `dashboard_server.py`: lokaler HTTP-Server und JSON-Endpunkte
 - `web/index.html`: semantische Struktur des Dashboards
+- `web/departments.html`: Fachbereichs- und Fachdashboard-Struktur nach der bereitgestellten Fachreferenz
 - `web/assets/styles.css`: Layout und responsive Darstellung
 - `web/assets/app.js`: Datenabruf, Filter, Diagramme und Tabelle
 - `test_maengelmelder.py`: Tests der Analyse mit synthetischen Daten
@@ -203,6 +204,12 @@ Serverdateien noch einmal ein.
 - CSV-Export des aktuell gefilterten Datenbestands
 - bildschirmfüllende Gesamtübersicht mit schrittweise verdichtbarer Anzeige
   der tatsächlich verfügbaren Kennzahlen
+- Bereichsleitung unter `/departments.html` mit den fünf Abteilungen der
+  Fachreferenz. Verkehrstechnik enthält fünf Fach-Dashboards mit synthetischen
+  Beispieldaten aus `web/assets/department-examples.js`. Die vier in der
+  Fachreferenz geplanten Abteilungen haben eigene Statusseiten.
+- der Mängelmelder bleibt als separater Dienst außerhalb der
+  Abteilungsstruktur geführt
 - interaktive, zoombare und verschiebbare OpenStreetMap-Kartenbasis für
   Ludwigshafen, inklusive Attribution und sichtbarem Lade-/Fehlerstatus; noch
   ohne freigegebene Fachdaten. Eine ein-/ausblendbare Markerebene lädt 30 klar
