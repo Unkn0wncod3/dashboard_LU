@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Ludwigshafen · lokaler Prototyp</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">LU</span><span>Dashboard <strong>Ludwigshafen</strong><small>Lokaler Plattformprototyp</small></span></div>
+    <div id="identity" class="identity" hidden><span id="user-name"></span><button id="logout" class="text-button">Abmelden</button></div>
+  </header>
+  <main>
+    <section id="login-view" class="login-card" aria-labelledby="login-title">
+      <p class="eyebrow">Interner Testzugang</p>
+      <h1 id="login-title">Anmelden</h1>
+      <p>Diese Umgebung verwendet ausschließlich synthetische Beispieldaten. Zugangsdaten stehen lokal in <code>.local/credentials.txt</code>.</p>
+      <form id="login-form">
+        <label for="username">Testkonto</label><input id="username" name="username" autocomplete="username" required>
+        <label for="password">Passwort</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="primary">Anmelden</button>
+      </form>
+      <p id="login-error" class="error" role="alert"></p>
+    </section>
+    <div id="workspace" class="workspace" hidden>
+      <aside class="sidebar" aria-label="Hauptnavigation">
+        <p class="sidebar-label">ANSICHTEN</p>
+        <nav id="navigation"></nav>
+        <div class="sidebar-note"><strong>Testdaten</strong><span>Keine bestätigte Fachquelle ist angebunden.</span></div>
+      </aside>
+      <div class="content">
+        <div class="content-head"><div><p class="eyebrow">STADTVERWALTUNG LUDWIGSHAFEN · PROTOTYP</p><h1 id="page-title">Gesamtübersicht</h1><p id="page-intro" class="muted"></p></div><span class="badge">SYNTHETISCH</span></div>
+        <div id="message" role="status" class="message" hidden></div>
+        <section id="content-region" aria-live="polite"></section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
