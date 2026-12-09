@@ -153,9 +153,15 @@ def main() -> None:
                 )
                 connection.execute(
                     """INSERT INTO grants(user_id,module_id,can_read,can_delegate)
-                       VALUES ('portal.admin',%s,true,true),('bereich.verkehrstechnik',%s,true,false)
+                       VALUES ('admin',%s,true,true),('staff',%s,true,false)
                        ON CONFLICT(user_id,module_id) DO NOTHING""",
                     (module_id, module_id),
+                )
+                connection.execute(
+                    """INSERT INTO role_module_permissions(role,module_id,can_read)
+                       VALUES ('staff',%s,true)
+                       ON CONFLICT(role,module_id) DO NOTHING""",
+                    (module_id,),
                 )
     print(f"Lokaler Altbestand importiert: {len(rows)} eindeutige Meldungen; Quelle als veraltet/ungeprüft markiert.")
 

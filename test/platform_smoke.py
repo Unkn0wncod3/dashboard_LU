@@ -18,14 +18,14 @@ def client():
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
-def request(opener, path, *, data=None, csrf=None):
+def request(opener, path, *, data=None, csrf=None, method=None):
     headers = {}
     if data is not None:
         headers.update({"Content-Type": "application/json", "Origin": BASE})
         data = json.dumps(data).encode()
     if csrf:
         headers["X-CSRF-Token"] = csrf
-    req = urllib.request.Request(BASE + path, data=data, headers=headers)
+    req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
     try:
         with opener.open(req, timeout=15) as response:
             return response.status, json.load(response)
@@ -41,17 +41,14 @@ def sign_in(account, password):
 
 
 assert request(client(), "/api/modules")[0] == 401
-admin_password = os.environ.get("DASHBOARD_TEST_ADMIN_PASSWORD") or getpass.getpass("Passwort für portal.admin: ")
-admin, admin_me = sign_in("portal.admin", admin_password)
+admin_password = os.environ.get("DASHBOARD_TEST_ADMIN_PASSWORD") or getpass.getpass("Passwort für admin: ")
+admin, admin_me = sign_in("admin", admin_password)
 assert admin_me["role"] == "admin"
 
-roles = [("bereich.verkehrstechnik", "staff"), ("portal.lesend", "viewer"), ("besprechungsraum", "wallboard")]
+roles = [("staff", "staff"), ("viewer", "viewer"), ("wallboard", "wallboard")]
 accounts = {}
 for account, role in roles:
-    password = secrets.token_urlsafe(24)
-    status, _ = request(admin, f"/api/admin/users/{account}/password", data={"new_password": password}, csrf=admin_me["csrf"])
-    assert status == 200
-    opener, me = sign_in(account, password)
+    opener, me = sign_in(account, admin_password)
     assert me["role"] == role
     accounts[role] = (opener, me)
 staff, staff_me = accounts["staff"]
@@ -95,4 +92,42 @@ assert request(wallboard, "/api/map?west=8.40&east=8.46&south=49.45&north=49.50"
 assert request(staff, "/api/dashboards", data={"title":"Unzulässig","view":"department","items":[{"module_id":"legacy.topic.lsa.metric.1"}]}, csrf=staff_me["csrf"])[0] == 403
 assert request(admin, "/api/dashboards", data={"title":"CSRF Test","view":"overview","items":[{"module_id":"legacy.maengel.total"}]})[0] == 403
 assert request(staff, "/api/admin/users")[0] == 403
-print("OK: Altansichten, Einzelmodule, 10.592 Meldungen, Kategorien, Karte, Rechte, Admin-Grenze und CSRF")
+assert request(admin, "/api/modules?view=wallboard")[0] == 200
+status, permissions = request(admin, "/api/admin/permissions")
+assert status == 200 and {item["role"] for item in permissions["dashboard_visibility"]} >= {"staff", "viewer", "wallboard"}
+assert request(staff, "/api/admin/permissions")[0] == 403
+assert request(admin, "/api/admin/users/admin", method="DELETE", csrf=admin_me["csrf"])[0] == 403
+
+try:
+    status, _ = request(admin, "/api/admin/roles/viewer/modules/legacy.maengel.resolved",
+                        data={"can_read": False}, csrf=admin_me["csrf"], method="PUT")
+    assert status == 200
+    assert request(viewer, "/api/modules/legacy.maengel.resolved")[0] == 404
+finally:
+    assert request(admin, "/api/admin/roles/viewer/modules/legacy.maengel.resolved",
+                   data={"can_read": True}, csrf=admin_me["csrf"], method="PUT")[0] == 200
+
+try:
+    assert request(admin, "/api/admin/dashboards/legacy-maengel/roles/viewer",
+                   data={"can_view": False}, csrf=admin_me["csrf"], method="PUT")[0] == 200
+    assert request(viewer, "/api/dashboards/legacy-maengel")[0] == 404
+finally:
+    assert request(admin, "/api/admin/dashboards/legacy-maengel/roles/viewer",
+                   data={"can_view": True}, csrf=admin_me["csrf"], method="PUT")[0] == 200
+
+temp_id = "test." + secrets.token_hex(4)
+temp_password = secrets.token_urlsafe(18)
+status, _ = request(admin, "/api/admin/users", data={"id":temp_id,"role":"viewer","password":temp_password}, csrf=admin_me["csrf"])
+assert status == 201
+try:
+    temporary, temp_me = sign_in(temp_id, temp_password)
+    assert temp_me["role"] == "viewer"
+    assert request(admin, f"/api/admin/users/{temp_id}/role", data={"role":"staff"},
+                   csrf=admin_me["csrf"], method="PATCH")[0] == 200
+    assert request(temporary, "/api/me")[0] == 401
+    temporary, temp_me = sign_in(temp_id, temp_password)
+    assert temp_me["role"] == "staff"
+finally:
+    assert request(admin, f"/api/admin/users/{temp_id}", csrf=admin_me["csrf"], method="DELETE")[0] == 200
+assert request(temporary, "/api/me")[0] == 401
+print("OK: Dashboards, Rollenrechte, Sichtbarkeit, Nutzerverwaltung, Datenzugriff und CSRF")
