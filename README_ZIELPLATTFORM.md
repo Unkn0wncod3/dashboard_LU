@@ -60,7 +60,7 @@ Jedes atomare Datenmodul besitzt mindestens:
 - Quelle, Quellzeitpunkt, letzte erfolgreiche Synchronisation und Aktualitätsstatus;
 - Aggregations-, Filter- und Transformationsregeln;
 - Datenklassifikation und Berechtigungsanforderungen;
-- erlaubte Zielansichten, beispielsweise Fachansicht oder gesondert freigegebenes Wallboard;
+- erlaubte Zielansichten, beispielsweise Dashboard oder Karte;
 - Version und nachvollziehbare Änderungshistorie;
 - einen definierten Lade-, Leer-, Fehler- und Veraltungszustand.
 
@@ -68,12 +68,11 @@ Die Moduldefinition beschreibt, **was** ein Wert fachlich bedeutet. Die Visualis
 
 ## 3. Zentrale Ansichten
 
-Die vier Kernansichten bleiben gleichberechtigt:
+Die drei Kernansichten bleiben gleichberechtigt:
 
 1. **Gesamtübersicht:** Abteilungsübergreifende Kennzahlen, Zustände, Trends und Ereignisse mit Drill-down. Die Auswahl erfolgt aus dem Modulkatalog und zeigt nur die für die jeweilige Person freigegebenen Inhalte.
 2. **Fachbereichs- und Quellansichten:** Konfigurierbare Dashboards für Organisationseinheiten, Fachthemen oder Quellen mit Filtern, Tabellen, Diagrammen und Detailinformationen.
 3. **Interaktive Stadtkarte:** Berechtigungsgesteuerte Kartenlayer und anklickbare Objekte. Kartenbasis, Geodienste und Fachdaten benötigen jeweils eine bestätigte Freigabe.
-4. **Wallboard/Besprechungsraum:** Für große 16:9-Bildschirme optimierte, aus Entfernung lesbare Ansicht. Sie darf nur Module und Daten verwenden, die ausdrücklich für einen gemeinschaftlich sichtbaren Raum freigegeben wurden.
 
 Der Mängelmelder kann als eigenständiger Fachbereich erhalten und später über einen kontrollierten Adapter in die Zielplattform eingebunden werden. Der derzeitige Proof of Concept ist keine bestätigte Produktivanbindung. Ein regelmäßiger Abruf, die erlaubten Datenfelder, der Aktualisierungstakt und die weitere Speicherung müssen vorab freigegeben werden.
 
@@ -89,7 +88,6 @@ Berechtigungen können grundsätzlich vergeben werden an:
 - Organisationseinheiten oder berechtigte Gruppen;
 - einzelne Benutzerinnen und Benutzer;
 - technische Konten mit eng begrenztem Zweck;
-- gesonderte Wallboard-Identitäten oder Wallboard-Profile.
 
 Die kleinste berechtigbare Ressource ist ein atomarer Datenwert beziehungsweise das zugehörige atomare Modul. Zusätzlich können Rechte für Fachmodule, Dashboarddefinitionen, Datenquellen, Kartenlayer, Exporte, Filterdimensionen und Verwaltungsfunktionen vergeben werden. Vererbte Rechte reduzieren den Pflegeaufwand; gezielte Einzelzuweisungen oder Einschränkungen ermöglichen begründete Sonderfälle.
 
@@ -176,7 +174,7 @@ Fachverfahren / freigegebene APIs / Webseiten / Excel- und CSV-Dateien / Geodien
                                   ↓
               Atomare Module und wiederverwendbare Visualisierungen
                                   ↓
-        Gesamtübersicht | Fachansichten | Stadtkarte | Wallboard
+        Gesamtübersicht | Fachansichten | Stadtkarte
 ```
 
 Jede externe Quelle erhält einen eigenen Adapter mit klar definiertem Vertrag, Größen- und Zeitlimits, Fehlerbehandlung und Tests. Teure Importe und Aggregationen laufen im Hintergrund und nicht innerhalb normaler UI-Anfragen. Der Ausfall einer Quelle darf andere Module nicht blockieren. Ein letzter gültiger Datenstand darf nur mit sichtbarer Kennzeichnung als möglicherweise veraltet angezeigt werden.
@@ -193,7 +191,7 @@ Die fachlich kleinen Module des Katalogs sollen sich auch in einer klar gegliede
 - Relevante Geschäftsregeln, Berechtigungen, Datenvalidierung und Fehlerfälle erhalten aussagekräftige Tests. Formatierung, Typprüfung und statische Analyse unterstützen eine einheitliche Codequalität.
 - Effizienz wird anhand realistischer Datenmengen und gemessener Engpässe beurteilt. Datenbankabfragen nutzen passende Indizes und Begrenzungen; APIs liefern nur benötigte Felder und paginieren große Ergebnisse.
 - Importe und aufwendige Berechnungen laufen im Hintergrund. Aggregationen und Caches werden nur dort eingesetzt, wo sie einen belegbaren Nutzen haben und Aktualität sowie Berechtigungen korrekt berücksichtigen.
-- Karten laden Objekte nach räumlichem Ausschnitt; Wallboards aktualisieren gezielt und in angemessenen Intervallen. Ein einzelnes Modul darf durch übermäßige Abfragen nicht das ganze System belasten.
+- Karten laden Objekte nach räumlichem Ausschnitt. Ein einzelnes Modul darf durch übermäßige Abfragen nicht das ganze System belasten.
 
 Lesbarkeit, fachliche Korrektheit und Sicherheit haben Vorrang vor Mikrooptimierungen. Zugleich werden vermeidbare Mehrfachabfragen, unnötig große Datenübertragungen und blockierende Verarbeitung von Anfang an berücksichtigt.
 
@@ -217,7 +215,7 @@ Dashboardkonfigurationen werden vor dem Speichern und erneut beim Laden validier
 Die Oberfläche soll modern, ruhig, konsistent und für den Verwaltungsalltag schnell erfassbar sein. Gestaltung dient der Orientierung und darf Datenqualität oder Berechtigungsgrenzen nicht verdecken.
 
 - Einheitliches Designsystem für Farben, Typografie, Abstände, Raster, Karten, Tabellen und Statusanzeigen;
-- responsive Darstellung für Arbeitsplatzbildschirme, kleinere Browserfenster und gesondert optimierte 16:9-Wallboards;
+- responsive Darstellung für Arbeitsplatzbildschirme und kleinere Browserfenster;
 - gute Kontraste, Tastaturbedienbarkeit, sichtbare Fokuszustände und verständliche Beschriftungen;
 - klare Unterscheidung zwischen „keine Daten“, „nicht berechtigt“, „Quelle gestört“ und „Daten veraltet“, ohne vertrauliche Existenzinformationen preiszugeben;
 - konsistente Anzeige von Quelle, Datenstand und letzter erfolgreicher Synchronisation;
@@ -234,7 +232,6 @@ Apache ECharts für Diagramme und MapLibre GL JS für Karten sind geeignete Open
 - Logs sind strukturiert und datensparsam; Secrets und sensible Fachdaten werden nicht unkontrolliert protokolliert.
 - Datenherkunft, Transformationsregeln und Konflikte bleiben nachvollziehbar. Unklare Identitäten werden nicht automatisch zusammengeführt.
 - Exporte benötigen eigene Berechtigungen und Schutzmaßnahmen, weil sie Daten leichter aus dem kontrollierten Nutzungskontext herauslösen.
-- Wallboard-Inhalte werden separat freigegeben und nicht automatisch aus normalen Fachrechten abgeleitet.
 - Reale Daten werden erst nach fachlicher, datenschutzrechtlicher und technischer Freigabe angebunden. Prototypen verwenden synthetische, eindeutig gekennzeichnete Daten.
 
 ## 10. Umsetzung in prüfbaren Schritten
@@ -245,7 +242,7 @@ Apache ECharts für Diagramme und MapLibre GL JS für Karten sind geeignete Open
 4. **Lokale Docker-Umgebung aufbauen:** Den vollständigen Stack auf dem eigenen Rechner mit einem dokumentierten Compose-Start und persistenter Testdatenbank reproduzierbar starten; Zugriff zunächst lokal begrenzen und keine Echtdaten oder fest eingebauten Secrets verwenden.
 5. **Vertikalen Prototyp umsetzen:** Anmeldung mit Testkonten, Modulkatalog, ein Fachmodul mit mehreren atomaren Untermodulen, zwei unterschiedlich zusammengesetzte Dashboards und sichtbaren Quellenstatus umsetzen.
 6. **Berechtigungen nachweisen:** Erlaubte und verweigerte Zugriffe über Oberfläche und direkte API prüfen, einschließlich Einzelwerten, Kompositionen, Filtern, Exporten, Kartenlayern und delegierter Verwaltung.
-7. **Karte und Wallboard ergänzen:** Lokale synthetische Geodaten verwenden und Wallboard-Profile strikt von normalen Fachansichten trennen.
+7. **Karte ergänzen:** Lokale synthetische Geodaten verwenden und Kartenobjekte gezielt nach Ausschnitt laden.
 8. **Datenquellen schrittweise anbinden:** Pro Quelle Steckbrief, Freigabe, Adapter, Validierung, Aktualitätsanzeige, Ausfallverhalten und Tests ergänzen.
 9. **Dauerbetrieb vorbereiten:** Den Umzug des gleichen Docker-Stacks auf einen ständig laufenden internen Rechner mit freigegebenem Netzwerkzugang, SSO, TLS, Backups, Restore, automatischem Wiederanlauf, Monitoring, Updates, Schwachstellenprüfung, Support und Verantwortlichkeiten mit der städtischen IT festlegen.
 
@@ -262,7 +259,7 @@ Apache ECharts für Diagramme und MapLibre GL JS für Karten sind geeignete Open
 - Quelle, Quellzeitpunkt, letzte erfolgreiche Synchronisation und Fehler-/Veraltungsstatus sind sichtbar.
 - Der Ausfall eines Adapters blockiert andere Module nicht.
 - Ein neues atomäres Modul lässt sich über einen dokumentierten Vertrag ergänzen und in ein Dashboard aufnehmen, ohne bestehende Fachmodule zu kopieren; seine Datenabfrage und Berechtigung sind separat prüfbar.
-- Karte und Wallboard zeigen ausschließlich separat freigegebene synthetische Inhalte.
+- Die Karte zeigt ausschließlich freigegebene synthetische Inhalte.
 - Unit-, Integrations-, Rechte-, Migrations- und zentrale UI-Tests bestehen; der lokale Start ist dokumentiert und reproduzierbar.
 
 ## 12. Offene Entscheidungen
@@ -277,7 +274,6 @@ Vor einer produktiven Umsetzung sind insbesondere folgende Punkte verbindlich zu
 - fachliche Definition jedes Kennwerts sowie Verantwortlichkeit für seine Freigabe;
 - bestätigte Objekt-IDs und Regeln für die Zusammenführung mehrerer Quellen;
 - Kartenbasis, Geodienste, Lizenzen und interner Betrieb;
-- zulässige Wallboard-Inhalte und physische Sichtbarkeit im Besprechungsraum;
 - Backup-, Restore-, Monitoring-, Patch- und Supportprozesse.
 
 Bis diese Punkte bestätigt sind, bleiben Rollenbezeichnungen, Beispielmodule, Technologieoptionen und Datenflüsse konzeptionelle Vorschläge. „Live“ bedeutet nicht automatisch Echtzeit, und ein neu gerendertes Dashboard ist kein Nachweis für neue Quelldaten.

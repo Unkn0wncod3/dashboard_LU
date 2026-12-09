@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import re
 import secrets
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -19,6 +20,9 @@ from psycopg.rows import dict_row
 app = FastAPI(title="Dashboard Ludwigshafen – lokaler Prototyp", docs_url=None, redoc_url=None)
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 MIGRATIONS = Path(__file__).parent / "migrations"
+MANAGED_ROLES = ("oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter")
+ALL_ROLES = ("admin",) + MANAGED_ROLES
+CAPABILITIES = ("dashboard_layout", "dashboard_edit", "dashboard_rename")
 
 
 @contextmanager
@@ -113,7 +117,10 @@ def require_csrf(request: Request, user: dict) -> None:
 
 @app.get("/api/me")
 def me(user: User):
-    return {"id": user["id"], "role": user["role"], "scope": user["scope"], "can_manage": user["can_manage"], "csrf": user["csrf_token"]}
+    with db() as connection:
+        capabilities = [name for name in CAPABILITIES if has_capability(connection, user, name)]
+    return {"id": user["id"], "role": user["role"], "scope": user["scope"], "can_manage": user["can_manage"],
+            "capabilities": capabilities, "csrf": user["csrf_token"]}
 
 
 @app.post("/api/logout")
@@ -127,14 +134,18 @@ def logout(request: Request, response: Response, user: User):
 
 
 def module_query(connection, user: dict, view: str | None = None):
-    permission_join = "" if user["role"] == "admin" else "JOIN role_module_permissions p ON p.module_id=m.id AND p.role=%s AND p.can_read"
-    parameters = (user["scope"],) if user["role"] == "admin" else (user["role"], user["scope"])
+    permission_filter = "" if user["role"] == "admin" else """
+      AND (EXISTS (SELECT 1 FROM role_module_permissions p
+                   WHERE p.module_id=m.id AND p.role=%s AND p.can_read)
+           OR EXISTS (SELECT 1 FROM user_module_permissions up
+                      WHERE up.module_id=m.id AND up.user_id=%s))"""
+    parameters = (user["scope"],) if user["role"] == "admin" else (user["scope"], user["role"], user["id"])
     rows = connection.execute(
-        f"""SELECT m.id,m.title,m.description,m.unit,m.value_type,m.owner,m.source_id,m.classification,
+        f"""SELECT m.id,m.group_id,m.title,m.description,m.unit,m.value_type,m.owner,m.source_id,m.classification,
                   m.allowed_views,m.version,v.value,v.source_at,v.synced_at,
                   CASE WHEN v.status='current' AND v.source_at < now() - interval '1 day' THEN 'stale' ELSE v.status END AS status,v.rule
-           FROM modules m {permission_join}
-           JOIN module_values v ON v.module_id=m.id WHERE m.scope=%s ORDER BY m.id""",
+           FROM modules m JOIN module_values v ON v.module_id=m.id
+           WHERE m.scope=%s AND m.catalog_visible {permission_filter} ORDER BY m.id""",
         parameters,
     ).fetchall()
     if view:
@@ -142,14 +153,48 @@ def module_query(connection, user: dict, view: str | None = None):
     return rows
 
 
+def has_capability(connection, user: dict, capability: str) -> bool:
+    if user["role"] == "admin":
+        return True
+    return bool(connection.execute(
+        "SELECT 1 FROM role_capabilities WHERE role=%s AND capability=%s AND enabled",
+        (user["role"], capability),
+    ).fetchone())
+
+
+def require_capability(connection, user: dict, capability: str) -> None:
+    if not has_capability(connection, user, capability):
+        raise HTTPException(403, "Berechtigung fehlt")
+
+
+@app.get("/api/module-groups")
+def module_groups(user: User, view: str | None = None, search: str | None = Query(None, max_length=80)):
+    if view and view not in {"overview", "department", "map"}:
+        raise HTTPException(422, "Unbekannte Ansicht")
+    with db() as connection:
+        available = module_query(connection, user, view)
+        groups = connection.execute(
+            "SELECT id,title,description FROM module_groups WHERE scope=%s ORDER BY title",
+            (user["scope"],),
+        ).fetchall()
+    result = []
+    needle = (search or "").casefold().strip()
+    for group in groups:
+        children = [item for item in available if item["group_id"] == group["id"]]
+        if not children:
+            continue
+        if needle and needle not in group["title"].casefold():
+            children = [item for item in children if needle in item["title"].casefold()]
+            if not children:
+                continue
+        result.append({**group, "submodules": children})
+    return result
+
+
 @app.get("/api/modules")
 def modules(user: User, view: str | None = None):
-    if view and view not in {"overview", "department", "map", "wallboard"}:
+    if view and view not in {"overview", "department", "map"}:
         raise HTTPException(422, "Unbekannte Ansicht")
-    if user["role"] == "wallboard" and view != "wallboard":
-        raise HTTPException(403, "Ansicht nicht freigegeben")
-    if user["role"] not in {"wallboard", "admin"} and view == "wallboard":
-        raise HTTPException(403, "Ansicht nicht freigegeben")
     with db() as connection:
         return module_query(connection, user, view)
 
@@ -157,7 +202,7 @@ def modules(user: User, view: str | None = None):
 @app.get("/api/modules/{module_id}")
 def module(module_id: str, user: User):
     with db() as connection:
-        rows = module_query(connection, user, "wallboard" if user["role"] == "wallboard" else None)
+        rows = module_query(connection, user)
     result = next((row for row in rows if row["id"] == module_id), None)
     if not result:
         raise HTTPException(404, "Modul nicht gefunden")
@@ -165,9 +210,7 @@ def module(module_id: str, user: User):
 
 
 def allowed_dashboard(row: dict, user: dict) -> bool:
-    return row["scope"] == user["scope"] and (
-        user["role"] == "admin" or ((row["view"] == "wallboard") == (user["role"] == "wallboard"))
-    )
+    return row["scope"] == user["scope"]
 
 
 def dashboard_permission(connection, dashboard_id: str, user: dict) -> bool:
@@ -183,10 +226,12 @@ def dashboard_permission(connection, dashboard_id: str, user: dict) -> bool:
 def dashboards(user: User):
     with db() as connection:
         rows = connection.execute(
-            "SELECT id,title,view,scope,version,updated_at FROM dashboards WHERE scope=%s ORDER BY id",
+            "SELECT id,title,view,scope,department_id,version,updated_at FROM dashboards WHERE scope=%s ORDER BY title",
             (user["scope"],),
         ).fetchall()
-        allowed_modules = {module["id"] for module in module_query(connection, user)}
+        available = module_query(connection, user)
+        allowed_modules = {module["id"] for module in available}
+        allowed_groups = {module["group_id"] for module in available}
         visible_ids = (
             {row["id"] for row in rows} if user["role"] == "admin" else
             {entry["dashboard_id"] for entry in connection.execute(
@@ -194,12 +239,43 @@ def dashboards(user: User):
             ).fetchall()}
         )
         usable_ids = {entry["dashboard_id"] for entry in connection.execute(
-            """SELECT i.dashboard_id,i.module_id FROM dashboard_items i
-               JOIN dashboards d ON d.id=i.dashboard_id
-               JOIN modules m ON m.id=i.module_id AND d.view=ANY(m.allowed_views)"""
-        ).fetchall() if entry["module_id"] in allowed_modules}
-    return [{key: row[key] for key in ("id", "title", "view", "version", "updated_at")}
+            """SELECT b.dashboard_id,b.module_id,b.group_id FROM dashboard_blocks b
+               JOIN dashboards d ON d.id=b.dashboard_id"""
+        ).fetchall() if entry["module_id"] in allowed_modules or entry["group_id"] in allowed_groups}
+    return [{key: row[key] for key in ("id", "title", "view", "department_id", "version", "updated_at")}
             for row in rows if allowed_dashboard(row, user) and row["id"] in visible_ids and row["id"] in usable_ids]
+
+
+def visible_blocks(connection, dashboard_row: dict, user: dict) -> list[dict]:
+    available = module_query(connection, user)
+    by_id = {item["id"]: item for item in available}
+    by_group: dict[str, list[dict]] = {}
+    for item in available:
+        by_group.setdefault(item["group_id"], []).append(item)
+    rows = connection.execute(
+        """SELECT id,group_id,module_id,position,width,height FROM dashboard_blocks
+           WHERE dashboard_id=%s ORDER BY position,id""",
+        (dashboard_row["id"],),
+    ).fetchall()
+    saved = {(item["block_id"], item["module_id"]): item for item in connection.execute(
+        """SELECT l.block_id,l.module_id,l.position,l.width,l.height FROM user_dashboard_layout l
+           JOIN dashboard_blocks b ON b.id=l.block_id WHERE b.dashboard_id=%s AND l.user_id=%s""",
+        (dashboard_row["id"], user["id"]),
+    ).fetchall()}
+    result: list[dict] = []
+    for row in rows:
+        children = by_group.get(row["group_id"], []) if row["group_id"] else ([by_id[row["module_id"]]] if row["module_id"] in by_id else [])
+        for child in children:
+            layout = saved.get((row["id"], child["id"]))
+            default_width = (2 if child["value_type"] in {"table", "series", "distribution", "schematic", "reports"} else 1) if row["group_id"] else row["width"]
+            default_height = (3 if child["value_type"] in {"table", "series", "distribution", "schematic", "reports"} else 2) if row["group_id"] else row["height"]
+            result.append({"id": f'{row["id"]}:{child["id"]}', "block_id": row["id"],
+                           "group_id": row["group_id"], "module_id": child["id"],
+                           "title": child["title"], "submodules": [child],
+                           "position": layout["position"] if layout else len(result),
+                           "width": layout["width"] if layout else default_width,
+                           "height": layout["height"] if layout else default_height})
+    return sorted(result, key=lambda item: (item["position"], item["id"]))
 
 
 @app.get("/api/dashboards/{dashboard_id}")
@@ -208,24 +284,64 @@ def dashboard(dashboard_id: str, user: User):
         row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
         if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
             raise HTTPException(404, "Dashboard nicht gefunden")
-        allowed = {m["id"]: m for m in module_query(connection, user, row["view"])}
-        items = connection.execute("SELECT module_id,position,visual FROM dashboard_items WHERE dashboard_id=%s ORDER BY position", (dashboard_id,)).fetchall()
-    if not any(item["module_id"] in allowed for item in items):
+        blocks = visible_blocks(connection, row, user)
+        selections = connection.execute(
+            "SELECT group_id,module_id FROM dashboard_blocks WHERE dashboard_id=%s ORDER BY position,id",
+            (dashboard_id,),
+        ).fetchall()
+    if not blocks:
         raise HTTPException(404, "Dashboard nicht gefunden")
-    return {**{key: row[key] for key in ("id", "title", "view", "version", "updated_at")},
-            "items": [{**item, "module": allowed[item["module_id"]]} for item in items if item["module_id"] in allowed]}
+    return {**{key: row[key] for key in ("id", "title", "view", "department_id", "version", "updated_at")},
+            "blocks": blocks, "selected_items": selections,
+            "items": [{"module_id": child["id"], "module": child, "position": block["position"]}
+                      for block in blocks for child in block["submodules"]]}
 
 
 class DashboardItem(BaseModel):
-    module_id: str = Field(min_length=1, max_length=120)
-    visual: Literal["metric", "status"] = "metric"
+    module_id: str | None = Field(default=None, max_length=120)
+    group_id: str | None = Field(default=None, max_length=120)
+
+
+def validate_blocks(connection, user: dict, items: list[DashboardItem]) -> None:
+    allowed = module_query(connection, user)
+    modules = {item["id"] for item in allowed}
+    groups = {item["group_id"] for item in allowed}
+    group_by_module = {item["id"]: item["group_id"] for item in allowed}
+    selected = []
+    for item in items:
+        if bool(item.module_id) == bool(item.group_id):
+            raise HTTPException(422, "Genau ein Modul oder Teilmodul auswählen")
+        key = ("group", item.group_id) if item.group_id else ("module", item.module_id)
+        if key in selected:
+            raise HTTPException(422, "Auswahl doppelt")
+        selected.append(key)
+        if item.module_id and item.module_id not in modules or item.group_id and item.group_id not in groups:
+            raise HTTPException(403, "Modul nicht freigegeben")
+    selected_groups = {item.group_id for item in items if item.group_id}
+    if any(group_by_module.get(item.module_id) in selected_groups for item in items if item.module_id):
+        raise HTTPException(422, "Teilmodul bereits durch ganzes Modul ausgewählt")
+
+
+def block_width(connection, item: DashboardItem) -> int:
+    if item.group_id:
+        return 2
+    row = connection.execute("SELECT value_type FROM modules WHERE id=%s", (item.module_id,)).fetchone()
+    return 2 if row and row["value_type"] in {"table", "series", "distribution", "schematic", "reports"} else 1
+
+
+def block_height(connection, item: DashboardItem) -> int:
+    if item.group_id:
+        return 2
+    row = connection.execute("SELECT value_type FROM modules WHERE id=%s", (item.module_id,)).fetchone()
+    return 3 if row and row["value_type"] in {"table", "series", "distribution", "schematic", "reports"} else 2
 
 
 class DashboardInput(BaseModel):
     title: str = Field(min_length=2, max_length=100)
-    view: Literal["overview", "department", "wallboard"]
+    view: Literal["overview", "department"]
     items: list[DashboardItem] = Field(min_length=1, max_length=24)
-    visible_roles: list[Literal["staff", "viewer", "wallboard"]] = Field(default_factory=list)
+    department_id: str = Field(min_length=1, max_length=80)
+    visible_roles: list[str] = Field(default_factory=list)
 
 
 @app.post("/api/dashboards", status_code=201)
@@ -233,40 +349,175 @@ def create_dashboard(data: DashboardInput, request: Request, user: User):
     require_csrf(request, user)
     if user["role"] != "admin":
         raise HTTPException(403, "Nicht erlaubt")
-    ids = [item.module_id for item in data.items]
-    if len(set(ids)) != len(ids):
-        raise HTTPException(422, "Module dürfen nicht doppelt vorkommen")
     if len(set(data.visible_roles)) != len(data.visible_roles):
         raise HTTPException(422, "Rolle doppelt angegeben")
-    if any((role == "wallboard") != (data.view == "wallboard") for role in data.visible_roles):
-        raise HTTPException(422, "Rolle für diese Ansicht nicht geeignet")
+    if not set(data.visible_roles) <= set(MANAGED_ROLES):
+        raise HTTPException(422, "Unbekannte Rolle")
     with db() as connection:
-        allowed = {row["id"] for row in module_query(connection, user, data.view)}
-        if not set(ids) <= allowed:
-            raise HTTPException(403, "Modul nicht freigegeben")
+        department = connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (data.department_id,user["scope"])).fetchone()
+        if not department:
+            raise HTTPException(404, "Abteilung nicht gefunden")
+        validate_blocks(connection, user, data.items)
         dashboard_id = f"user-{secrets.token_hex(8)}"
-        connection.execute("INSERT INTO dashboards(id,title,view,owner_id,scope) VALUES (%s,%s,%s,%s,%s)", (dashboard_id, data.title, data.view, user["id"], user["scope"]))
+        connection.execute("INSERT INTO dashboards(id,title,view,owner_id,scope,department_id) VALUES (%s,%s,%s,%s,%s,%s)", (dashboard_id, data.title, data.view, user["id"], user["scope"], data.department_id))
         for position, item in enumerate(data.items):
-            connection.execute("INSERT INTO dashboard_items(dashboard_id,module_id,position,visual) VALUES (%s,%s,%s,%s)", (dashboard_id, item.module_id, position, item.visual))
+            connection.execute("INSERT INTO dashboard_blocks(dashboard_id,position,group_id,module_id,width,height) VALUES (%s,%s,%s,%s,%s,%s)", (dashboard_id, position, item.group_id, item.module_id, block_width(connection, item), block_height(connection, item)))
         for role in data.visible_roles:
             connection.execute("INSERT INTO dashboard_visibility(dashboard_id,role,can_view) VALUES (%s,%s,true)", (dashboard_id, role))
         connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'dashboard.create',%s)", (user["id"], dashboard_id))
     return {"id": dashboard_id}
 
 
+@app.get("/api/departments")
+def departments(user: User):
+    visible = {item["id"] for item in dashboards(user)}
+    with db() as connection:
+        rows = connection.execute("SELECT id,title FROM departments WHERE scope=%s ORDER BY title", (user["scope"],)).fetchall()
+        links = connection.execute("SELECT id,department_id FROM dashboards WHERE scope=%s", (user["scope"],)).fetchall()
+    return [{**row, "dashboard_count": sum(link["department_id"] == row["id"] and link["id"] in visible for link in links)}
+            for row in rows if user["role"] == "admin" or any(link["department_id"] == row["id"] and link["id"] in visible for link in links)]
+
+
+class DepartmentInput(BaseModel):
+    title: str = Field(min_length=2, max_length=80)
+
+
+@app.post("/api/departments", status_code=201)
+def create_department(data: DepartmentInput, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    slug = re.sub(r"[^a-z0-9]+", "-", data.title.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")).strip("-")
+    if not slug:
+        raise HTTPException(422, "Name nicht geeignet")
+    with db() as connection:
+        if connection.execute("SELECT 1 FROM departments WHERE id=%s OR title=%s", (slug, data.title)).fetchone():
+            raise HTTPException(409, "Abteilung vorhanden")
+        connection.execute("INSERT INTO departments(id,title,scope,created_by) VALUES (%s,%s,%s,%s)", (slug, data.title, user["scope"], user["id"]))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'department.create',%s)", (user["id"], slug))
+    return {"id": slug}
+
+
+@app.patch("/api/departments/{department_id}")
+def rename_department(department_id: str, data: DepartmentInput, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (department_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Abteilung nicht gefunden")
+        if connection.execute("SELECT 1 FROM departments WHERE title=%s AND id<>%s", (data.title, department_id)).fetchone():
+            raise HTTPException(409, "Name bereits vergeben")
+        connection.execute("UPDATE departments SET title=%s WHERE id=%s", (data.title, department_id))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'department.rename',%s)", (user["id"], department_id))
+    return {"status": "ok"}
+
+
+@app.delete("/api/departments/{department_id}")
+def delete_department(department_id: str, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (department_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Abteilung nicht gefunden")
+        if connection.execute("SELECT 1 FROM dashboards WHERE department_id=%s", (department_id,)).fetchone():
+            raise HTTPException(409, "Abteilung enthält Dashboards")
+        connection.execute("DELETE FROM departments WHERE id=%s", (department_id,))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'department.delete',%s)", (user["id"], department_id))
+    return {"status": "ok"}
+
+
+class DashboardRename(BaseModel):
+    title: str = Field(min_length=2, max_length=100)
+    department_id: str | None = None
+
+
+@app.patch("/api/dashboards/{dashboard_id}")
+def rename_dashboard(dashboard_id: str, data: DashboardRename, request: Request, user: User):
+    require_csrf(request, user)
+    with db() as connection:
+        require_capability(connection, user, "dashboard_rename")
+        row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
+        if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
+            raise HTTPException(404, "Dashboard nicht gefunden")
+        if data.department_id is not None and user["role"] != "admin":
+            raise HTTPException(403, "Nur Admin kann Abteilungen zuordnen")
+        department_id = data.department_id or row["department_id"]
+        if not connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (department_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Abteilung nicht gefunden")
+        connection.execute("UPDATE dashboards SET title=%s,department_id=%s,updated_at=now() WHERE id=%s", (data.title, department_id, dashboard_id))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'dashboard.rename',%s)", (user["id"], dashboard_id))
+    return {"status": "ok"}
+
+
+@app.delete("/api/dashboards/{dashboard_id}")
+def delete_dashboard(dashboard_id: str, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM dashboards WHERE id=%s AND scope=%s", (dashboard_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Dashboard nicht gefunden")
+        connection.execute("DELETE FROM dashboards WHERE id=%s", (dashboard_id,))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'dashboard.delete',%s)", (user["id"], dashboard_id))
+    return {"status": "ok"}
+
+
+class LayoutItem(BaseModel):
+    block_id: int
+    module_id: str = Field(min_length=1, max_length=120)
+    position: int = Field(ge=0, le=10_000)
+    width: int = Field(ge=1, le=4)
+    height: int = Field(ge=1, le=4)
+
+
+@app.put("/api/dashboards/{dashboard_id}/layout")
+def save_layout(dashboard_id: str, data: list[LayoutItem], request: Request, user: User):
+    require_csrf(request, user)
+    if len(data) > 500:
+        raise HTTPException(422, "Zu viele Teilmodule")
+    with db() as connection:
+        require_capability(connection, user, "dashboard_layout")
+        row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
+        if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
+            raise HTTPException(404, "Dashboard nicht gefunden")
+        allowed = {(block["block_id"], block["module_id"]) for block in visible_blocks(connection, row, user)}
+        if len(data) != len(allowed) or {(item.block_id, item.module_id) for item in data} != allowed or len({item.position for item in data}) != len(data):
+            raise HTTPException(422, "Layout passt nicht zum Dashboard")
+        for item in data:
+            connection.execute("""INSERT INTO user_dashboard_layout(user_id,block_id,module_id,position,width,height) VALUES (%s,%s,%s,%s,%s,%s)
+               ON CONFLICT(user_id,block_id,module_id) DO UPDATE SET position=EXCLUDED.position,width=EXCLUDED.width,height=EXCLUDED.height""",
+               (user["id"], item.block_id, item.module_id, item.position, item.width, item.height))
+    return {"status": "ok"}
+
+
+@app.put("/api/dashboards/{dashboard_id}/blocks")
+def replace_blocks(dashboard_id: str, data: list[DashboardItem], request: Request, user: User):
+    require_csrf(request, user)
+    if not 1 <= len(data) <= 24:
+        raise HTTPException(422, "1 bis 24 Elemente erforderlich")
+    with db() as connection:
+        require_capability(connection, user, "dashboard_edit")
+        row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
+        if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
+            raise HTTPException(404, "Dashboard nicht gefunden")
+        validate_blocks(connection, user, data)
+        connection.execute("DELETE FROM dashboard_blocks WHERE dashboard_id=%s", (dashboard_id,))
+        for position, item in enumerate(data):
+            connection.execute("INSERT INTO dashboard_blocks(dashboard_id,position,group_id,module_id,width,height) VALUES (%s,%s,%s,%s,%s,%s)", (dashboard_id, position, item.group_id, item.module_id, block_width(connection, item), block_height(connection, item)))
+        connection.execute("UPDATE dashboards SET updated_at=now() WHERE id=%s", (dashboard_id,))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'dashboard.blocks_set',%s)", (user["id"], dashboard_id))
+    return {"status": "ok"}
+
+
 @app.get("/api/map")
 def map_objects(user: User, west: float, south: float, east: float, north: float):
-    if user["role"] == "wallboard":
-        raise HTTPException(403, "Karte nicht freigegeben")
     if not (-180 <= west < east <= 180 and -90 <= south < north <= 90 and east-west <= 2 and north-south <= 2):
         raise HTTPException(422, "Ungültiger Kartenausschnitt")
     with db() as connection:
-        permission_join = "" if user["role"] == "admin" else "JOIN role_module_permissions p ON p.module_id=m.id AND p.role=%s AND p.can_read"
-        parameters = (user["scope"], west, east, south, north) if user["role"] == "admin" else (user["role"], user["scope"], west, east, south, north)
+        permission_filter = "" if user["role"] == "admin" else "AND (EXISTS (SELECT 1 FROM role_module_permissions p WHERE p.module_id=m.id AND p.role=%s AND p.can_read) OR EXISTS (SELECT 1 FROM user_module_permissions up WHERE up.module_id=m.id AND up.user_id=%s))"
+        parameters = (user["scope"], west, east, south, north) if user["role"] == "admin" else (user["scope"], user["role"], user["id"], west, east, south, north)
         return connection.execute(
             f"""SELECT o.id,o.label,o.longitude,o.latitude,o.detail,o.synthetic,o.category,o.status,o.source_id,o.source_at,o.module_id FROM map_objects o
-               JOIN modules m ON m.id=o.module_id {permission_join}
-               WHERE m.scope=%s AND 'map'=ANY(m.allowed_views)
+               JOIN modules m ON m.id=o.module_id
+               WHERE m.scope=%s AND 'map'=ANY(m.allowed_views) {permission_filter}
                AND o.longitude BETWEEN %s AND %s AND o.latitude BETWEEN %s AND %s
                ORDER BY o.id LIMIT 200""",
             parameters,
@@ -278,9 +529,10 @@ def require_module(connection, user: dict, module_id: str) -> None:
         allowed = connection.execute("SELECT 1 FROM modules WHERE id=%s AND scope=%s", (module_id, user["scope"])).fetchone()
     else:
         allowed = connection.execute(
-            """SELECT 1 FROM role_module_permissions p JOIN modules m ON m.id=p.module_id
-               WHERE p.role=%s AND p.module_id=%s AND p.can_read AND m.scope=%s""",
-            (user["role"], module_id, user["scope"]),
+            """SELECT 1 FROM modules m WHERE m.id=%s AND m.scope=%s AND
+               (EXISTS (SELECT 1 FROM role_module_permissions p WHERE p.module_id=m.id AND p.role=%s AND p.can_read)
+                OR EXISTS (SELECT 1 FROM user_module_permissions up WHERE up.module_id=m.id AND up.user_id=%s))""",
+            (module_id, user["scope"], user["role"], user["id"]),
         ).fetchone()
     if not allowed:
         raise HTTPException(403, "Keine Berechtigung für dieses Modul")
@@ -362,11 +614,11 @@ def legacy_category_summary(category: str, user: User):
 
 class NewUser(BaseModel):
     id: str = Field(pattern=r"^[a-z][a-z0-9._-]{2,79}$")
-    role: Literal["admin", "staff", "viewer", "wallboard"]
+    role: Literal["admin", "oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter"]
     password: str = Field(min_length=12, max_length=200)
 
 class UserRoleInput(BaseModel):
-    role: Literal["admin", "staff", "viewer", "wallboard"]
+    role: Literal["admin", "oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter"]
 
 
 class ModulePermissionInput(BaseModel):
@@ -377,7 +629,7 @@ class DashboardVisibilityInput(BaseModel):
     can_view: bool
 
 
-ManagedRole = Literal["staff", "viewer", "wallboard"]
+ManagedRole = Literal["oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter"]
 
 
 def require_admin(user: dict) -> None:
@@ -477,7 +729,6 @@ def delete_user(user_id: str, request: Request, user: User):
             raise HTTPException(404, "Konto nicht gefunden")
         connection.execute("UPDATE dashboards SET owner_id=%s WHERE owner_id=%s", (user["id"], user_id))
         connection.execute("DELETE FROM sessions WHERE user_id=%s", (user_id,))
-        connection.execute("DELETE FROM grants WHERE user_id=%s", (user_id,))
         connection.execute("DELETE FROM users WHERE id=%s", (user_id,))
         connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.delete',%s)", (user["id"], user_id))
     return {"status": "ok"}
@@ -488,7 +739,7 @@ def list_permissions(user: User):
     require_admin(user)
     with db() as connection:
         modules = connection.execute(
-            "SELECT id,title,allowed_views FROM modules WHERE scope=%s ORDER BY title,id", (user["scope"],)
+            "SELECT id,group_id,title,allowed_views FROM modules WHERE scope=%s AND catalog_visible ORDER BY title,id", (user["scope"],)
         ).fetchall()
         dashboards = connection.execute(
             "SELECT id,title,view FROM dashboards WHERE scope=%s ORDER BY title,id", (user["scope"],)
@@ -503,8 +754,74 @@ def list_permissions(user: User):
                JOIN dashboards d ON d.id=v.dashboard_id WHERE v.can_view AND d.scope=%s""",
             (user["scope"],),
         ).fetchall()
-    return {"roles": ["staff","viewer","wallboard"], "modules": modules, "dashboards": dashboards,
-            "module_permissions": module_permissions, "dashboard_visibility": visibility}
+        groups = connection.execute("SELECT id,title FROM module_groups WHERE scope=%s ORDER BY title", (user["scope"],)).fetchall()
+        capabilities = connection.execute("SELECT role,capability,enabled FROM role_capabilities").fetchall()
+    return {"roles": list(MANAGED_ROLES), "groups": groups, "modules": modules, "dashboards": dashboards,
+            "capabilities": capabilities, "module_permissions": module_permissions, "dashboard_visibility": visibility}
+
+
+class CapabilityInput(BaseModel):
+    enabled: bool
+
+
+@app.put("/api/admin/roles/{role}/capabilities/{capability}")
+def set_capability(role: ManagedRole, capability: str, data: CapabilityInput, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    if capability not in CAPABILITIES:
+        raise HTTPException(404, "Berechtigung nicht gefunden")
+    with db() as connection:
+        connection.execute("""INSERT INTO role_capabilities(role,capability,enabled) VALUES (%s,%s,%s)
+           ON CONFLICT(role,capability) DO UPDATE SET enabled=EXCLUDED.enabled""", (role, capability, data.enabled))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'role.capability_set',%s)", (user["id"], f"{role}:{capability}"))
+    return {"status": "ok"}
+
+
+@app.get("/api/admin/users/{user_id}/modules")
+def user_modules(user_id: str, user: User):
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Konto nicht gefunden")
+        return connection.execute("SELECT module_id FROM user_module_permissions WHERE user_id=%s ORDER BY module_id", (user_id,)).fetchall()
+
+
+@app.put("/api/admin/users/{user_id}/modules/{module_id}")
+def set_user_module(user_id: str, module_id: str, data: ModulePermissionInput, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    with db() as connection:
+        target = connection.execute("SELECT role FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone()
+        module = connection.execute("SELECT allowed_views FROM modules WHERE id=%s AND scope=%s AND catalog_visible", (module_id, user["scope"])).fetchone()
+        if not target or not module:
+            raise HTTPException(404, "Konto oder Modul nicht gefunden")
+        if data.can_read:
+            connection.execute("INSERT INTO user_module_permissions(user_id,module_id) VALUES (%s,%s) ON CONFLICT DO NOTHING", (user_id,module_id))
+        else:
+            connection.execute("DELETE FROM user_module_permissions WHERE user_id=%s AND module_id=%s", (user_id,module_id))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.module_set',%s)", (user["id"], f"{user_id}:{module_id}"))
+    return {"status": "ok"}
+
+
+@app.put("/api/admin/users/{user_id}/groups/{group_id}")
+def set_user_group(user_id: str, group_id: str, data: ModulePermissionInput, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    with db() as connection:
+        target = connection.execute("SELECT role FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone()
+        group = connection.execute("SELECT 1 FROM module_groups WHERE id=%s AND scope=%s", (group_id, user["scope"])).fetchone()
+        if not target or not group:
+            raise HTTPException(404, "Konto oder Modul nicht gefunden")
+        children = connection.execute("SELECT id,allowed_views FROM modules WHERE group_id=%s AND scope=%s AND catalog_visible", (group_id,user["scope"])).fetchall()
+        if not children:
+            raise HTTPException(404, "Modul ohne Teilmodule")
+        for item in children:
+            if data.can_read:
+                connection.execute("INSERT INTO user_module_permissions(user_id,module_id) VALUES (%s,%s) ON CONFLICT DO NOTHING", (user_id,item["id"]))
+            else:
+                connection.execute("DELETE FROM user_module_permissions WHERE user_id=%s AND module_id=%s", (user_id,item["id"]))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.group_set',%s)", (user["id"], f"{user_id}:{group_id}"))
+    return {"status": "ok", "count": len(children)}
 
 
 @app.put("/api/admin/roles/{role}/modules/{module_id}")
@@ -515,8 +832,6 @@ def set_role_module(role: ManagedRole, module_id: str, data: ModulePermissionInp
         module = connection.execute("SELECT allowed_views FROM modules WHERE id=%s AND scope=%s", (module_id, user["scope"])).fetchone()
         if not module:
             raise HTTPException(404, "Modul nicht gefunden")
-        if data.can_read and ((role == "wallboard") != ("wallboard" in module["allowed_views"])):
-            raise HTTPException(422, "Modul für diese Rolle nicht geeignet")
         connection.execute(
             """INSERT INTO role_module_permissions(role,module_id,can_read) VALUES (%s,%s,%s)
                ON CONFLICT(role,module_id) DO UPDATE SET can_read=EXCLUDED.can_read""",
@@ -534,8 +849,6 @@ def set_dashboard_visibility(dashboard_id: str, role: ManagedRole, data: Dashboa
         dashboard = connection.execute("SELECT view FROM dashboards WHERE id=%s AND scope=%s", (dashboard_id, user["scope"])).fetchone()
         if not dashboard:
             raise HTTPException(404, "Dashboard nicht gefunden")
-        if data.can_view and ((role == "wallboard") != (dashboard["view"] == "wallboard")):
-            raise HTTPException(422, "Dashboard für diese Rolle nicht geeignet")
         connection.execute(
             """INSERT INTO dashboard_visibility(dashboard_id,role,can_view) VALUES (%s,%s,%s)
                ON CONFLICT(dashboard_id,role) DO UPDATE SET can_view=EXCLUDED.can_view""",

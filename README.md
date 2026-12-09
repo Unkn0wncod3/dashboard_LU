@@ -1,57 +1,43 @@
-# Dashboard Ludwigshafen · lokaler Plattformprototyp
+# Dashboard Ludwigshafen · lokaler Prototyp
 
-Diese lokale Umsetzung folgt [`README_ZIELPLATTFORM.md`](README_ZIELPLATTFORM.md) und stellt die Ansichten des früheren Projekts wieder her. Sie ist keine freigegebene städtische Produktivumgebung. Die Fachbereichs- und Kartenbeispiele sind **synthetisch**. Der Mängelmelder zeigt einen mit ausdrücklicher Freigabe aus dem früheren Repository lokal nach PostgreSQL übernommenen **historischen Bestand**; dessen Vollständigkeit ist nicht bestätigt.
+Diese lokale Umsetzung folgt [`README_ZIELPLATTFORM.md`](README_ZIELPLATTFORM.md), [`ANFORDERUNGEN.md`](ANFORDERUNGEN.md) und [`AGENTS.md`](AGENTS.md). Fachthemen und Kartenobjekte sind synthetische Beispiele. Der Mängelmelder enthält einen ausdrücklich für die lokale Übernahme freigegebenen historischen Bestand; dessen Vollständigkeit und Aktualität sind nicht bestätigt.
 
 ## Start und Anmeldung
 
-Voraussetzung ist Docker Desktop mit Compose. `.env.example` als `.env` kopieren und `DB_PASSWORD` durch ein eigenes starkes lokales Datenbankpasswort ersetzen. `.env` wird nicht versioniert. Dann im Projektordner:
+Docker Desktop mit Docker Compose muss bereitstehen. `.env.example` nach `.env` kopieren und `DB_PASSWORD` für die lokale Datenbank setzen. Danach im Projektordner:
 
 ```powershell
 docker compose up -d --build --wait
 docker compose ps
 ```
 
-Die Oberfläche ist unter [http://localhost:8080](http://localhost:8080) erreichbar. Nur Nginx ist an `127.0.0.1:8080` gebunden; API und PostgreSQL haben keine Hostports. Das benannte Docker-Volume `dashboard_db` hält die Daten über Containerneustarts hinweg. `docker compose down` stoppt die Dienste ohne Löschung des Volumes.
+Die Oberfläche läuft unter [http://localhost:8080](http://localhost:8080). Nur Nginx ist an `127.0.0.1:8080` gebunden. API und PostgreSQL haben keine Hostports. Das benannte Volume `dashboard_db` bewahrt Daten über Containerneustarts. `docker compose down` stoppt nur die Dienste.
 
-Die SQL-Migration `platform/api/migrations/001_initial.sql` erzeugt diese reproduzierbaren lokalen Testidentitäten:
+Die SQL-Migrationen erzeugen diese lokalen Testkonten. Die Kennung entspricht der Rolle (Umlaute werden in der Kennung ausgeschrieben):
 
-| Benutzername | Rolle | Zweck |
-| --- | --- | --- |
-| `admin` | `admin` | Dashboard-Erstellung und Benutzerverwaltung |
-| `staff` | `staff` | Fachansichten mit expliziten Modulfreigaben |
-| `viewer` | `viewer` | Begrenzter Lesezugang |
-| `wallboard` | `wallboard` | Nur gesondert zugelassene Wallboard-Inhalte |
-
-Migration `005_role_accounts.sql` benennt die vier vorhandenen Testkonten nach ihren Rollen um und setzt ein gemeinsames, einfach eintippbares **lokales Startpasswort**. Der Klartext steht nicht im Repository; die vier gesalzenen Passwort-Hashes liegen in PostgreSQL. Die Zugangsdaten sind für diesen auf `127.0.0.1` begrenzten Testbetrieb gedacht und müssen vor jeder weitergehenden Nutzung geändert werden. Das Startpasswort wird bei der Übergabe mitgeteilt. Ein eigenes Admin-Passwort setzen:
-
-```powershell
-docker compose exec -it api python manage_users.py set-password admin
-```
-
-Der Befehl fragt das Passwort interaktiv ab. Es muss 12–200 Zeichen lang sein; ein langer zufälliger Passwortmanager-Wert ist sinnvoll. `manage_users.py` berechnet einen individuellen, gesalzenen PBKDF2-HMAC-SHA256-Hash und führt `migrations/bootstrap_password.sql` mit gebundenen Parametern aus. Nur der Hash liegt in PostgreSQL. Passwörter werden **gehasht, nicht reversibel verschlüsselt**. Auch bestehende Sitzungen des Kontos werden beim Zurücksetzen gelöscht. Weitere Testkonten und Passwortänderungen sind nach der Anmeldung unter **Benutzerverwaltung** möglich. Für die eigenen Zugangsdaten gibt es **Mein Konto**.
-
-Bei einem bereits vorhandenen Volume übernimmt Migration `002` die alten Testkonten und deaktiviert `demo.*`. Migration `005` stellt dann die vier Rollennamen und ihre lokalen Startpasswörter her.
-
-## Wiederhergestellte Ansichten
-
-| Ansicht | Inhalt |
+| Kennung | Rolle |
 | --- | --- |
-| Dashboards | Die vorhandenen Fachbereiche und der Mängelmelder als gleichwertige Einträge. |
-| Mängelmelder | Die früheren zwölf Kennzahlen, Zeitreihe, Statusverteilung, Kategorien, Wochentage sowie durchsuchbare, nach Status gefilterte und paginierte Meldungen. Kategorien lassen sich einzeln öffnen. |
-| Fachbereiche | Die fünf früheren Bereichskarten; die Verkehrstechnik enthält wieder die fünf Themen Markierung/Beschilderung, umweltsensitives Verkehrsmanagement, Beleuchtung, Parkscheinautomaten und Lichtsignalanlagen mit Kennzahlen, Tabellen, Zeitreihen und schematischen Beispielkarten. |
-| Stadtkarte | Fünf einzeln schaltbare synthetische Ebenen und 30 anklickbare Beispielmarker aus der früheren Referenz, mit Detailansicht, Zoom und Verschieben. Sie verwendet keine externen Kartenkacheln. |
-| Besprechungsraum | Eigenständige, explizit freigegebene synthetische Wallboard-Ansicht. |
-| Modulkatalog | Jedes freigegebene Modul ist einzeln zu öffnen; Inhalt, technische ID, Datentyp, Herkunft, Regel und Zeitpunkte sind sichtbar. |
+| `admin` | Admin |
+| `oberbuergermeister` | Oberbürgermeister |
+| `bereichsleitung` | Bereichsleitung |
+| `abteilungsleitung` | Abteilungsleitung |
+| `mitarbeiter` | Mitarbeiter |
 
-Die früheren Dashboards bestehen aus einzelnen Modulen mit stabilen IDs. Die serverseitige API prüft beim Auflisten, Laden eines Dashboards und Laden eines Einzelmoduls jeweils die aktuelle Rollenfreigabe. **Nur `admin` kann Dashboards erstellen**. Neu erstellte Dashboards erscheinen in derselben Auswahl. Der Admin kann bei der Erstellung und später in jedem Dashboard festlegen, welche Rollen es sehen dürfen. Für `staff`, `viewer` und `wallboard` sind Modulrechte und Dashboard-Sichtbarkeit zusätzlich unter **Berechtigungen** einzeln einstellbar. Ein sichtbares Dashboard zeigt einer Rolle nur ihre freigegebenen Module. Admin sieht und verwaltet alle Module und Dashboards.
+Das gemeinsame einfache **lokale Startpasswort** lautet `dashboard1234`. In der Datenbank stehen ausschließlich individuell gesalzene PBKDF2-HMAC-SHA256-Hashes, nie Klartextpasswörter. Diese Testzugänge sind nur für den lokalen, nicht öffentlich erreichbaren Prototyp gedacht. Für andere Umgebungen zuerst alle Passwörter ändern. Admin kann sie in der Benutzerverwaltung neu setzen; jeder Nutzer kann sein eigenes Passwort unter „Mein Konto“ ändern. Auf der Kommandozeile geht das interaktiv mit `docker compose exec -it api python manage_users.py set-password admin`.
 
-Der alte Mängelmelder-Bestand enthält 10.592 eindeutige Meldungen. Der frühere Abruf war inkrementell und dokumentiert drei fehlende Ortsangaben. Diese Zahlen sind daher **kein Beleg für einen vollständigen aktuellen Bestand**. Quellzeitpunkt und lokale Übernahmezeit werden getrennt angezeigt. Die alte automatische Aktualisierung und ein pauschaler CSV-Export sind nicht angeschlossen, weil dafür Quellzugang, Freigabe, Datenklassifikation und Exportberechtigungen zu klären sind. Die historischen Originaleinträge können über ihre bekannten Portal-Links einzeln geöffnet werden.
+## Bedienung und vorhandene Ansichten
 
-## Reproduzierbare Datenbank und Import
+„Übersicht“ zeigt Abteilungen. Admin kann weitere Abteilungen anlegen. In einer Abteilung stehen ihre Dashboards; ein Dashboard zeigt seine gewählten Module oder Teilmodule. Die alten Auswertungen bleiben erhalten: Gesamtübersicht, Mängelmelder mit Kennzahlen, Zeitreihe, Kategorien und paginierter Meldungsliste sowie die fünf Verkehrstechnik-Themen Markierung/Beschilderung, umweltsensitives Verkehrsmanagement, Beleuchtung, Parkscheinautomaten und Lichtsignalanlagen. Weitere alte Fachbereichskarten sind als leere Abteilungen vorhanden, da ihr früherer „Stand der Fachansicht“ nur ein Platzhalter war. Die lokale Stadtkarte zeigt fünf synthetische Ebenen und 30 anklickbare Beispielmarker; sie lädt keine externen Kartenkacheln.
 
-`platform/api/app.py` führt beim API-Start nummerierte SQL-Migrationen genau einmal in einer Transaktion aus. `001` enthält das Grundschema und die ersten Identitäten, `002` das Schema für den Altbestand und die frühere Kontoumstellung, `003` die synthetischen Fach-/Kartenmodule und Dashboarddefinitionen, `004` die Mängelmelder-Anordnung, `005` die Rollenkonten samt Passwort-Hashes, `006` die Rollen- und Dashboardrechte und `007` die vollständigen Mängelmelder-Module. `scripts/generate_legacy_catalog.py` erzeugt `003` aus den versionierten, synthetischen Dateien unter `platform/seed/`. Die Migrationen sind versioniert; bestehende Volumes werden nicht beim Start zurückgesetzt.
+Im Modulkatalog lässt sich jede Modulgruppe aufklappen und öffnen. Jeder Wert ist ein eigenes Teilmodul mit Detailseite für Herkunft, Datenqualität und Zeitpunkte. Katalog und Dashboard-Editor haben Suchfelder. Beim Erstellen kann Admin ganze Module oder einzelne Teilmodule auswählen. Auch bei Auswahl eines ganzen Moduls werden alle enthaltenen Teilmodule als eigenständige Felder dargestellt. Nur Admin erstellt Dashboards und ordnet sie Abteilungen zu. Admin kann Abteilungen umbenennen und leere Abteilungen löschen sowie Dashboards verschieben und löschen. Ein Dashboard kann außerdem pro Rolle freigegeben werden. Die Auswahl der Inhalte können Admin und entsprechend berechtigte Rollen bearbeiten. Nutzer mit Layoutrecht bewegen einzelne Felder am Griff oben rechts und ändern Breite sowie Höhe am Griff unten rechts direkt im Raster. Für die Tastatur lassen sich die Griffe mit den Pfeiltasten bedienen. Das Layout wird pro Nutzer und Teilmodul gespeichert.
 
-Der historische Mängelmelder-Datensatz selbst wird **nicht im neuen Quellbaum mitgeliefert**. Bei einem frischen Volume lässt sich der bereits im Git-Verlauf dieses Repositories vorhandene Stand lokal und ohne neuen Netzwerkabruf erneut importieren:
+Direkt aufrufbare Pfade sind `/uebersicht`, `/abteilungen/<id>`, `/dashboards/<id>`, `/module`, `/module/<id>`, `/teilmodule/<id>`, `/karte`, `/dashboard-erstellen`, `/benutzer`, `/rechte` und `/konto`. Die serverseitige API prüft Sichtbarkeit und Modulrechte auch bei direktem Aufruf. Ein sichtbares Dashboard zeigt nur freigegebene Teilmodule. Die Namen der früheren Fachansichten werden als reine Dashboardtitel angezeigt.
+
+Die Rollen `oberbuergermeister`, `bereichsleitung`, `abteilungsleitung` und `mitarbeiter` sind lokale Prototypannahmen. Datenfreigaben vererben sich nicht automatisch. Admin verwaltet pro Rolle die Bedienrechte für persönliches Layout, Umbenennen und Inhaltsänderungen sowie Modul- und Dashboardrechte. Er kann zusätzlich einzelnen Nutzern ganze Module oder Teilmodule freigeben, Nutzer suchen, anlegen, ändern und löschen. Eine zusätzlich vergebene Nutzerfreigabe erweitert dessen Rollenrecht; sie ist keine Sperre. Nur Admin verwaltet Nutzer und Berechtigungen. Das eigene Admin-Konto kann über die Oberfläche weder gelöscht noch herabgestuft werden.
+
+## Datenbank, Altbestand und Reset
+
+`platform/api/app.py` führt nummerierte SQL-Migrationen beim API-Start genau einmal in einer Transaktion aus. `008_hierarchy.sql` stellt Modulgruppen, Abteilungen, Dashboardblöcke, persönliche Layouts, die neuen Rollen und Rechte her. `009_block_sizes.sql` gibt größeren Tabellen und Diagrammen passende Startbreiten. `010_remove_wallboard_and_submodule_layout.sql` entfernt Besprechungsraum und Wallboard-Rolle aus der aktiven Datenbank und übernimmt bestehende persönliche Layouts in die Speicherung je Teilmodul. `011_layout_minimums.sql` hebt frühere einzeilige Layouts auf lesbare Höhen an. `platform/api/import_legacy.py` validiert und importiert den historischen Mängelmelder-Bestand atomar. Der Datensatz wird nicht im aktuellen Quellbaum mitgeliefert; der bereits lokal vorhandene frühere Git-Stand kann ohne Netzwerkabruf erneut übernommen werden:
 
 ```powershell
 @'
@@ -61,27 +47,42 @@ subprocess.run(['docker', 'compose', 'exec', '-T', 'api', 'python', 'import_lega
 '@ | python -
 ```
 
-Der Import validiert Format, Größe, IDs, Feldlängen, Datumswerte und erlaubte Original-Links vor dem Schreiben. Er ersetzt den lokalen Altbestand atomar, berechnet die alten Kennzahlen und die 17 Kategoriemodule und markiert die Daten als historisch. Er ruft keine externe Quelle ab. Der Befehl setzt voraus, dass der angegebene frühere Git-Commit mit dem Datensatz lokal verfügbar bleibt; ohne ihn bleibt die Mängelmelder-Ansicht leer, bis ein freigegebener lokaler Import vorliegt.
+Der frühere Abruf lieferte 10.592 eindeutige Meldungen und dokumentierte drei fehlende Ortsangaben. Diese Zahlen sind kein Beleg für einen vollständigen aktuellen Bestand. Quelle und lokale Übernahmezeit werden getrennt geführt. Es gibt keinen automatischen Abruf der Altquelle.
 
-## Aufbau und Berechtigungen
+**Ein lokaler Reset löscht alle Daten im Projektvolume**, auch selbst angelegte Konten, Dashboards und Layouts. Vorher bei Bedarf ein Backup erstellen. Der Reset ist nicht Teil des normalen Starts:
 
-- `compose.yaml`: Nginx, FastAPI und PostgreSQL mit Healthchecks.
-- `platform/web/`: lokale Oberfläche ohne externe JavaScript-, CSS- oder Kartenanbieter.
-- `platform/api/app.py`: Anmeldung, Sessions, CSRF, Modul-/Dashboardrechte, Karten-Bounding-Box, Meldungsfilter, Benutzerverwaltung und Auditereignisse.
-- `platform/api/migrations/`: versioniertes SQL-Schema, Referenzkatalog und Passwort-Bootstrap.
-- `platform/api/import_legacy.py`: validierter, lokaler Altbestandsimport.
-- `test/platform_smoke.py`: API- und Rechteprüfung des gestarteten Stacks.
+```powershell
+docker compose down -v
+docker compose up -d --build --wait
+```
 
-Die Rollen `admin`, `staff`, `viewer` und `wallboard`, ihre Freigaben und die Fachbeispiele sind **Prototypannahmen**, keine bestätigte städtische Berechtigungsmatrix. Admin hat vollständigen Zugriff und kann Nutzer anlegen, Rollen ändern, Passwörter zurücksetzen und Nutzer löschen. Beim Löschen werden Sitzungen und alte Einzelgrants entfernt; vom Nutzer erstellte Dashboards gehen an den löschenden Admin über. Das eigene Admin-Konto kann nicht gelöscht oder herabgestuft werden. Das Wallboard sieht nur explizit für diese Ansicht geeignete Module. Meldungslisten sind serverseitig paginiert und die Karte fragt nur einen begrenzten Ausschnitt ab. Die Karte ist eine lokale schematische Darstellung, da für externe Kacheldienste keine Freigabe vorliegt. Datenstatus, Herkunft und Zeitpunkte erscheinen in der Einzelansicht eines Moduls statt auf jeder Dashboard-Karte.
+Anschließend den obigen Importbefehl ausführen. Für Backups eignet sich `pg_dump -Fc`; mit `pg_restore` in eine getrennte Datenbank wiederherstellen. Vor Produktivbetrieb sind TLS, SSO, Monitoring, Backup/Restore, Datenklassifikation und städtische Freigaben festzulegen.
 
-## Prüfen und sichern
+## Aufbau und Prüfen
+
+| Pfad | Aufgabe |
+| --- | --- |
+| `compose.yaml` | Nginx, FastAPI und PostgreSQL mit Healthchecks |
+| `platform/web/` | Oberfläche ohne externe JavaScript-, CSS- oder Kartenanbieter |
+| `platform/api/app.py` | Anmeldung, Sessions, CSRF, Rechte, Dashboards und Karten-API |
+| `platform/api/migrations/` | SQL-Schema, Referenzdaten und Konten |
+| `platform/api/import_legacy.py` | Validierter lokaler Altbestandsimport |
+| `test/platform_smoke.py` | API- und Rechteprüfung des gestarteten Stacks |
 
 ```powershell
 python -m compileall -q platform/api
-docker compose ps
-python test/platform_smoke.py
+node --check platform/web/app.js
+node --check platform/web/future.js
+$env:DASHBOARD_TEST_ADMIN_PASSWORD='dashboard1234'; python test/platform_smoke.py
 ```
 
-Der Smoke-Test fragt das gemeinsame lokale Startpasswort interaktiv ab oder liest es vorübergehend aus `DASHBOARD_TEST_ADMIN_PASSWORD`. Er prüft Anmeldung, Altansichten, Einzelmodule, 10.592 Meldungen, Kategorien, Karte, Rollen-/Dashboardgrenzen und CSRF. Zum Test einer leeren Datenbank ein separates Test-Volume oder eine separate Testdatenbank verwenden.
+Der Smoke-Test schreibt kurzlebige Testdaten. Die vollständige Testfreigabe erfordert darüber hinaus eine städtisch geprüfte Datenschutz- und Betriebskonfiguration.
 
-Ein Backup umfasst das PostgreSQL-Volume, nicht nur die Containerimages. Für einen lokalen logischen Export eignet sich `pg_dump -Fc`; die Wiederherstellung erfolgt in eine separate Datenbank mit `pg_restore`. Vor Produktivbetrieb müssen Backup/Restore, TLS, SSO, Monitoring, Datenklassifikation, Aufbewahrung, Quellrechte und städtische IT-Freigaben konkret festgelegt und geprüft werden.
+## Mindestvoraussetzungen auf einem Firmenrechner
+
+- Ein aktueller Browser.
+- Docker Desktop samt Docker Compose, durch die IT installiert und gestartet. Dafür müssen die IT-seitigen Voraussetzungen für Virtualisierung/WSL und der lokale Port 8080 verfügbar sein. Ohne Installationsrechte kann der Nutzer Docker Desktop nicht selbst einrichten.
+- Zugriff auf die lokalen Containerimages oder eine von der IT bereitgestellte Image-Registry. Der erste Build braucht die Images und Python-Pakete; Docker lädt sie, falls sie nicht vorhanden sind.
+- Für den **historischen Import** zusätzlich Git mit dem genannten Commit und Python 3 auf dem Host. Für den normalen Betrieb werden Python und Node.js **nicht** auf dem Host gebraucht: Python läuft im API-Container, die Oberfläche im Browser. Node.js ist nur für die optionale JavaScript-Syntaxprüfung nötig.
+
+Es gibt keine separate lokale Installation von JavaScript-Bibliotheken. Die Python-Abhängigkeiten werden gemäß `platform/api/requirements.txt` im Docker-Build installiert.

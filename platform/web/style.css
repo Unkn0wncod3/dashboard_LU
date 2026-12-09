@@ -25,6 +25,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .nav-button:hover{background:#f2f3f5;color:#252b32}
 .nav-button.active{background:#252b32;color:#fff}
 .content{max-width:1380px;width:100%;padding:38px clamp(22px,3vw,48px) 60px}
+.sidebar{background:#fbfbfc}
+.nav-button{font-size:14px;transition:background .15s ease,color .15s ease}
+.nav-button.active{box-shadow:0 2px 6px #20242a20}
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:96px;gap:12px;align-items:stretch}
+.dashboard-tile{min-width:0;min-height:0;position:relative;overflow:hidden}
+.dashboard-tile>.panel{height:100%;overflow:auto;padding-right:42px;padding-bottom:24px}
+.dashboard-tile>.kind-table,.dashboard-tile>.kind-series,.dashboard-tile>.kind-distribution,.dashboard-tile>.kind-schematic,.dashboard-tile>.kind-reports{grid-column:auto}
+.dashboard-tile .schematic-frame{min-height:180px}
+.dashboard-tile .move-handle,.dashboard-tile .resize-handle{position:absolute;z-index:2;display:grid;place-items:center;width:30px;height:30px;border:1px solid #dfe3e6;background:#fff;color:#5a6570;border-radius:8px;opacity:.72}
+.dashboard-tile .move-handle{top:9px;right:9px;cursor:grab}
+.dashboard-tile .resize-handle{bottom:8px;right:8px;cursor:nwse-resize;touch-action:none}
+.dashboard-tile:hover .move-handle,.dashboard-tile:hover .resize-handle,.dashboard-tile:focus-within .move-handle,.dashboard-tile:focus-within .resize-handle{opacity:1}
+.dashboard-tile.dragging{opacity:.45}
+.dashboard-tile.drop-target>.panel,.dashboard-tile.resizing>.panel{outline:2px solid #65717c;outline-offset:-2px}
+.module-picker,.catalog-groups{display:grid;gap:12px;margin-top:12px}
+.module-picker input[type=search],#content-region>input[type=search],.user-rights input[type=search]{border:1px solid #d5d9de;border-radius:9px;padding:10px 12px;width:min(420px,100%);background:#fff}
+.picker-group{border:1px solid #e5e8eb;border-radius:10px;padding:12px;background:#fff;margin-top:8px}
+.picker-group>summary{cursor:pointer;font-weight:650}
+.picker-group>.secondary{margin-top:12px}
+.catalog-groups .panel{padding:18px 20px}
+.catalog-groups summary{cursor:pointer;margin-top:8px}
+.user-row{display:block}
+.user-rights{margin-top:14px;padding:15px;background:#f7f8f9;border-radius:10px}
+.user-rights h3{margin:0 0 12px;font-size:15px}
+@media(max-width:1050px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.dashboard-grid{grid-template-columns:1fr}.dashboard-tile{grid-column:1!important}}
 .content-head{margin-bottom:26px}
 .content-head h1{font-size:clamp(28px,2.6vw,36px);line-height:1.15;margin:0;letter-spacing:-.045em;font-weight:720}
 .eyebrow{font-size:11px;letter-spacing:.1em;color:#818a94;font-weight:700;margin:0 0 7px}
@@ -122,11 +148,5 @@ td{min-width:100px}
 .map-pin{position:absolute;border:3px solid #fff;box-shadow:0 2px 8px #20242a55;border-radius:50%;background:#606c78;color:#fff;width:32px;height:32px;font-weight:800;transform:translate(-50%,-50%)}
 .map-detail{background:#f6f7f8;padding:14px;border-radius:8px;margin-top:14px;min-height:55px}
 .map-detail p{margin:5px 0}
-.wallboard .content{max-width:none}
-.wallboard .sidebar{display:none}
-.wallboard .workspace{grid-template-columns:1fr}
-.wallboard .metric .value{font-size:clamp(50px,7vw,100px)}
-.wallboard .metric h2{font-size:clamp(24px,2.4vw,36px)}
-.wallboard .meta{font-size:16px}
 @media(max-width:850px){.metric-cluster{grid-column:1/-1}}
 @media(max-width:720px){.workspace{display:block}.sidebar{padding:8px 14px;border-right:0;border-bottom:1px solid #e6e8eb}.sidebar nav{display:flex;overflow:auto}.nav-button{white-space:nowrap}.sidebar-label{display:none}.content{padding:24px 16px}.topbar{padding:0 16px}.brand{font-size:15px}.kind-table,.kind-series,.kind-distribution,.kind-schematic,.kind-reports,.metric-cluster{grid-column:auto}.metric-cluster{grid-template-columns:1fr}.cluster-item{border-right:0;border-bottom:1px solid #eceef0}.cluster-item:last-child{border-bottom:0}.bar-row{grid-template-columns:minmax(90px,1.2fr) minmax(50px,1fr) 45px}.fact-row{grid-template-columns:1fr;gap:2px}.report-row{display:block}.report-footer{flex-wrap:wrap}}

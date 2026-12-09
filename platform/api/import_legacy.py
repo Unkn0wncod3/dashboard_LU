@@ -138,9 +138,9 @@ def main() -> None:
             for category, count in collections.Counter(row[4] for row in rows).items():
                 module_id = "legacy.maengel.category." + hashlib.sha256(category.encode("utf-8")).hexdigest()[:16]
                 connection.execute(
-                    """INSERT INTO modules(id,title,description,unit,value_type,scope,classification,owner,source_id,allowed_views)
+                    """INSERT INTO modules(id,title,description,unit,value_type,scope,classification,owner,source_id,allowed_views,group_id)
                        VALUES (%s,%s,'Anzahl der Meldungen dieser Kategorie im lokalen Altbestand','Meldungen','number',
-                               'demo','pending-review','Projektprototyp','legacy-local-import',ARRAY['department'])
+                               'demo','pending-review','Projektprototyp','legacy-local-import',ARRAY['department'],'maengelmelder')
                        ON CONFLICT(id) DO NOTHING""",
                     (module_id, category),
                 )
@@ -152,16 +152,11 @@ def main() -> None:
                     (module_id, Jsonb(count), source_at),
                 )
                 connection.execute(
-                    """INSERT INTO grants(user_id,module_id,can_read,can_delegate)
-                       VALUES ('admin',%s,true,true),('staff',%s,true,false)
-                       ON CONFLICT(user_id,module_id) DO NOTHING""",
-                    (module_id, module_id),
-                )
-                connection.execute(
                     """INSERT INTO role_module_permissions(role,module_id,can_read)
-                       VALUES ('staff',%s,true)
+                       VALUES ('mitarbeiter',%s,true),('abteilungsleitung',%s,true),
+                              ('bereichsleitung',%s,true),('oberbuergermeister',%s,true)
                        ON CONFLICT(role,module_id) DO NOTHING""",
-                    (module_id,),
+                    (module_id,module_id,module_id,module_id),
                 )
     print(f"Lokaler Altbestand importiert: {len(rows)} eindeutige Meldungen; Quelle als veraltet/ungeprüft markiert.")
 

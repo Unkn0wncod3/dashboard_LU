@@ -138,13 +138,9 @@ for marker in map_data["markers"]:
         f"{q('legacy.map.' + marker['category'])},{q(marker['description'])},true,{q(marker['category'])},"
         f"{q(marker['status'])},{q(marker['source'])},{q(marker['data_timestamp'])}::timestamptz);"
     )
-add_module("legacy.wallboard.notice", "Besprechungsraum", "Nur explizit freigegebene synthetische Inhalte", "Keine freigegebenen Echtdaten", views=("wallboard",))
-add_dashboard("legacy-wallboard", "Besprechungsraum", ["legacy.wallboard.notice"], "wallboard", "besprechungsraum")
-
-lines.append("INSERT INTO grants(user_id,module_id,can_read,can_delegate) SELECT 'portal.admin',id,true,true FROM modules WHERE id LIKE 'legacy.%' AND NOT ('wallboard'=ANY(allowed_views));")
+lines.append("INSERT INTO grants(user_id,module_id,can_read,can_delegate) SELECT 'portal.admin',id,true,true FROM modules WHERE id LIKE 'legacy.%';")
 lines.append("INSERT INTO grants(user_id,module_id,can_read) SELECT 'bereich.verkehrstechnik',id,true FROM modules WHERE id LIKE 'legacy.%' AND (id LIKE 'legacy.topic.%' OR id LIKE 'legacy.department.%' OR id LIKE 'legacy.map.%' OR id LIKE 'legacy.maengel.%');")
 lines.append("INSERT INTO grants(user_id,module_id,can_read) SELECT 'portal.lesend',id,true FROM modules WHERE id IN ('legacy.maengel.total','legacy.maengel.resolved');")
-lines.append("INSERT INTO grants(user_id,module_id,can_read) VALUES ('besprechungsraum','legacy.wallboard.notice',true);")
 
 TARGET.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"Generated {TARGET.name}: {len(module_ids)} modules, {len(dashboard_items)} dashboards, {len(map_data['markers'])} map objects")

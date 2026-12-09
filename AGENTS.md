@@ -12,12 +12,11 @@ Dies ist ein **offizielles Projekt für die Stadtverwaltung Ludwigshafen am Rhei
 
 Der Nutzen besteht nicht darin, verschiedene Oberflächen lediglich nebeneinander darzustellen. Die Plattform soll Daten zu demselben realen Objekt oder Sachverhalt nach nachvollziehbaren Regeln konsolidieren, Doppelanzeigen vermeiden und ein gemeinsames, abteilungsübergreifendes Lagebild schaffen. Dafür müssen Datenherkunft, Aktualität, Konflikte und Zugriffsberechtigungen erkennbar bleiben.
 
-**Vier gleichberechtigte Kernansichten:**
+**Drei gleichberechtigte Kernansichten:**
 
 1. **Gesamtübersicht:** Abteilungsübergreifende Kennzahlen, Zustände, Trends und relevante Ereignisse, mit Drill-down.
 2. **Fachbereichs- und Quellansichten:** Geeignete Detailansichten, Filter, Tabellen, Diagramme und berechtigungsgesteuerte Fachinformationen.
 3. **Interaktive Stadtkarte:** Georeferenzierte Daten als Layer und anklickbare Objekte mit Detailpanel. Beispiel: Eine Lichtsignalanlage/Ampel an einem Standort, deren Stammdaten, Betriebsstatus und Wartungsinformationen aus mehreren Quellen stammen können. Dieses Beispiel ist **kein Beleg**, dass entsprechende Daten bereits vorliegen.
-4. **Wallboard/Besprechungsraum:** Auf große 16:9-Bildschirme ausgelegte, aus Entfernung lesbare und datenschutzgerecht freigegebene Gesamtansicht mit sichtbarer Datenaktualität.
 
 **„Live“ ist eine Zielvorstellung, keine zugesicherte Echtzeitfähigkeit.** Jede Quelle kann einen anderen Aktualisierungstakt haben. Zeige nach Möglichkeit Quellzeitpunkt, letzte erfolgreiche Synchronisation und Fehler-/Veraltungsstatus; niemals eine bloß neu gerenderte Ansicht als neue Quelldaten ausgeben.
 
@@ -40,7 +39,6 @@ Der Nutzen besteht nicht darin, verschiedene Oberflächen lediglich nebeneinande
 - **Authentifizierung und Autorisierung serverseitig durchsetzen**, nach dem Least-Privilege-Prinzip. Frontend-Ausblendung allein ist keine Zugriffskontrolle. Rollen, Abteilungen und Datenfreigaben nicht erfinden.
 - Datenübertragung verschlüsseln (TLS in freigegebener Betriebsumgebung), Schutz von gespeicherten Daten, sichere Header, Session-/Token-Verwaltung, angemessene Rate-Limits und nachvollziehbare sicherheitsrelevante Ereignisse vorsehen.
 - Sensible Daten nicht unkontrolliert loggen; strukturierte Logs mit geeigneter Maskierung verwenden. Datenschutz, Rechtsgrundlagen, Speicherfristen, Schutzbedarfe, interne Sicherheitsvorgaben und ggf. DSGVO-Prüfungen bleiben durch zuständige Stellen zu bestätigen.
-- Besonders die **Wallboard-Ansicht** darf nur explizit für den gemeinschaftlich sichtbaren Raum freigegebene Informationen zeigen. Kein automatisches Durchreichen fachbereichsinterner Detaildaten.
 - Kein unkontrolliertes Web-Scraping. Offizielle Schnittstellen und genehmigte Exportwege bevorzugen; Bedingungen, Berechtigungen und Belastung der Quellsysteme beachten.
 
 ### 2.3 Effizienz, Stabilität und Wartbarkeit
@@ -49,7 +47,6 @@ Der Nutzen besteht nicht darin, verschiedene Oberflächen lediglich nebeneinande
 - Verwende asynchrone bzw. Hintergrundverarbeitung für Imports und teure Aggregationen. Lange Datenabrufe nicht an UI-Requests koppeln; Timeouts, Retry mit Backoff/Jitter, Begrenzungen und Fehlerisolierung einsetzen.
 - Verhindere N+1-Abfragen, unnötige Volltabellenscans, unlimitierte Datentransfers, große Payloads und überflüssige Polling-Last. Nutze Pagination, geeignete Indizes, Caching/inkrementelle Aktualisierung und serverseitige Aggregation dort, wo sie nachweislich sinnvoll sind.
 - Für die Karte: räumliche Indizes/Abfragen, Bounding-Box-Filter, Clustering und performante Layer bei Bedarf. Keine ungefilterte Übertragung aller Stadtobjekte bei jedem Kartenwechsel.
-- Für das Wallboard: stabile Darstellung, sinnvolle Refresh-Intervalle, klare Zustände bei Quellausfall und keine unnötigen Komplett-Reloads.
 - Externe Ausfälle dürfen **nicht das gesamte Dashboard blockieren**. Zeige einen letzten gültigen Stand nur dann, wenn er entsprechend als möglicherweise veraltet gekennzeichnet ist.
 - Vor Performancetuning relevante Metriken und typische Datenvolumina ermitteln; keine unbelegten Aussagen über „Echtzeit“, Skalierbarkeit oder Performance machen.
 
@@ -68,7 +65,7 @@ Fachverfahren / APIs / Webseiten / Excel- und CSV-Dateien / Geodienste
                 ↓
  Backend-API / Aggregationen / Berechtigungsprüfung
                 ↓
- Gesamtübersicht | Fachbereich | Karte | Wallboard
+ Gesamtübersicht | Fachbereich | Karte
 ```
 
 - **Integrationen entkoppeln:** Für jede externe Datenquelle einen eigenen Adapter mit klar definiertem Vertrag, Fehlermeldungen, Tests und dokumentierter Aktualisierungsstrategie vorsehen.
@@ -93,7 +90,7 @@ Fachverfahren / APIs / Webseiten / Excel- und CSV-Dateien / Geodienste
 - **Korrektheit:** Datenverarbeitung ist deterministisch, soweit fachlich möglich; Einheiten, Zeiträume, Zeitzonen, geografische Koordinaten und Schlüssel werden explizit behandelt.
 - **Tests:** Unit-Tests für Mapping/Validierung/Aggregation, Integrationstests für Adapter und API, rollenbasierte Zugriffstests, Importtests mit synthetischen Excel-Dateien und UI-Tests für zentrale Ansichten.
 - **Fehlerszenarien:** Nicht erreichbare Quelle, fehlerhaftes Schema, doppelte Objekte, abgelaufene Zugangsdaten, langsame Abfragen, fehlende Geokoordinaten und veraltete Werte berücksichtigen.
-- **Accessibility & Nutzung:** Lesbare Kontraste, Tastaturbedienbarkeit, sinnvolle Statusindikatoren, verständliche Fehlermeldungen; Distanzlesbarkeit des Wallboards separat prüfen.
+- **Accessibility & Nutzung:** Lesbare Kontraste, Tastaturbedienbarkeit, sinnvolle Statusindikatoren und verständliche Fehlermeldungen prüfen.
 - **Dependencies:** Nur notwendige, gepflegte und lizenzrechtlich zulässige Pakete einsetzen; bekannte Schwachstellen prüfen. Lockfiles beibehalten und Versionen reproduzierbar verwalten.
 - **Betrieb:** Health-/Readiness-Prüfungen, Monitoring, kontrollierte Migrationen, Wiederanlauf und definierte Fehler-/Alarmwege vorsehen, bevor produktiv gegangen wird.
 
@@ -101,7 +98,7 @@ Fachverfahren / APIs / Webseiten / Excel- und CSV-Dateien / Geodienste
 
 - Es gibt **noch keine bestätigte Liste** tatsächlich anschließbarer Fachverfahren, APIs, Excel-Ablagen, Datenfelder oder Live-Datenströme.
 - Es gibt **noch keine bestätigte Produktivumgebung**, genehmigte Karteninfrastruktur, finalen Tech-Stack oder SSO-Anbindung.
-- Es ist **nicht geklärt**, welche Daten zwischen Fachbereichen geteilt werden dürfen oder auf dem Besprechungsraum-Bildschirm sichtbar sein dürfen.
+- Es ist **nicht geklärt**, welche Daten zwischen Fachbereichen geteilt werden dürfen.
 - Beispielobjekte, beispielsweise eine Ampel, sind **illustrativ** und dürfen nicht als tatsächlicher Verwaltungsdatenbestand ausgegeben werden.
 - Es ist **nicht gesichert**, dass Quellen über eindeutige Schlüssel verknüpfbar sind. Keine spekulative Zusammenführung als Tatsache präsentieren.
 - „Live“ bedeutet **nicht**, dass jede Quelle in Echtzeit verfügbar ist.
@@ -118,4 +115,4 @@ Leistungsanforderungen sind ernst zu nehmen, dürfen aber keine unsichere Datenv
 
 ---
 
-**Kurzregel für jeden Agenten:** Arbeite an einer offiziellen städtischen Dashboard-Plattform. Baue sichere, effiziente, klar strukturierte und Docker-taugliche Komponenten für Datenintegration, Fachansichten, interaktive Stadtkarte und Besprechungsraum-Wallboard. Gehe bei Quellen und Freigaben von offenen Fragen aus. **Ändere Code nur im beauftragten Umfang; committe, pushe und deploye niemals eigenmächtig.**
+**Kurzregel für jeden Agenten:** Arbeite an einer offiziellen städtischen Dashboard-Plattform. Baue sichere, effiziente, klar strukturierte und Docker-taugliche Komponenten für Datenintegration, Fachansichten und interaktive Stadtkarte. Gehe bei Quellen und Freigaben von offenen Fragen aus. **Ändere Code nur im beauftragten Umfang; committe, pushe und deploye niemals eigenmächtig.**
