@@ -10,3 +10,15 @@ CREATE INDEX map_objects_bbox ON map_objects(longitude,latitude);
 CREATE TABLE sessions (token_hash text PRIMARY KEY, user_id text NOT NULL REFERENCES users(id), csrf_token text NOT NULL, expires_at timestamptz NOT NULL);
 CREATE INDEX sessions_expiry ON sessions(expires_at);
 CREATE TABLE audit_events (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, happened_at timestamptz NOT NULL DEFAULT now(), actor_id text NOT NULL, action text NOT NULL, resource_id text NOT NULL);
+-- Reproduzierbare Testidentitäten. Initiale Verifier sind zufällig und nicht anmeldbar;
+-- das erste nutzbare Passwort wird ohne Klartextdatei durch bootstrap_password.sql gesetzt.
+INSERT INTO users(id,password_hash,role,scope,can_manage)
+SELECT id,
+       replace(gen_random_uuid()::text,'-','') || ':' || replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-',''),
+       role,'demo',can_manage
+FROM (VALUES
+  ('portal.admin','admin',true),
+  ('bereich.verkehrstechnik','staff',false),
+  ('portal.lesend','viewer',false),
+  ('besprechungsraum','wallboard',false)
+) AS initial_accounts(id,role,can_manage);

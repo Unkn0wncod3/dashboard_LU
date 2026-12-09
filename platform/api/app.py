@@ -1,4 +1,4 @@
-"""Local synthetic platform prototype. No external data connection is enabled."""
+"""Local platform prototype with synthetic reference modules and approved historical data."""
 from __future__ import annotations
 
 import hashlib
@@ -6,19 +6,19 @@ import hmac
 import os
 import secrets
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 
 
 app = FastAPI(title="Dashboard Ludwigshafen – lokaler Prototyp", docs_url=None, redoc_url=None)
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
-MIGRATION = Path(__file__).parent / "migrations" / "001_initial.sql"
+MIGRATIONS = Path(__file__).parent / "migrations"
 
 
 @contextmanager
@@ -38,85 +38,17 @@ def password_matches(password: str, stored: str) -> bool:
     return hmac.compare_digest(password_hash(password, bytes.fromhex(salt_hex)), stored)
 
 
-def seed(connection: psycopg.Connection) -> None:
-    users = [
-        ("demo.admin", "admin", True, "DEMO_ADMIN_PASSWORD"),
-        ("demo.fach", "staff", False, "DEMO_STAFF_PASSWORD"),
-        ("demo.lesen", "viewer", False, "DEMO_VIEWER_PASSWORD"),
-        ("demo.wallboard", "wallboard", False, "DEMO_WALLBOARD_PASSWORD"),
-    ]
-    for user_id, role, can_manage, env in users:
-        password = os.environ.get(env)
-        if not password or password.startswith("REPLACE_"):
-            raise RuntimeError(f"{env} must be set to a local test password")
-        connection.execute(
-            "INSERT INTO users(id,password_hash,role,scope,can_manage) VALUES (%s,%s,%s,'demo',%s)",
-            (user_id, password_hash(password), role, can_manage),
-        )
-    now = datetime.now(timezone.utc)
-    modules = [
-        ("demo.assets.total", "Beispielobjekte", "Synthetische Anzahl von Beispielobjekten", "Objekte", "number", ["overview", "department", "wallboard"], 12),
-        ("demo.assets.alerts", "Offene Hinweise", "Synthetische Hinweise zu Beispielobjekten", "Hinweise", "number", ["overview", "department"], 3),
-        ("demo.assets.availability", "Verfügbarkeit", "Synthetischer Betriebsstatus", "", "text", ["department"], "Testbetrieb"),
-        ("demo.assets.map", "Beispielstandorte", "Synthetische Standorte ohne echte Fachdaten", "Standorte", "number", ["map", "department"], 2),
-    ]
-    for module_id, title, description, unit, value_type, views, value in modules:
-        connection.execute(
-            """INSERT INTO modules(id,title,description,unit,value_type,scope,classification,owner,source_id,allowed_views)
-               VALUES (%s,%s,%s,%s,%s,'demo','synthetic','Projektprototyp','synthetic-seed',%s)""",
-            (module_id, title, description, unit, value_type, views),
-        )
-        connection.execute(
-            """INSERT INTO module_values(module_id,value,source_at,synced_at,status,rule)
-               VALUES (%s,%s,%s,%s,'current','synthetic fixed example')""",
-            (module_id, psycopg.types.json.Jsonb(value), now, now),
-        )
-    grants = {
-        "demo.admin": [(m[0], True) for m in modules],
-        "demo.fach": [(modules[0][0], False), (modules[1][0], False), (modules[3][0], False)],
-        "demo.lesen": [(modules[0][0], False)],
-        "demo.wallboard": [(modules[0][0], False)],
-    }
-    for user_id, entries in grants.items():
-        for module_id, delegate in entries:
-            connection.execute(
-                "INSERT INTO grants(user_id,module_id,can_delegate) VALUES (%s,%s,%s)",
-                (user_id, module_id, delegate),
-            )
-    dashboards = [
-        ("demo-overview", "Gesamtübersicht", "overview", "demo.admin", [modules[0][0], modules[1][0]]),
-        ("demo-department", "Fachansicht · Beispiel", "department", "demo.fach", [modules[0][0], modules[1][0], modules[2][0], modules[3][0]]),
-        ("demo-wallboard", "Besprechungsraum · Beispiel", "wallboard", "demo.wallboard", [modules[0][0]]),
-    ]
-    for dash_id, title, view, owner, items in dashboards:
-        connection.execute(
-            "INSERT INTO dashboards(id,title,view,owner_id,scope) VALUES (%s,%s,%s,%s,'demo')",
-            (dash_id, title, view, owner),
-        )
-        for position, module_id in enumerate(items):
-            connection.execute(
-                "INSERT INTO dashboard_items(dashboard_id,module_id,position,visual) VALUES (%s,%s,%s,'metric')",
-                (dash_id, module_id, position),
-            )
-    for object_id, label, longitude, latitude, detail in [
-        ("demo-a", "Beispielstandort A", 8.438, 49.477, "Rein synthetischer Karteneintrag"),
-        ("demo-b", "Beispielstandort B", 8.447, 49.485, "Rein synthetischer Karteneintrag"),
-    ]:
-        connection.execute(
-            "INSERT INTO map_objects(id,label,longitude,latitude,module_id,detail) VALUES (%s,%s,%s,%s,%s,%s)",
-            (object_id, label, longitude, latitude, modules[3][0], detail),
-        )
-
-
 @app.on_event("startup")
 def initialize() -> None:
     with db() as connection:
         with connection.transaction():
             connection.execute("CREATE TABLE IF NOT EXISTS schema_migrations(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())")
-            if not connection.execute("SELECT 1 FROM schema_migrations WHERE version=1").fetchone():
-                connection.execute(MIGRATION.read_text(encoding="utf-8"))
-                seed(connection)
-                connection.execute("INSERT INTO schema_migrations(version) VALUES (1)")
+            for path in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql")):
+                version = int(path.name.split("_", 1)[0])
+                if connection.execute("SELECT 1 FROM schema_migrations WHERE version=%s", (version,)).fetchone():
+                    continue
+                connection.execute(path.read_text(encoding="utf-8"))
+                connection.execute("INSERT INTO schema_migrations(version) VALUES (%s)", (version,))
 
 
 @app.get("/health")
@@ -152,7 +84,7 @@ def login(data: Login, request: Request, response: Response):
             (hashlib.sha256(token.encode()).hexdigest(), user["id"], csrf, datetime.now(timezone.utc) + timedelta(hours=8)),
         )
     response.set_cookie("dashboard_session", token, httponly=True, samesite="strict", secure=False, max_age=28800, path="/")
-    return {"id": user["id"], "role": user["role"], "csrf": csrf}
+    return {"id": user["id"], "role": user["role"], "can_manage": user["can_manage"], "csrf": csrf}
 
 
 def current_user(request: Request) -> dict:
@@ -181,7 +113,7 @@ def require_csrf(request: Request, user: dict) -> None:
 
 @app.get("/api/me")
 def me(user: User):
-    return {"id": user["id"], "role": user["role"], "scope": user["scope"], "csrf": user["csrf_token"]}
+    return {"id": user["id"], "role": user["role"], "scope": user["scope"], "can_manage": user["can_manage"], "csrf": user["csrf_token"]}
 
 
 @app.post("/api/logout")
@@ -237,7 +169,15 @@ def allowed_dashboard(row: dict, user: dict) -> bool:
 @app.get("/api/dashboards")
 def dashboards(user: User):
     with db() as connection:
-        rows = connection.execute("SELECT id,title,view,scope,version,updated_at FROM dashboards WHERE scope=%s ORDER BY id", (user["scope"],)).fetchall()
+        rows = connection.execute(
+            """SELECT d.id,d.title,d.view,d.scope,d.version,d.updated_at FROM dashboards d
+               WHERE d.scope=%s AND EXISTS (
+                 SELECT 1 FROM dashboard_items i JOIN grants g ON g.module_id=i.module_id
+                 JOIN modules m ON m.id=i.module_id
+                 WHERE i.dashboard_id=d.id AND g.user_id=%s AND g.can_read AND d.view=ANY(m.allowed_views)
+               ) ORDER BY d.id""",
+            (user["scope"], user["id"]),
+        ).fetchall()
     return [{key: row[key] for key in ("id", "title", "view", "version", "updated_at")} for row in rows if allowed_dashboard(row, user)]
 
 
@@ -249,6 +189,8 @@ def dashboard(dashboard_id: str, user: User):
             raise HTTPException(404, "Dashboard nicht gefunden")
         allowed = {m["id"]: m for m in module_query(connection, user, row["view"])}
         items = connection.execute("SELECT module_id,position,visual FROM dashboard_items WHERE dashboard_id=%s ORDER BY position", (dashboard_id,)).fetchall()
+    if not any(item["module_id"] in allowed for item in items):
+        raise HTTPException(404, "Dashboard nicht gefunden")
     return {**{key: row[key] for key in ("id", "title", "view", "version", "updated_at")},
             "items": [{**item, "module": allowed[item["module_id"]]} for item in items if item["module_id"] in allowed]}
 
@@ -267,7 +209,7 @@ class DashboardInput(BaseModel):
 @app.post("/api/dashboards", status_code=201)
 def create_dashboard(data: DashboardInput, request: Request, user: User):
     require_csrf(request, user)
-    if user["role"] == "wallboard":
+    if user["role"] != "admin":
         raise HTTPException(403, "Nicht erlaubt")
     ids = [item.module_id for item in data.items]
     if len(set(ids)) != len(ids):
@@ -292,7 +234,7 @@ def map_objects(user: User, west: float, south: float, east: float, north: float
         raise HTTPException(422, "Ungültiger Kartenausschnitt")
     with db() as connection:
         return connection.execute(
-            """SELECT o.id,o.label,o.longitude,o.latitude,o.detail,o.synthetic FROM map_objects o
+            """SELECT o.id,o.label,o.longitude,o.latitude,o.detail,o.synthetic,o.category,o.status,o.source_id,o.source_at,o.module_id FROM map_objects o
                JOIN modules m ON m.id=o.module_id JOIN grants g ON g.module_id=m.id
                WHERE g.user_id=%s AND g.can_read AND m.scope=%s AND 'map'=ANY(m.allowed_views)
                AND o.longitude BETWEEN %s AND %s AND o.latitude BETWEEN %s AND %s
@@ -301,10 +243,164 @@ def map_objects(user: User, west: float, south: float, east: float, north: float
         ).fetchall()
 
 
+def require_module(connection, user: dict, module_id: str) -> None:
+    allowed = connection.execute(
+        """SELECT 1 FROM grants g JOIN modules m ON m.id=g.module_id
+           WHERE g.user_id=%s AND g.module_id=%s AND g.can_read AND m.scope=%s""",
+        (user["id"], module_id, user["scope"]),
+    ).fetchone()
+    if not allowed:
+        raise HTTPException(403, "Keine Berechtigung für dieses Modul")
+
+
+@app.get("/api/legacy/source")
+def legacy_source(user: User):
+    with db() as connection:
+        require_module(connection, user, "legacy.maengel.total")
+        row = connection.execute(
+            """SELECT source_created_at,imported_at,row_count,portal_reported_count,
+                      source_claimed_complete,quality_note FROM legacy_import_status WHERE id='maengelmelder'"""
+        ).fetchone()
+    return row or {"status": "empty"}
+
+
+@app.get("/api/legacy/reports")
+def legacy_reports(
+    user: User, page: int = Query(1, ge=1, le=10_000), page_size: int = Query(25, ge=1, le=100),
+    status: Literal["Gelöst", "In Bearbeitung", "Offen"] | None = None,
+    category: str | None = Query(None, max_length=200),
+    search: str | None = Query(None, max_length=80),
+    from_date: date | None = None, to_date: date | None = None,
+):
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(422, "Zeitraum ungültig")
+    predicates = []
+    params: list[object] = []
+    if status:
+        predicates.append("status=%s")
+        params.append(status)
+    if category:
+        predicates.append("category=%s")
+        params.append(category)
+    if search:
+        predicates.append("(description ILIKE %s OR location ILIKE %s)")
+        term = "%" + search.replace("%", "\\%").replace("_", "\\_") + "%"
+        params.extend((term, term))
+    if from_date:
+        predicates.append("reported_on >= %s")
+        params.append(from_date)
+    if to_date:
+        predicates.append("reported_on <= %s")
+        params.append(to_date)
+    where = " WHERE " + " AND ".join(predicates) if predicates else ""
+    with db() as connection:
+        require_module(connection, user, "legacy.maengel.reports")
+        total = connection.execute("SELECT count(*) AS count FROM legacy_reports" + where, params).fetchone()["count"]
+        rows = connection.execute(
+            """SELECT id,description,location,reported_on,category,status,detail_url,source_at
+               FROM legacy_reports""" + where + " ORDER BY reported_on DESC,id DESC LIMIT %s OFFSET %s",
+            params + [page_size, (page - 1) * page_size],
+        ).fetchall()
+    return {"total": total, "page": page, "page_size": page_size, "rows": rows}
+
+
+@app.get("/api/legacy/categories/{category}/summary")
+def legacy_category_summary(category: str, user: User):
+    if not category or len(category) > 200:
+        raise HTTPException(422, "Ungültige Kategorie")
+    with db() as connection:
+        require_module(connection, user, "legacy.maengel.reports")
+        counts = connection.execute(
+            "SELECT status,count(*) AS count FROM legacy_reports WHERE category=%s GROUP BY status",
+            (category,),
+        ).fetchall()
+        timeline = connection.execute(
+            """SELECT reported_on AS day,count(*) AS count FROM legacy_reports
+               WHERE category=%s GROUP BY reported_on ORDER BY reported_on""",
+            (category,),
+        ).fetchall()
+    if not timeline:
+        raise HTTPException(404, "Kategorie nicht gefunden")
+    totals = {row["status"]: row["count"] for row in counts}
+    module_id = "legacy.maengel.category." + hashlib.sha256(category.encode("utf-8")).hexdigest()[:16]
+    return {"category": category, "module_id": module_id, "total": sum(totals.values()), "statuses": totals,
+            "timeline": [{"label": row["day"].isoformat(), "value": row["count"]} for row in timeline]}
+
+
 class GrantInput(BaseModel):
     user_id: str = Field(min_length=1, max_length=80)
     module_id: str = Field(min_length=1, max_length=120)
     can_read: bool
+
+
+class NewUser(BaseModel):
+    id: str = Field(pattern=r"^[a-z][a-z0-9._-]{2,79}$")
+    role: Literal["staff", "viewer", "wallboard"]
+    password: str = Field(min_length=12, max_length=200)
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=12, max_length=200)
+
+
+class PasswordReset(BaseModel):
+    new_password: str = Field(min_length=12, max_length=200)
+
+
+@app.get("/api/admin/users")
+def list_users(user: User):
+    if not user["can_manage"]:
+        raise HTTPException(403, "Keine Verwaltungsberechtigung")
+    with db() as connection:
+        return connection.execute(
+            "SELECT id,role,scope,can_manage,active FROM users WHERE scope=%s ORDER BY id",
+            (user["scope"],),
+        ).fetchall()
+
+
+@app.post("/api/admin/users", status_code=201)
+def create_user(data: NewUser, request: Request, user: User):
+    require_csrf(request, user)
+    if not user["can_manage"]:
+        raise HTTPException(403, "Keine Verwaltungsberechtigung")
+    with db() as connection:
+        if connection.execute("SELECT 1 FROM users WHERE id=%s", (data.id,)).fetchone():
+            raise HTTPException(409, "Kennung bereits vergeben")
+        connection.execute(
+            "INSERT INTO users(id,password_hash,role,scope) VALUES (%s,%s,%s,%s)",
+            (data.id, password_hash(data.password), data.role, user["scope"]),
+        )
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.create',%s)", (user["id"], data.id))
+    return {"id": data.id}
+
+
+@app.post("/api/admin/users/{user_id}/password")
+def reset_user_password(user_id: str, data: PasswordReset, request: Request, user: User):
+    require_csrf(request, user)
+    if not user["can_manage"]:
+        raise HTTPException(403, "Keine Verwaltungsberechtigung")
+    with db() as connection:
+        target = connection.execute("SELECT id,scope,can_manage FROM users WHERE id=%s AND active", (user_id,)).fetchone()
+        if not target or target["scope"] != user["scope"] or target["can_manage"]:
+            raise HTTPException(403, "Konto nicht verwaltbar")
+        connection.execute("UPDATE users SET password_hash=%s WHERE id=%s", (password_hash(data.new_password), user_id))
+        connection.execute("DELETE FROM sessions WHERE user_id=%s", (user_id,))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.password_reset',%s)", (user["id"], user_id))
+    return {"status": "ok"}
+
+
+@app.post("/api/me/password")
+def change_own_password(data: PasswordChange, request: Request, user: User):
+    require_csrf(request, user)
+    with db() as connection:
+        stored = connection.execute("SELECT password_hash FROM users WHERE id=%s", (user["id"],)).fetchone()
+        if not stored or not password_matches(data.current_password, stored["password_hash"]):
+            raise HTTPException(403, "Bisheriges Passwort falsch")
+        connection.execute("UPDATE users SET password_hash=%s WHERE id=%s", (password_hash(data.new_password), user["id"]))
+        connection.execute("DELETE FROM sessions WHERE user_id=%s", (user["id"],))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.password_change',%s)", (user["id"], user["id"]))
+    return {"status": "ok"}
 
 
 @app.post("/api/admin/grants")

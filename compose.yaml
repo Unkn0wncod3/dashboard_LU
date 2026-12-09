@@ -17,10 +17,6 @@ services:
     build: ./platform/api
     environment:
       DATABASE_URL: postgresql://dashboard:${DB_PASSWORD}@db:5432/dashboard
-      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?Set DEMO_ADMIN_PASSWORD in .env}
-      DEMO_STAFF_PASSWORD: ${DEMO_STAFF_PASSWORD:?Set DEMO_STAFF_PASSWORD in .env}
-      DEMO_VIEWER_PASSWORD: ${DEMO_VIEWER_PASSWORD:?Set DEMO_VIEWER_PASSWORD in .env}
-      DEMO_WALLBOARD_PASSWORD: ${DEMO_WALLBOARD_PASSWORD:?Set DEMO_WALLBOARD_PASSWORD in .env}
     depends_on:
       db:
         condition: service_healthy
