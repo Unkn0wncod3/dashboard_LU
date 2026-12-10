@@ -36,6 +36,11 @@ def parse_input() -> tuple[dict, list[tuple]]:
     if len(payload) > MAX_BYTES:
         raise ValueError("Importdatei zu groß")
     data = json.loads(payload)
+    return validate_document(data)
+
+
+def validate_document(data: object) -> tuple[dict, list[tuple]]:
+    """Use the same strict record validation for local JSON and web pages."""
     if not isinstance(data, dict) or not isinstance(data.get("maengel"), list):
         raise ValueError("Unerwartetes Importformat")
     if len(data["maengel"]) > 100_000:
@@ -88,7 +93,8 @@ def aggregate(data: dict, rows: list[tuple]) -> dict[str, object]:
         "daily_average": round(len(rows) / day_count, 1),
         "data_as_of": last.isoformat(), "in_progress": statuses["In Bearbeitung"],
         "open": statuses["Offen"], "first_date": first.isoformat(),
-        "summary_consistency": "Gleichstand" if portal_count == len(rows) else "Abweichender Portalstand",
+        "summary_consistency": ("Unbekannt" if portal_count is None else
+                                "Gleichstand" if portal_count == len(rows) else "Abweichender Portalstand"),
         "timeline": [{"label": day.isoformat(), "value": count} for day, count in sorted(by_day.items())],
         "status_distribution": [{"label": key, "value": statuses[key]} for key in ("Gelöst", "In Bearbeitung", "Offen")],
         "category_counts": [{"label": key, "value": count} for key, count in sorted(categories.items(), key=lambda item: (-item[1], item[0]))],
@@ -98,17 +104,11 @@ def aggregate(data: dict, rows: list[tuple]) -> dict[str, object]:
     return result
 
 
-def main() -> None:
-    data, rows = parse_input()
+def import_document(data: dict, rows: list[tuple]) -> tuple[int, int]:
+    """Upsert fetched records, then aggregate the entire persisted DB inventory."""
     source_at = datetime.fromisoformat(data["erstellt_am"]).astimezone(timezone.utc)
-    aggregates = aggregate(data, rows)
     rules = {item.id: item.rule for item in MAENGELMELDER.submodules}
-    updates = {f"legacy.maengel.{key}": SourceValue(value, rules[f"legacy.maengel.{key}"])
-               for key, value in aggregates.items()}
     coverage = data.get("abdeckung", {})
-    missing_locations = sum(not row[2] for row in rows)
-    quality_note = (str(coverage.get("hinweis", "Quellstand nicht als vollständig bestätigt"))
-                    + f" Fehlender Ort bei {missing_locations} Meldungen.")[:1000]
     with db() as connection:
         with connection.transaction():
             connection.execute("CREATE TEMP TABLE import_stage (LIKE legacy_reports INCLUDING DEFAULTS) ON COMMIT DROP")
@@ -123,16 +123,30 @@ def main() -> None:
                    reported_on=EXCLUDED.reported_on,category=EXCLUDED.category,status=EXCLUDED.status,
                    detail_url=EXCLUDED.detail_url,source_at=EXCLUDED.source_at,imported_at=now()"""
             )
+            all_rows = [tuple(row[key] for key in (
+                "id", "description", "location", "reported_on", "category", "status", "detail_url", "source_at"))
+                for row in connection.execute(
+                    """SELECT id,description,location,reported_on,category,status,detail_url,source_at
+                       FROM legacy_reports"""
+                ).fetchall()]
+            aggregates = aggregate(data, all_rows)
+            updates = {f"legacy.maengel.{key}": SourceValue(value, rules[f"legacy.maengel.{key}"])
+                       for key, value in aggregates.items()}
+            missing_locations = sum(not row[2] for row in all_rows)
+            quality_note = (str(coverage.get("hinweis", "Quellstand nicht als vollständig bestätigt"))
+                            + f" Fehlender Ort bei {missing_locations} Meldungen.")[:1000]
+            portal_count = coverage.get("vom_portal_gemeldete_gesamtzahl")
             connection.execute(
                 """INSERT INTO legacy_import_status(id,source_created_at,row_count,portal_reported_count,source_claimed_complete,quality_note)
                    VALUES ('maengelmelder',%s,%s,%s,%s,%s)
                    ON CONFLICT(id) DO UPDATE SET source_created_at=EXCLUDED.source_created_at,imported_at=now(),
                    row_count=EXCLUDED.row_count,portal_reported_count=EXCLUDED.portal_reported_count,
                    source_claimed_complete=EXCLUDED.source_claimed_complete,quality_note=EXCLUDED.quality_note""",
-                (source_at, len(rows), coverage.get("vom_portal_gemeldete_gesamtzahl"), bool(coverage.get("vollstaendig")),
+                (source_at, len(all_rows), portal_count,
+                 bool(coverage.get("vollstaendig")) and portal_count == len(all_rows),
                  quality_note),
             )
-            for category, count in collections.Counter(row[4] for row in rows).items():
+            for category, count in collections.Counter(row[4] for row in all_rows).items():
                 module_id = "legacy.maengel.category." + hashlib.sha256(category.encode("utf-8")).hexdigest()[:16]
                 connection.execute(
                     """INSERT INTO modules(id,title,description,unit,value_type,scope,classification,owner,source_id,allowed_views,group_id)
@@ -156,7 +170,13 @@ def main() -> None:
                     (module_id,module_id,module_id,module_id),
                 )
             write_source_batch(connection, SourceBatch("legacy-local-import", source_at, updates, "stale"))
-    print(f"Lokaler Altbestand importiert: {len(rows)} eindeutige Meldungen; Quelle als veraltet/ungeprüft markiert.")
+    return len(rows), len(all_rows)
+
+
+def main() -> None:
+    data, rows = parse_input()
+    received, total = import_document(data, rows)
+    print(f"Lokaler Altbestand importiert: {received} Meldungen in der Eingabe, {total} im Datenbankbestand.")
 
 
 if __name__ == "__main__":

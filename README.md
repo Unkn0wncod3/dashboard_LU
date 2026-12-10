@@ -4,7 +4,9 @@ Diese lokale Umsetzung folgt [`README_ZIELPLATTFORM.md`](README_ZIELPLATTFORM.md
 
 ## Start und Anmeldung
 
-Docker Desktop mit Docker Compose muss bereitstehen. `.env.example` nach `.env` kopieren und `DB_PASSWORD` für die lokale Datenbank setzen. Danach im Projektordner:
+Docker Desktop mit Docker Compose muss bereitstehen. `.env.example` nach `.env` kopieren und `DB_PASSWORD` für die lokale Datenbank setzen. `DASHBOARD_DATA_MODE` wählt `mixed` (bisherige Kombination), `synthetic` (nur Beispieldaten) oder `real` (nur übernommene Bestandsdaten). Die Umschaltung ändert keine gespeicherten Werte; sie filtert die angezeigten Module und Kartenobjekte. Nach einer Änderung Container neu erstellen. Danach im Projektordner:
+
+`.env.example` ist die versionierte Vorlage mit Platzhaltern. Die tatsächliche `.env` liegt nur auf diesem Rechner, wird von Git ignoriert und von Docker Compose automatisch eingelesen. Änderungen an `.env.example` wirken deshalb nicht auf laufende Container. In `compose.yaml` stehen Standardwerte für optionale Variablen; deshalb funktionierte der Stack bereits, als diese Zeilen in `.env` noch fehlten. Die lokalen Einstellungen sind nun auch in `.env` eingetragen, ohne das Datenbankpasswort auszugeben.
 
 ```powershell
 docker compose up -d --build --wait
@@ -47,7 +49,17 @@ subprocess.run(['docker', 'compose', 'exec', '-T', 'api', 'python', 'import_maen
 '@ | python -
 ```
 
-Der frühere Abruf lieferte 10.592 eindeutige Meldungen und dokumentierte drei fehlende Ortsangaben. Diese Zahlen sind kein Beleg für einen vollständigen aktuellen Bestand. Quelle und lokale Übernahmezeit werden getrennt geführt. Es gibt keinen automatischen Abruf der Altquelle.
+Der frühere Abruf lieferte 10.592 eindeutige Meldungen und dokumentierte drei fehlende Ortsangaben. Diese Zahlen sind kein Beleg für einen vollständigen aktuellen Bestand. Quelle und lokale Übernahmezeit werden getrennt geführt. Der vorbereitete **manuelle, begrenzte Webabgleich** der öffentlich sichtbaren Liste wird so aufgerufen:
+
+```powershell
+docker compose exec -T api python fetch_maengelmelder.py --max-pages 3
+```
+
+Der Webadapter ist standardmäßig mit `MAENGELMELDER_WEB_CRAWL_ENABLED=0` gesperrt. `MAENGELMELDER_IGNORE_ROBOTS_TXT=0` aktiviert die Prüfung von `robots.txt`; mit dem ausdrücklich gesetzten Wert `1` wird nur diese Prüfung übersprungen. Der Betreiber schließt den Listenendpunkt derzeit für Crawler aus. Die technische Einstellung ersetzt keine Prüfung von Nutzungsbedingungen, Datenrechten oder internen Vorgaben. Der Adapter ruft höchstens die angegebene Zahl Seiten mit Pause und Timeout ab, verarbeitet pro Seite höchstens 100 Meldungen und stoppt nach der ersten Seite mit einer bereits gespeicherten ID. Er speichert neue Meldungen und geänderte Felder nach Validierung direkt in PostgreSQL und berechnet die Kennzahlen aus **allen** dort gespeicherten Meldungen. Bei einem Fehler bleibt der bisherige Bestand erhalten. Ältere Meldungsstatus können bei einem begrenzten Abgleich veraltet bleiben; der Datenqualitätsvermerk weist darauf hin. Kein Abruf läuft bei einem Dashboard-Aufruf oder Containerstart.
+
+Im Mängelmelder-Dashboard sieht Admin „Webdaten aktualisieren“ und den Status der Automatik. Die Automatik wird ausschließlich in `.env` mit `MAENGELMELDER_AUTO_REFRESH_ENABLED=0` oder `1` und `MAENGELMELDER_AUTO_REFRESH_MINUTES=30` konfiguriert. Zulässig sind 15 bis 1440 Minuten. Nach einer Änderung muss `docker compose up -d --build --wait` ausgeführt werden, damit die API die neuen Werte übernimmt. Der nächste Lauf wird in `source_refresh_schedule` gespeichert; der API-Prozess prüft alle 30 Sekunden, ob er fällig ist. Manuelle und automatische Läufe verwenden denselben DB-Importer und überlappen nicht. Der Laufstatus wird in `source_refresh_runs` gespeichert. Nur Admin darf den Status lesen oder einen manuellen Abruf starten; der Start ist durch CSRF geschützt. Ein unterbrochener Abruf wird beim Neustart als fehlgeschlagen markiert.
+
+**Aktueller Zugriffsstand (10.12.2026):** Der Listenendpunkt ist durch `robots.txt` für Crawler ausgeschlossen. Der lokale Betreiber dieser Installation hat den begrenzten Einzelabruf ausdrücklich angefordert und kann den technischen Override in seiner nicht versionierten `.env` setzen. Die Automatik bleibt dabei ausgeschaltet. Die lokale historische Datenbank bleibt unabhängig vom Webabruf nutzbar.
 
 ### Datenherkunft
 
@@ -55,10 +67,10 @@ Alle aktiven Quellenkennungen sind in `platform/api/sources/registry.py` beschri
 
 | Quelle | Ursprung | Weg in die Datenbank | Aktualisierung |
 | --- | --- | --- | --- |
-| `legacy-local-import` | Historische lokale JSON-Kopie des Mängelmelder-Bestands aus `e683184:maengelmelder_daten/maengel.json` | Manueller Aufruf von `import_maengelmelder.py`: JSON validieren, Meldungen in `legacy_reports` speichern, Kennzahlen und Kategorien berechnen, Werte atomar in `module_values` schreiben | Nur bei manuellem Import; kein Webabruf |
-| `legacy-synthetic-reference` | `synthetic_departments_and_topics.json` und `synthetic_map_markers.json` unter `platform/api/reference_data/` | Synthetische Referenzwerte aus den Moduldefinitionen; frühe SQL-Seeds bleiben als Migrationshistorie bestehen | Keine automatische Aktualisierung |
+| `legacy-local-import` | Historische lokale JSON-Kopie und begrenzter Webabgleich der Mängelmelder-Liste | `import_maengelmelder.py` oder `fetch_maengelmelder.py`: validieren, in `legacy_reports` speichern und aus dem DB-Bestand Kennzahlen und Kategorien in `module_values` schreiben | Manuell oder optional alle 30 Minuten, sobald der Zugriff zulässig ist |
+| `legacy-synthetic-reference` | `synthetic_departments_and_topics.json` und `synthetic_map_markers.json` unter `platform/api/reference_data/synthetic/` | Synthetische Referenzwerte aus den Moduldefinitionen; frühe SQL-Seeds bleiben als Migrationshistorie bestehen | Keine automatische Aktualisierung |
 
-Der Mängelmelder-Importer liest die JSON-Daten über **Standardeingabe**. Die Datei wird nicht beim Containerstart geladen; ohne den oben gezeigten manuellen Import bleiben die Mängelmelder-Werte leer. Die Herkunftsbeschreibung im Code enthält weder den Datenbestand noch Zugangsdaten.
+Der historische Mängelmelder-Importer liest JSON über **Standardeingabe**. Der Webadapter verwendet den bereits gespeicherten Datenbankbestand und benötigt diese JSON-Datei nach dem Erstimport nicht mehr. Die Herkunftsbeschreibung im Code enthält weder den Datenbestand noch Zugangsdaten.
 
 **Ein lokaler Reset löscht alle Daten im Projektvolume**, auch selbst angelegte Konten, Dashboards und Layouts. Vorher bei Bedarf ein Backup erstellen. Der Reset ist nicht Teil des normalen Starts:
 
@@ -73,7 +85,7 @@ Anschließend den obigen Importbefehl ausführen. Für Backups eignet sich `pg_d
 
 ### Module und Datenquellen erweitern
 
-Jedes Modul hat eine eigene Datei in `platform/api/modules/`, in der seine Teilmodule einzeln aufgeführt sind. `definitions.py` enthält die gemeinsamen Typen `Module` und `Submodule`; `catalog.py` registriert die Moduldateien. Ein Teilmodul hat eine stabile ID, Titel, Beschreibung, Datentyp und eine **eigene** `source_id`. Mehrere Teilmodule dürfen dieselbe `source_id` haben, auch über Modulgrenzen hinweg. Die Beispielwerte für die vorhandenen Fachthemen stehen in `platform/api/reference_data/`; sie sind ausdrücklich synthetisch. `TopicReference` liest diese alten Beispiele; in den fünf Verkehrstechnik-Dateien wird jedes Teilmodul ausdrücklich mit `topic.metric(...)`, `topic.table(...)` usw. eingetragen. Eine andere Quelle kann als `source_id` direkt an diesem Aufruf stehen. Beim Start ergänzt oder aktualisiert die API die Definitionen in PostgreSQL. Vorhandene Werte, Rollenrechte, Dashboard-Zuordnungen und persönliche Layouts bleiben erhalten. Wird die `source_id` eines bestehenden Teilmoduls bewusst geändert, wird dessen alter Wert geleert, bis ein geprüfter Stand der neuen Quelle importiert ist. Die SQL-Seeds der frühen Migrationen werden nicht nachträglich bearbeitet.
+Jedes Modul hat eine eigene Datei in `platform/api/modules/`, in der seine Teilmodule einzeln aufgeführt sind. `definitions.py` enthält die gemeinsamen Typen `Module` und `Submodule`; `catalog.py` registriert die Moduldateien. Ein Teilmodul hat eine stabile ID, Titel, Beschreibung, Datentyp und eine **eigene** `source_id`. Mehrere Teilmodule dürfen dieselbe `source_id` haben, auch über Modulgrenzen hinweg. Alle aktiven synthetischen Beispieldateien stehen in `platform/api/reference_data/synthetic/`. `TopicReference` liest diese alten Beispiele; in den fünf Verkehrstechnik-Dateien wird jedes Teilmodul ausdrücklich mit `topic.metric(...)`, `topic.table(...)` usw. eingetragen. Eine andere Quelle kann als `source_id` direkt an diesem Aufruf stehen. Beim Start ergänzt oder aktualisiert die API die Definitionen in PostgreSQL. Vorhandene Werte, Rollenrechte, Dashboard-Zuordnungen und persönliche Layouts bleiben erhalten. Wird die `source_id` eines bestehenden Teilmoduls bewusst geändert, wird dessen alter Wert geleert, bis ein geprüfter Stand der neuen Quelle importiert ist. Die SQL-Seeds der frühen Migrationen werden nicht nachträglich bearbeitet.
 
 Für eine weitere Quelle zuerst einen Quellensteckbrief in `sources/registry.py` mit stabiler ID, Herkunft, Importart, Aktualisierung und Adapterpfad anlegen. Dann wird ein eigener Adapter benötigt: Er prüft Datei oder API-Antwort, bildet die bestätigten Felder auf stabile Teilmodul-IDs ab und ruft `write_source_batch(...)` aus `platform/api/sources/batch.py` auf. Ein `SourceBatch` enthält genau einen Quellenstand mit beliebig vielen Teilmodulwerten derselben `source_id`. Der Schreibweg prüft Quellenbindung, Datentyp, JSON-Größe, Zeitzone und Vorhandensein aller IDs **vor** dem Schreiben und aktualisiert alle Werte in einer Transaktion. So kann eine Excel-Datei zehn Werte für zehn Teilmodule liefern; ebenso können zwei Quellen verschiedene Teilmodule desselben Moduls befüllen. `source_at`, `synced_at`, `status` und Transformationsregel bleiben je Wert nachvollziehbar. Ein allgemeiner Excel-Leser ist derzeit nicht implementiert. Für neue Teilmodule sind Leserechte zunächst nicht automatisch vergeben. Admin vergibt sie in der Rechteverwaltung. Bestehende Teilmodul-IDs dürfen nicht umbenannt werden, weil Dashboards und Rechte darauf verweisen.
 
@@ -102,9 +114,13 @@ Ein Adapter für `beispiel-excel` kann dann in **einem** `SourceBatch` alle aus 
 | `platform/api/modules/` | Je Modul eine Datei mit Teilmoduldefinitionen, zentraler Katalog und gemeinsame Typen |
 | `platform/api/sources/batch.py` | Geprüfte Zuordnung eines Quellenstands zu mehreren Teilmodulen |
 | `platform/api/sources/registry.py` | Quellensteckbriefe und lesbare Herkunft für die Detailansicht |
-| `platform/api/reference_data/` | Synthetische Fach- und Kartenbeispiele |
+| `platform/api/reference_data/synthetic/` | Alle aktiven synthetischen Fach- und Kartenbeispiele |
 | `platform/api/migrations/` | SQL-Schema, historische Seeds und Konten |
+| `platform/api/migrations/012_source_refresh_runs.sql` | Persistierter Status für Admin-Quellenabgleiche |
+| `platform/api/migrations/013_source_refresh_schedule.sql` | Persistierter Zeitpunkt für die Quellenplanung |
+| `platform/api/migrations/014_configurable_source_schedule.sql` | Konfigurierbares Intervall für die Quellenplanung |
 | `platform/api/import_maengelmelder.py` | Validierter lokaler Mängelmelder-Import |
+| `platform/api/fetch_maengelmelder.py` | Begrenzter manueller Webabgleich in den DB-Bestand |
 | `test/platform_smoke.py` | API- und Rechteprüfung des gestarteten Stacks |
 
 ```powershell

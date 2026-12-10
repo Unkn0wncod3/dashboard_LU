@@ -22,12 +22,12 @@ class SourceDefinition:
 SOURCES = {
     "legacy-local-import": SourceDefinition(
         id="legacy-local-import",
-        title="Mängelmelder: historischer lokaler Bestand",
-        origin="Lokal freigegebene JSON-Kopie des früheren Mängelmelder-Bestands Ludwigshafen; Vollständigkeit ungeprüft.",
-        method="Validierter JSON-Import mit Aggregation der Meldungen und Kategorien.",
-        update_mode="Manuell; kein automatischer Abruf und keine Live-Daten.",
-        adapter="platform/api/import_maengelmelder.py",
-        reference="Früherer Git-Stand e683184:maengelmelder_daten/maengel.json (nicht im aktuellen Quellbaum).",
+        title="Mängelmelder: lokaler Datenbankbestand",
+        origin="Historische JSON-Kopie und begrenzte Abrufe der öffentlichen Mängelmelder-Liste Ludwigshafen; Vollständigkeit ungeprüft.",
+        method="Validierter Erstimport oder begrenzter Webabgleich; Meldungen bleiben in PostgreSQL.",
+        update_mode="Webabgleich nur bei manuellem Aufruf und sofern die Zugriffsregeln ihn erlauben; keine Live-Daten.",
+        adapter="platform/api/import_maengelmelder.py; platform/api/fetch_maengelmelder.py",
+        reference="Früherer Git-Stand e683184:maengelmelder_daten/maengel.json; https://ludwigshafen.maengelmelder.de/bms/list.ajax",
     ),
     "legacy-synthetic-reference": SourceDefinition(
         id="legacy-synthetic-reference",
@@ -36,7 +36,7 @@ SOURCES = {
         method="Lokale Referenzdateien für Verkehrstechnik und Stadtkarte.",
         update_mode="Keine automatische Aktualisierung.",
         adapter="platform/api/modules/topic_reference.py; platform/api/modules/stadtkarte.py",
-        reference="platform/api/reference_data/synthetic_departments_and_topics.json; synthetic_map_markers.json",
+        reference="platform/api/reference_data/synthetic/synthetic_departments_and_topics.json; synthetic_map_markers.json",
     ),
 }
 

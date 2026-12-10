@@ -3,18 +3,22 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
 import os
 import re
 import secrets
+import threading
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from data_mode import DATA_MODE, visible_classification
 from modules.catalog import synchronize_catalog
 from sources.registry import public_source
 
@@ -25,6 +29,24 @@ MIGRATIONS = Path(__file__).parent / "migrations"
 MANAGED_ROLES = ("oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter")
 ALL_ROLES = ("admin",) + MANAGED_ROLES
 CAPABILITIES = ("dashboard_layout", "dashboard_edit", "dashboard_rename")
+REFRESH_SOURCE = "legacy-local-import"
+logger = logging.getLogger(__name__)
+schedule_stop = threading.Event()
+schedule_thread: threading.Thread | None = None
+
+
+def auto_refresh_config() -> tuple[bool, int]:
+    enabled = os.environ.get("MAENGELMELDER_AUTO_REFRESH_ENABLED", "0")
+    if enabled not in {"0", "1"}:
+        raise ValueError("MAENGELMELDER_AUTO_REFRESH_ENABLED muss 0 oder 1 sein")
+    raw_minutes = os.environ.get("MAENGELMELDER_AUTO_REFRESH_MINUTES", "30")
+    try:
+        minutes = int(raw_minutes)
+    except ValueError as error:
+        raise ValueError("MAENGELMELDER_AUTO_REFRESH_MINUTES muss eine ganze Zahl sein") from error
+    if not 15 <= minutes <= 1440:
+        raise ValueError("MAENGELMELDER_AUTO_REFRESH_MINUTES muss zwischen 15 und 1440 liegen")
+    return enabled == "1", minutes
 
 
 @contextmanager
@@ -46,6 +68,7 @@ def password_matches(password: str, stored: str) -> bool:
 
 @app.on_event("startup")
 def initialize() -> None:
+    auto_enabled, auto_minutes = auto_refresh_config()
     with db() as connection:
         with connection.transaction():
             connection.execute("CREATE TABLE IF NOT EXISTS schema_migrations(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())")
@@ -56,6 +79,30 @@ def initialize() -> None:
                 connection.execute(path.read_text(encoding="utf-8"))
                 connection.execute("INSERT INTO schema_migrations(version) VALUES (%s)", (version,))
             synchronize_catalog(connection)
+            connection.execute(
+                """UPDATE source_refresh_runs SET state='failed',finished_at=now(),
+                   message='Abgleich durch Neustart unterbrochen'
+                   WHERE state IN ('queued','running')"""
+            )
+            connection.execute(
+                """UPDATE source_refresh_schedule SET enabled=%s,interval_minutes=%s,
+                   next_run_at=CASE WHEN NOT %s THEN NULL
+                     WHEN enabled AND interval_minutes=%s AND next_run_at IS NOT NULL THEN next_run_at
+                     ELSE now()+make_interval(mins => %s) END,
+                   updated_at=now(),updated_by='environment' WHERE source_id=%s""",
+                (auto_enabled, auto_minutes, auto_enabled, auto_minutes, auto_minutes, REFRESH_SOURCE),
+            )
+    global schedule_thread
+    schedule_stop.clear()
+    schedule_thread = threading.Thread(target=refresh_schedule_loop, name="maengel-refresh-schedule", daemon=True)
+    schedule_thread.start()
+
+
+@app.on_event("shutdown")
+def stop_refresh_schedule() -> None:
+    schedule_stop.set()
+    if schedule_thread is not None:
+        schedule_thread.join(timeout=3)
 
 
 @app.get("/health")
@@ -123,7 +170,7 @@ def me(user: User):
     with db() as connection:
         capabilities = [name for name in CAPABILITIES if has_capability(connection, user, name)]
     return {"id": user["id"], "role": user["role"], "scope": user["scope"], "can_manage": user["can_manage"],
-            "capabilities": capabilities, "csrf": user["csrf_token"]}
+            "capabilities": capabilities, "csrf": user["csrf_token"], "data_mode": DATA_MODE}
 
 
 @app.post("/api/logout")
@@ -153,6 +200,7 @@ def module_query(connection, user: dict, view: str | None = None):
     ).fetchall()
     for row in rows:
         row["source"] = public_source(row["source_id"])
+    rows = [row for row in rows if visible_classification(row["classification"])]
     if view:
         return [row for row in rows if view in row["allowed_views"]]
     return rows
@@ -517,12 +565,13 @@ def map_objects(user: User, west: float, south: float, east: float, north: float
     if not (-180 <= west < east <= 180 and -90 <= south < north <= 90 and east-west <= 2 and north-south <= 2):
         raise HTTPException(422, "Ungültiger Kartenausschnitt")
     with db() as connection:
+        mode_filter = "AND NOT o.synthetic" if DATA_MODE == "real" else ("AND o.synthetic" if DATA_MODE == "synthetic" else "")
         permission_filter = "" if user["role"] == "admin" else "AND (EXISTS (SELECT 1 FROM role_module_permissions p WHERE p.module_id=m.id AND p.role=%s AND p.can_read) OR EXISTS (SELECT 1 FROM user_module_permissions up WHERE up.module_id=m.id AND up.user_id=%s))"
         parameters = (user["scope"], west, east, south, north) if user["role"] == "admin" else (user["scope"], user["role"], user["id"], west, east, south, north)
         return connection.execute(
             f"""SELECT o.id,o.label,o.longitude,o.latitude,o.detail,o.synthetic,o.category,o.status,o.source_id,o.source_at,o.module_id FROM map_objects o
                JOIN modules m ON m.id=o.module_id
-               WHERE m.scope=%s AND 'map'=ANY(m.allowed_views) {permission_filter}
+               WHERE m.scope=%s AND 'map'=ANY(m.allowed_views) {permission_filter} {mode_filter}
                AND o.longitude BETWEEN %s AND %s AND o.latitude BETWEEN %s AND %s
                ORDER BY o.id LIMIT 200""",
             parameters,
@@ -531,15 +580,15 @@ def map_objects(user: User, west: float, south: float, east: float, north: float
 
 def require_module(connection, user: dict, module_id: str) -> None:
     if user["role"] == "admin":
-        allowed = connection.execute("SELECT 1 FROM modules WHERE id=%s AND scope=%s", (module_id, user["scope"])).fetchone()
+        allowed = connection.execute("SELECT classification FROM modules WHERE id=%s AND scope=%s", (module_id, user["scope"])).fetchone()
     else:
         allowed = connection.execute(
-            """SELECT 1 FROM modules m WHERE m.id=%s AND m.scope=%s AND
+            """SELECT m.classification FROM modules m WHERE m.id=%s AND m.scope=%s AND
                (EXISTS (SELECT 1 FROM role_module_permissions p WHERE p.module_id=m.id AND p.role=%s AND p.can_read)
                 OR EXISTS (SELECT 1 FROM user_module_permissions up WHERE up.module_id=m.id AND up.user_id=%s))""",
             (module_id, user["scope"], user["role"], user["id"]),
         ).fetchone()
-    if not allowed:
+    if not allowed or not visible_classification(allowed["classification"]):
         raise HTTPException(403, "Keine Berechtigung für dieses Modul")
 
 
@@ -552,6 +601,117 @@ def legacy_source(user: User):
                       source_claimed_complete,quality_note FROM legacy_import_status WHERE id='maengelmelder'"""
         ).fetchone()
     return row or {"status": "empty"}
+
+
+def run_maengel_refresh() -> None:
+    """Run the bounded importer outside the UI request and persist its result."""
+    with db() as connection:
+        connection.execute(
+            "UPDATE source_refresh_runs SET state='running' WHERE source_id='legacy-local-import' AND state='queued'"
+        )
+    try:
+        from fetch_maengelmelder import refresh
+        summary = refresh()
+    except PermissionError as error:
+        state, message, summary = "blocked", str(error)[:300], None
+    except Exception as error:
+        state, message, summary = "failed", f"Abruf fehlgeschlagen ({type(error).__name__})", None
+    else:
+        state, message = "succeeded", "Abgleich abgeschlossen"
+    with db() as connection:
+        connection.execute(
+            """UPDATE source_refresh_runs SET state=%s,finished_at=now(),message=%s,summary=%s
+               WHERE source_id='legacy-local-import'""",
+            (state, message, Jsonb(summary) if summary is not None else None),
+        )
+
+
+def claim_scheduled_refresh() -> bool:
+    """Claim one due run atomically across API workers; never contact the source here."""
+    if os.environ.get("MAENGELMELDER_WEB_CRAWL_ENABLED") != "1":
+        return False
+    with db() as connection:
+        with connection.transaction():
+            schedule = connection.execute(
+                """SELECT enabled FROM source_refresh_schedule
+                   WHERE source_id=%s AND enabled AND next_run_at<=now() FOR UPDATE""",
+                (REFRESH_SOURCE,),
+            ).fetchone()
+            if not schedule:
+                return False
+            started = connection.execute(
+                """INSERT INTO source_refresh_runs(source_id,state,requested_by)
+                   VALUES (%s,'queued','system')
+                   ON CONFLICT(source_id) DO UPDATE SET state='queued',requested_by='system',
+                     requested_at=now(),finished_at=NULL,summary=NULL,message=''
+                   WHERE source_refresh_runs.state NOT IN ('queued','running')
+                   RETURNING source_id""",
+                (REFRESH_SOURCE,),
+            ).fetchone()
+            if not started:
+                return False
+            connection.execute(
+                """UPDATE source_refresh_schedule SET next_run_at=now()+make_interval(mins => interval_minutes)
+                   WHERE source_id=%s""", (REFRESH_SOURCE,),
+            )
+            return True
+
+
+def refresh_schedule_loop() -> None:
+    """A small DB timer; each due run uses the same importer as the admin button."""
+    while not schedule_stop.wait(30):
+        try:
+            if claim_scheduled_refresh():
+                run_maengel_refresh()
+        except Exception as error:
+            # Keep the timer alive without putting source or database details in logs.
+            logger.warning("Quellenplaner: Lauf fehlgeschlagen (%s)", type(error).__name__)
+
+
+@app.get("/api/admin/sources/maengelmelder/refresh")
+def maengel_refresh_status(user: User):
+    if user["role"] != "admin":
+        raise HTTPException(403, "Nur Admin")
+    with db() as connection:
+        run = connection.execute(
+            """SELECT state,requested_at,finished_at,summary,message FROM source_refresh_runs
+               WHERE source_id='legacy-local-import'"""
+        ).fetchone()
+        schedule = connection.execute(
+            """SELECT enabled,interval_minutes,next_run_at,updated_at
+               FROM source_refresh_schedule WHERE source_id=%s""", (REFRESH_SOURCE,),
+        ).fetchone()
+    available = os.environ.get("MAENGELMELDER_WEB_CRAWL_ENABLED") == "1"
+    return {"available": available,
+            "reason": "Mängelmelder-Webcrawler ist deaktiviert" if not available else "",
+            "run": run, "schedule": schedule}
+
+
+@app.post("/api/admin/sources/maengelmelder/refresh", status_code=202)
+def start_maengel_refresh(request: Request, background_tasks: BackgroundTasks, user: User):
+    require_csrf(request, user)
+    if user["role"] != "admin":
+        raise HTTPException(403, "Nur Admin")
+    if os.environ.get("MAENGELMELDER_WEB_CRAWL_ENABLED") != "1":
+        raise HTTPException(409, "Mängelmelder-Webcrawler ist deaktiviert")
+    with db() as connection:
+        started = connection.execute(
+            """INSERT INTO source_refresh_runs(source_id,state,requested_by)
+               VALUES ('legacy-local-import','queued',%s)
+               ON CONFLICT(source_id) DO UPDATE SET state='queued',requested_by=EXCLUDED.requested_by,
+                 requested_at=now(),finished_at=NULL,summary=NULL,message=''
+               WHERE source_refresh_runs.state NOT IN ('queued','running')
+               RETURNING source_id""",
+            (user["id"],),
+        ).fetchone()
+        if not started:
+            raise HTTPException(409, "Abgleich läuft bereits")
+        connection.execute(
+            "INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'source.refresh_requested','legacy-local-import')",
+            (user["id"],),
+        )
+    background_tasks.add_task(run_maengel_refresh)
+    return {"status": "queued"}
 
 
 @app.get("/api/legacy/reports")

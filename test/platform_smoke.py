@@ -45,6 +45,18 @@ assert all(data["role"] == role for role, (_, data) in accounts.items())
 assert call(client(), "/api/login", {"username": "wallboard", "password": password})[0] == 401
 assert call(admin, "/api/me")[1]["capabilities"] == ["dashboard_layout", "dashboard_edit", "dashboard_rename"]
 assert call(accounts["mitarbeiter"][0], "/api/admin/users")[0] == 403
+refresh_path = "/api/admin/sources/maengelmelder/refresh"
+assert call(accounts["mitarbeiter"][0], refresh_path)[0] == 403
+assert call(accounts["mitarbeiter"][0], refresh_path, csrf=accounts["mitarbeiter"][1]["csrf"], method="POST")[0] == 403
+refresh_status = call(admin, refresh_path)[1]
+assert isinstance(refresh_status["available"], bool)
+assert isinstance(refresh_status["schedule"]["enabled"], bool)
+assert 15 <= refresh_status["schedule"]["interval_minutes"] <= 1440
+schedule_path = refresh_path + "/schedule"
+assert call(accounts["mitarbeiter"][0], schedule_path, {"enabled": True}, accounts["mitarbeiter"][1]["csrf"], "PUT")[0] == 404
+assert call(admin, schedule_path, {"enabled": True}, me["csrf"], "PUT")[0] == 404
+if not refresh_status["available"]:
+    assert call(admin, refresh_path, csrf=me["csrf"], method="POST")[0] == 409
 groups = call(admin, "/api/module-groups")[1]
 assert len(groups) >= 7 and all(group["submodules"] for group in groups)
 assert all(item["source"]["title"] and item["source"]["origin"]
@@ -52,8 +64,9 @@ assert all(item["source"]["title"] and item["source"]["origin"]
 assert all(group["id"] != "wallboard" for group in groups)
 assert call(admin, "/api/module-groups?search=Lichtsignalanlagen")[1][0]["id"] == "lichtsignalanlagen"
 assert not any(item["id"].startswith("legacy.department.") for group in groups for item in group["submodules"])
-assert call(admin, "/api/legacy/source")[1]["row_count"] == 10592
-assert call(accounts["mitarbeiter"][0], "/api/legacy/reports")[1]["total"] == 10592
+source_count = call(admin, "/api/legacy/source")[1]["row_count"]
+assert source_count >= 10592
+assert call(accounts["mitarbeiter"][0], "/api/legacy/reports")[1]["total"] == source_count
 assert call(admin, "/api/modules/legacy.wallboard.notice")[0] == 404
 assert any(department["id"] == "verkehrstechnik" for department in call(admin, "/api/departments")[1])
 dashboards = call(admin, "/api/dashboards")[1]

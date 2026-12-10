@@ -7,7 +7,7 @@ from pathlib import Path
 from .definitions import Submodule
 
 
-REFERENCE_DATA = Path(__file__).resolve().parents[1] / "reference_data"
+REFERENCE_DATA = Path(__file__).resolve().parents[1] / "reference_data" / "synthetic"
 SYNTHETIC_SOURCE = "legacy-synthetic-reference"
 
 

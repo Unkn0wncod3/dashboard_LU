@@ -49,6 +49,7 @@ async function renderDashboardPage(id,region){
     const departments=await api("/api/departments");const destination=node("select");destination.setAttribute("aria-label","Abteilung zuordnen");for(const item of departments)destination.append(option(item.id,item.title));destination.value=dashboard.department_id;
     controls.append(destination,action("Zuordnen",async()=>{await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({title:dashboard.title,department_id:destination.value})});message("Abteilung gespeichert.");}));
     controls.append(action("Dashboard löschen",async()=>{if(!confirm(`Dashboard „${dashboard.title}“ löschen?`))return;await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"DELETE"});await navigate("department",dashboard.department_id);}));
+    if(dashboard.id==="legacy-maengel")await renderMaengelRefresh(controls,region,id);
   }
   region.append(controls);
   const grid=node("div","dashboard-grid");region.append(grid);
@@ -90,6 +91,40 @@ async function renderDashboardPage(id,region){
   }
   draw();
   if(state.user.role==="admin")await renderVisibilityNew(id,region);
+}
+async function renderMaengelRefresh(controls,region,dashboardId){
+  const status=node("span","muted");let refreshAfterSuccess=false,lastFinished=null,firstStatus=true;
+  const button=action("Webdaten aktualisieren",async()=>{
+    await api("/api/admin/sources/maengelmelder/refresh",{method:"POST"});
+    refreshAfterSuccess=true;button.disabled=true;status.textContent="Abruf gestartet …";
+    setTimeout(update,2000);
+  });
+  controls.append(button,status);
+  async function update(){
+    if(!region.isConnected||state.route!=="dashboard")return;
+    const info=await api("/api/admin/sources/maengelmelder/refresh");
+    const run=info.run;
+    button.disabled=!info.available||["queued","running"].includes(run?.state);
+    if(!info.available)status.textContent=info.reason;
+    else if(run?.state==="queued"||run?.state==="running")status.textContent="Abruf läuft …";
+    else if(run?.state==="succeeded")status.textContent=`Letzter Abruf: ${run.summary?.neue_meldungen??0} neue Meldungen`;
+    else if(run?.state==="blocked"||run?.state==="failed")status.textContent=run.message||"Abruf nicht abgeschlossen";
+    else status.textContent="Noch kein Webabgleich gestartet";
+    if(info.schedule?.enabled){
+      const interval=info.schedule.interval_minutes;
+      status.textContent+=info.available&&info.schedule.next_run_at
+        ?` · Automatisch alle ${interval} Min., nächster Abruf ${new Date(info.schedule.next_run_at).toLocaleString("de-DE")}`
+        :` · Automatik (${interval} Min.) konfiguriert, aber gesperrt`;
+    }
+    const finished=run?.finished_at||null;
+    const changed=!firstStatus&&finished&&finished!==lastFinished;
+    firstStatus=false;lastFinished=finished;
+    if(run?.state==="succeeded"&&(refreshAfterSuccess||changed)){
+      refreshAfterSuccess=false;await navigate("dashboard",dashboardId,false);return;
+    }
+    setTimeout(update,["queued","running"].includes(run?.state)?2000:30000);
+  }
+  await update();
 }
 async function renderBlockEditor(dashboard,region){const groups=await api("/api/module-groups");const panel=node("section","panel section-space");panel.append(node("h2","","Inhalt auswählen"));const selected=dashboard.selected_items.map(item=>item.group_id?{group_id:item.group_id}:{module_id:item.module_id});const list=node("div");panel.append(list);const picker=modulePicker(groups,selected,()=>draw(),true);panel.append(picker);const save=action("Inhalt speichern",async()=>{await api(`/api/dashboards/${encodeURIComponent(dashboard.id)}/blocks`,{method:"PUT",body:JSON.stringify(selected)});await navigate("dashboard",dashboard.id,false);},"primary");panel.append(save);region.prepend(panel);function draw(){clear(list);for(const [index,item] of selected.entries()){const group=item.group_id?groups.find(g=>g.id===item.group_id):null;const child=item.module_id?groups.flatMap(g=>g.submodules).find(m=>m.id===item.module_id):null;const row=node("div","catalog-row");row.append(node("span","",group?.title||child?.title||"Modul"),action("Entfernen",()=>{selected.splice(index,1);draw();}));list.append(row);}}draw();}
 
