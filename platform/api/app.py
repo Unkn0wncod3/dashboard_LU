@@ -15,6 +15,8 @@ import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
+from modules.catalog import synchronize_catalog
+from sources.registry import public_source
 
 
 app = FastAPI(title="Dashboard Ludwigshafen – lokaler Prototyp", docs_url=None, redoc_url=None)
@@ -53,6 +55,7 @@ def initialize() -> None:
                     continue
                 connection.execute(path.read_text(encoding="utf-8"))
                 connection.execute("INSERT INTO schema_migrations(version) VALUES (%s)", (version,))
+            synchronize_catalog(connection)
 
 
 @app.get("/health")
@@ -148,6 +151,8 @@ def module_query(connection, user: dict, view: str | None = None):
            WHERE m.scope=%s AND m.catalog_visible {permission_filter} ORDER BY m.id""",
         parameters,
     ).fetchall()
+    for row in rows:
+        row["source"] = public_source(row["source_id"])
     if view:
         return [row for row in rows if view in row["allowed_views"]]
     return rows

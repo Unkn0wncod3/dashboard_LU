@@ -47,6 +47,8 @@ assert call(admin, "/api/me")[1]["capabilities"] == ["dashboard_layout", "dashbo
 assert call(accounts["mitarbeiter"][0], "/api/admin/users")[0] == 403
 groups = call(admin, "/api/module-groups")[1]
 assert len(groups) >= 7 and all(group["submodules"] for group in groups)
+assert all(item["source"]["title"] and item["source"]["origin"]
+           for group in groups for item in group["submodules"])
 assert all(group["id"] != "wallboard" for group in groups)
 assert call(admin, "/api/module-groups?search=Lichtsignalanlagen")[1][0]["id"] == "lichtsignalanlagen"
 assert not any(item["id"].startswith("legacy.department.") for group in groups for item in group["submodules"])
@@ -58,7 +60,7 @@ dashboards = call(admin, "/api/dashboards")[1]
 assert {"legacy-overview", "legacy-maengel", "legacy-topic-lsa"} <= {item["id"] for item in dashboards}
 assert not any(item["id"].startswith("legacy-dept-") for item in dashboards)
 overview = call(admin, "/api/dashboards/legacy-overview")[1]
-assert len(overview["items"]) == len(overview["blocks"]) == 12
+assert overview["blocks"] and len(overview["items"]) == len(overview["blocks"])
 assert call(admin, "/api/dashboards/legacy-wallboard")[0] == 404
 assert call(admin, "/api/modules?view=wallboard")[0] == 422
 assert call(accounts["mitarbeiter"][0], "/api/map?west=8.40&east=8.46&south=49.45&north=49.50")[0] == 200

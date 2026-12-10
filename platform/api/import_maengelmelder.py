@@ -12,9 +12,9 @@ import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 
-from psycopg.types.json import Jsonb
-
 from app import db
+from modules.maengelmelder import MODULE as MAENGELMELDER
+from sources.batch import SourceBatch, SourceValue, write_source_batch
 
 
 MAX_BYTES = 16_000_000
@@ -102,6 +102,9 @@ def main() -> None:
     data, rows = parse_input()
     source_at = datetime.fromisoformat(data["erstellt_am"]).astimezone(timezone.utc)
     aggregates = aggregate(data, rows)
+    rules = {item.id: item.rule for item in MAENGELMELDER.submodules}
+    updates = {f"legacy.maengel.{key}": SourceValue(value, rules[f"legacy.maengel.{key}"])
+               for key, value in aggregates.items()}
     coverage = data.get("abdeckung", {})
     missing_locations = sum(not row[2] for row in rows)
     quality_note = (str(coverage.get("hinweis", "Quellstand nicht als vollständig bestätigt"))
@@ -129,12 +132,6 @@ def main() -> None:
                 (source_at, len(rows), coverage.get("vom_portal_gemeldete_gesamtzahl"), bool(coverage.get("vollstaendig")),
                  quality_note),
             )
-            for key, value in aggregates.items():
-                connection.execute(
-                    """UPDATE module_values SET value=%s,source_at=%s,synced_at=now(),status='stale'
-                       WHERE module_id=%s""",
-                    (Jsonb(value), source_at, f"legacy.maengel.{key}"),
-                )
             for category, count in collections.Counter(row[4] for row in rows).items():
                 module_id = "legacy.maengel.category." + hashlib.sha256(category.encode("utf-8")).hexdigest()[:16]
                 connection.execute(
@@ -146,11 +143,11 @@ def main() -> None:
                 )
                 connection.execute(
                     """INSERT INTO module_values(module_id,value,source_at,synced_at,status,rule)
-                       VALUES (%s,%s,%s,now(),'stale','Gezählt nach exakter Kategorie im lokalen Altbestand')
-                       ON CONFLICT(module_id) DO UPDATE SET value=EXCLUDED.value,source_at=EXCLUDED.source_at,
-                       synced_at=EXCLUDED.synced_at,status=EXCLUDED.status""",
-                    (module_id, Jsonb(count), source_at),
+                       VALUES (%s,'null'::jsonb,NULL,NULL,'empty','Gezählt nach exakter Kategorie im lokalen Altbestand')
+                       ON CONFLICT(module_id) DO NOTHING""",
+                    (module_id,),
                 )
+                updates[module_id] = SourceValue(count, "Gezählt nach exakter Kategorie im lokalen Altbestand")
                 connection.execute(
                     """INSERT INTO role_module_permissions(role,module_id,can_read)
                        VALUES ('mitarbeiter',%s,true),('abteilungsleitung',%s,true),
@@ -158,6 +155,7 @@ def main() -> None:
                        ON CONFLICT(role,module_id) DO NOTHING""",
                     (module_id,module_id,module_id,module_id),
                 )
+            write_source_batch(connection, SourceBatch("legacy-local-import", source_at, updates, "stale"))
     print(f"Lokaler Altbestand importiert: {len(rows)} eindeutige Meldungen; Quelle als veraltet/ungeprüft markiert.")
 
 

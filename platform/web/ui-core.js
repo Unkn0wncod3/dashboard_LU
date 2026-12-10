@@ -27,7 +27,7 @@ function metricCard(module, visual = "metric", detail = false) {
   renderModulePayload(module, card);
   if (detail) card.append(node("span", `status ${module.status}`, {current:"Aktuell",stale:"Historisch",error:"Quelle gestört",empty:"Keine Daten"}[module.status] || module.status));
   if (detail) { const meta = node("div", "meta");
-    meta.append(node("span", "", `Quelle: ${module.source_id}`));
+    meta.append(node("span", "", `Quelle: ${module.source?.title || module.source_id}`));
     meta.append(node("span", "", `Quelldaten: ${date(module.source_at)}`));
     meta.append(node("span", "", `Letzte Synchronisation: ${date(module.synced_at)}`));
     card.append(meta); }
@@ -97,7 +97,11 @@ async function renderModuleDetail(moduleId, region) {
   const facts = node("section", "panel section-space"); facts.append(node("h2", "", "Modulinhalt und Herkunft"));
   for (const [label, value] of [["Technische ID",module.id],["Version",module.version],["Datentyp",module.value_type],
     ["Einheit",module.unit || "keine"],["Verantwortung",module.owner],["Klassifikation",module.classification],
-    ["Erlaubte Ansichten",module.allowed_views.join(", ")],["Regel",module.rule],
+    ["Erlaubte Ansichten",module.allowed_views.join(", ")],
+    ["Herkunft",module.source?.origin || "Quellenbeschreibung fehlt"],
+    ["Importart",module.source?.method || "unbekannt"],
+    ["Aktualisierung",module.source?.update_mode || "unbekannt"],
+    ["Quellenkennung",module.source_id],["Regel",module.rule],
     ["Quellzeitpunkt",date(module.source_at)],["Letzte Synchronisation",date(module.synced_at)]]) {
     const row = node("div", "fact-row"); row.append(node("strong", "", label), node("span", "", String(value))); facts.append(row);
   }

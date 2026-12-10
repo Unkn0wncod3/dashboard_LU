@@ -37,17 +37,28 @@ Die Rollen `oberbuergermeister`, `bereichsleitung`, `abteilungsleitung` und `mit
 
 ## Datenbank, Altbestand und Reset
 
-`platform/api/app.py` führt nummerierte SQL-Migrationen beim API-Start genau einmal in einer Transaktion aus. `008_hierarchy.sql` stellt Modulgruppen, Abteilungen, Dashboardblöcke, persönliche Layouts, die neuen Rollen und Rechte her. `009_block_sizes.sql` gibt größeren Tabellen und Diagrammen passende Startbreiten. `010_remove_wallboard_and_submodule_layout.sql` entfernt Besprechungsraum und Wallboard-Rolle aus der aktiven Datenbank und übernimmt bestehende persönliche Layouts in die Speicherung je Teilmodul. `011_layout_minimums.sql` hebt frühere einzeilige Layouts auf lesbare Höhen an. `platform/api/import_legacy.py` validiert und importiert den historischen Mängelmelder-Bestand atomar. Der Datensatz wird nicht im aktuellen Quellbaum mitgeliefert; der bereits lokal vorhandene frühere Git-Stand kann ohne Netzwerkabruf erneut übernommen werden:
+`platform/api/app.py` führt nummerierte SQL-Migrationen beim API-Start genau einmal in einer Transaktion aus. `008_hierarchy.sql` stellt Modulgruppen, Abteilungen, Dashboardblöcke, persönliche Layouts, die neuen Rollen und Rechte her. `009_block_sizes.sql` gibt größeren Tabellen und Diagrammen passende Startbreiten. `010_remove_wallboard_and_submodule_layout.sql` entfernt Besprechungsraum und Wallboard-Rolle aus der aktiven Datenbank und übernimmt bestehende persönliche Layouts in die Speicherung je Teilmodul. `011_layout_minimums.sql` hebt frühere einzeilige Layouts auf lesbare Höhen an. Diese SQL-Dateien sind die unveränderliche Migrationshistorie. Die aktiven Moduldefinitionen liegen je Modul in `platform/api/modules/` und werden nach den Migrationen mit der Datenbank abgeglichen. `platform/api/import_maengelmelder.py` validiert und importiert den historischen Mängelmelder-Bestand atomar. Der Datensatz wird nicht im aktuellen Quellbaum mitgeliefert; der bereits lokal vorhandene frühere Git-Stand kann ohne Netzwerkabruf erneut übernommen werden:
 
 ```powershell
 @'
 import subprocess
 source = subprocess.check_output(['git', 'show', 'e683184380985550ff7ae1770593bfebd51a6210:maengelmelder_daten/maengel.json'])
-subprocess.run(['docker', 'compose', 'exec', '-T', 'api', 'python', 'import_legacy.py'], input=source, check=True)
+subprocess.run(['docker', 'compose', 'exec', '-T', 'api', 'python', 'import_maengelmelder.py'], input=source, check=True)
 '@ | python -
 ```
 
 Der frühere Abruf lieferte 10.592 eindeutige Meldungen und dokumentierte drei fehlende Ortsangaben. Diese Zahlen sind kein Beleg für einen vollständigen aktuellen Bestand. Quelle und lokale Übernahmezeit werden getrennt geführt. Es gibt keinen automatischen Abruf der Altquelle.
+
+### Datenherkunft
+
+Alle aktiven Quellenkennungen sind in `platform/api/sources/registry.py` beschrieben. Jedes Teilmodul nennt seine `source_id`; in seiner Detailansicht erscheinen ein verständlicher Quellenname, die Herkunft, Importart, Aktualisierungsweise, der Quellzeitpunkt und die letzte Synchronisation. Die Quellzeit ist der Stand der gelieferten Daten, die Synchronisationszeit der Zeitpunkt der lokalen Übernahme.
+
+| Quelle | Ursprung | Weg in die Datenbank | Aktualisierung |
+| --- | --- | --- | --- |
+| `legacy-local-import` | Historische lokale JSON-Kopie des Mängelmelder-Bestands aus `e683184:maengelmelder_daten/maengel.json` | Manueller Aufruf von `import_maengelmelder.py`: JSON validieren, Meldungen in `legacy_reports` speichern, Kennzahlen und Kategorien berechnen, Werte atomar in `module_values` schreiben | Nur bei manuellem Import; kein Webabruf |
+| `legacy-synthetic-reference` | `synthetic_departments_and_topics.json` und `synthetic_map_markers.json` unter `platform/api/reference_data/` | Synthetische Referenzwerte aus den Moduldefinitionen; frühe SQL-Seeds bleiben als Migrationshistorie bestehen | Keine automatische Aktualisierung |
+
+Der Mängelmelder-Importer liest die JSON-Daten über **Standardeingabe**. Die Datei wird nicht beim Containerstart geladen; ohne den oben gezeigten manuellen Import bleiben die Mängelmelder-Werte leer. Die Herkunftsbeschreibung im Code enthält weder den Datenbestand noch Zugangsdaten.
 
 **Ein lokaler Reset löscht alle Daten im Projektvolume**, auch selbst angelegte Konten, Dashboards und Layouts. Vorher bei Bedarf ein Backup erstellen. Der Reset ist nicht Teil des normalen Starts:
 
@@ -60,19 +71,47 @@ Anschließend den obigen Importbefehl ausführen. Für Backups eignet sich `pg_d
 
 ## Aufbau und Prüfen
 
+### Module und Datenquellen erweitern
+
+Jedes Modul hat eine eigene Datei in `platform/api/modules/`, in der seine Teilmodule einzeln aufgeführt sind. `definitions.py` enthält die gemeinsamen Typen `Module` und `Submodule`; `catalog.py` registriert die Moduldateien. Ein Teilmodul hat eine stabile ID, Titel, Beschreibung, Datentyp und eine **eigene** `source_id`. Mehrere Teilmodule dürfen dieselbe `source_id` haben, auch über Modulgrenzen hinweg. Die Beispielwerte für die vorhandenen Fachthemen stehen in `platform/api/reference_data/`; sie sind ausdrücklich synthetisch. `TopicReference` liest diese alten Beispiele; in den fünf Verkehrstechnik-Dateien wird jedes Teilmodul ausdrücklich mit `topic.metric(...)`, `topic.table(...)` usw. eingetragen. Eine andere Quelle kann als `source_id` direkt an diesem Aufruf stehen. Beim Start ergänzt oder aktualisiert die API die Definitionen in PostgreSQL. Vorhandene Werte, Rollenrechte, Dashboard-Zuordnungen und persönliche Layouts bleiben erhalten. Wird die `source_id` eines bestehenden Teilmoduls bewusst geändert, wird dessen alter Wert geleert, bis ein geprüfter Stand der neuen Quelle importiert ist. Die SQL-Seeds der frühen Migrationen werden nicht nachträglich bearbeitet.
+
+Für eine weitere Quelle zuerst einen Quellensteckbrief in `sources/registry.py` mit stabiler ID, Herkunft, Importart, Aktualisierung und Adapterpfad anlegen. Dann wird ein eigener Adapter benötigt: Er prüft Datei oder API-Antwort, bildet die bestätigten Felder auf stabile Teilmodul-IDs ab und ruft `write_source_batch(...)` aus `platform/api/sources/batch.py` auf. Ein `SourceBatch` enthält genau einen Quellenstand mit beliebig vielen Teilmodulwerten derselben `source_id`. Der Schreibweg prüft Quellenbindung, Datentyp, JSON-Größe, Zeitzone und Vorhandensein aller IDs **vor** dem Schreiben und aktualisiert alle Werte in einer Transaktion. So kann eine Excel-Datei zehn Werte für zehn Teilmodule liefern; ebenso können zwei Quellen verschiedene Teilmodule desselben Moduls befüllen. `source_at`, `synced_at`, `status` und Transformationsregel bleiben je Wert nachvollziehbar. Ein allgemeiner Excel-Leser ist derzeit nicht implementiert. Für neue Teilmodule sind Leserechte zunächst nicht automatisch vergeben. Admin vergibt sie in der Rechteverwaltung. Bestehende Teilmodul-IDs dürfen nicht umbenannt werden, weil Dashboards und Rechte darauf verweisen.
+
+**Neues Teilmodul:** In der betreffenden Moduldatei das bestehende `Module` um ein `Submodule` mit neuer, dauerhaft stabiler ID ergänzen. Titel, Beschreibung, `value_type` (`number`, `text`, `table`, `series`, `distribution`, `schematic` oder `reports`), `source_id`, Klassifikation und Ansichten festlegen. Danach API neu bauen/starten. Der Eintrag erscheint zunächst ohne Daten; Admin vergibt Leserechte und kann ihn einem Dashboard hinzufügen.
+
+**Neues Modul:** Eine neue Datei in `platform/api/modules/` mit einem `MODULE` und mindestens einem `Submodule` anlegen und sie in `modules/catalog.py` registrieren. Beispiel mit zwei Teilmodulen aus unterschiedlichen Quellen:
+
+```python
+MODULE = Module("beispiel", "Beispiel", (
+    Submodule("beispiel.anzahl", "Anzahl", "Anzahl aus einer Excel-Datei",
+              "number", "beispiel-excel", classification="pending-review"),
+    Submodule("beispiel.status", "Status", "Status aus einem Fachverfahren",
+              "text", "beispiel-api", classification="pending-review"),
+))
+```
+
+Ein Adapter für `beispiel-excel` kann dann in **einem** `SourceBatch` alle aus der Datei berechneten Teilmodulwerte übergeben, zum Beispiel `{"beispiel.anzahl": SourceValue(10, "Zeilen nach Prüfung gezählt")}`. Ein zweiter Adapter schreibt `beispiel.status` unter `beispiel-api`. Beide brauchen einen Zeitzonen-behafteten Quellzeitpunkt. Eingaben vor dem Batch fachlich validieren und mit synthetischen Testdateien prüfen. Der Katalogeintrag allein verbindet noch keine Excel-Datei oder Fremdsoftware. Bestehende SQL-Migrationen und Modul-IDs nicht ändern.
+
+**Editor-Importe:** Die API-Abhängigkeiten stehen in `platform/api/requirements.txt` und laufen im Container. Für VS Code auf Windows ist `.vscode/settings.json` auf die lokale `.venv` eingestellt. Einmalig `python -m venv .venv` und `.venv\Scripts\python.exe -m pip install -r platform/api/requirements.txt` ausführen; danach gegebenenfalls den Interpreter im Editor neu auswählen. `.venv` wird nicht eingecheckt.
+
 | Pfad | Aufgabe |
 | --- | --- |
 | `compose.yaml` | Nginx, FastAPI und PostgreSQL mit Healthchecks |
-| `platform/web/` | Oberfläche ohne externe JavaScript-, CSS- oder Kartenanbieter |
+| `platform/web/ui-core.js` und `dashboard-ui.js` | Gemeinsame Anzeigehelfer und Dashboard-Oberfläche ohne externe JavaScript-Anbieter |
 | `platform/api/app.py` | Anmeldung, Sessions, CSRF, Rechte, Dashboards und Karten-API |
-| `platform/api/migrations/` | SQL-Schema, Referenzdaten und Konten |
-| `platform/api/import_legacy.py` | Validierter lokaler Altbestandsimport |
+| `platform/api/modules/` | Je Modul eine Datei mit Teilmoduldefinitionen, zentraler Katalog und gemeinsame Typen |
+| `platform/api/sources/batch.py` | Geprüfte Zuordnung eines Quellenstands zu mehreren Teilmodulen |
+| `platform/api/sources/registry.py` | Quellensteckbriefe und lesbare Herkunft für die Detailansicht |
+| `platform/api/reference_data/` | Synthetische Fach- und Kartenbeispiele |
+| `platform/api/migrations/` | SQL-Schema, historische Seeds und Konten |
+| `platform/api/import_maengelmelder.py` | Validierter lokaler Mängelmelder-Import |
 | `test/platform_smoke.py` | API- und Rechteprüfung des gestarteten Stacks |
 
 ```powershell
 python -m compileall -q platform/api
-node --check platform/web/app.js
-node --check platform/web/future.js
+python -m unittest discover -s test -p '*_test.py'
+node --check platform/web/ui-core.js
+node --check platform/web/dashboard-ui.js
 $env:DASHBOARD_TEST_ADMIN_PASSWORD='dashboard1234'; python test/platform_smoke.py
 ```
 
