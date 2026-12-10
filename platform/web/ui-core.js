@@ -13,7 +13,7 @@ async function api(path, options = {}) {
 function node(tag, className = "", text = "") {
   const element = document.createElement(tag); element.className = className; element.textContent = text; return element;
 }
-function clear(element) { element.replaceChildren(); }
+function clear(element) { MapViews.disposeWithin(element); element.replaceChildren(); }
 function message(text) { const box = $("#message"); box.textContent = text; box.hidden = !text; }
 function date(value) { return value ? new Date(value).toLocaleString("de-DE") : "nicht vorhanden"; }
 
@@ -82,10 +82,19 @@ function renderSeriesValue(value, card) {
 }
 function renderSchematicValue(points, card) {
   if (!Array.isArray(points)) return;
-  const frame = node("div", "schematic-frame"); const detail = node("p", "muted", "Punkt auswählen für die Beispieldetails.");
-  for (const [x,y,label,description] of points) { const marker = node("button", "map-pin", "●"); marker.type = "button"; marker.title = label;
-    marker.style.left = `${x}%`; marker.style.top = `${y}%`; marker.addEventListener("click", () => detail.textContent = `${label} · ${description}`); frame.append(marker); }
-  card.append(frame, detail);
+  const frame = node("div", "schematic-frame osm-map");
+  frame.setAttribute("aria-label", "OpenStreetMap-Karte von Ludwigshafen");
+  const note = node("p", "map-note", "Beispielpunkte ohne Geokoordinaten – keine Verortung auf der Karte.");
+  const list = node("div", "schematic-list");
+  const detail = node("p", "muted", "Beispielpunkt auswählen, um Details zu sehen.");
+  for (const point of points) {
+    const label = String(point[2] || "Beispielpunkt"), description = String(point[3] || "");
+    const item = node("button", "schematic-item", label); item.type = "button";
+    item.addEventListener("click", () => { detail.textContent = `${label} · ${description}`; });
+    list.append(item);
+  }
+  card.append(frame,note,list,detail);
+  MapViews.mount(frame,{zoom:13});
 }
 async function renderModuleDetail(moduleId, region) {
   if (!moduleId) throw new Error("Modul-ID fehlt");
@@ -164,37 +173,52 @@ async function renderReportList(container, fixedCategory = null) {
   await load();
 }
 async function renderMap(region) {
-  const panel = node("section", "panel"); panel.append(node("h2", "", "Karte"));
+  const panel = node("section", "panel city-map-panel"); panel.append(node("h2", "", "Stadtkarte"));
   const layerModules = await api("/api/modules?view=map");
   const layers = node("div", "layer-controls"); const enabled = new Set(layerModules.map(module => module.id));
   for (const module of layerModules) { const label = node("label"); const input = node("input"); input.type = "checkbox"; input.checked = true;
-    input.addEventListener("change",() => { input.checked ? enabled.add(module.id) : enabled.delete(module.id); draw().catch(error => message(error.message)); });
+    input.addEventListener("change",() => { input.checked ? enabled.add(module.id) : enabled.delete(module.id); drawMarkers(); });
     label.append(input,document.createTextNode(` ${module.title} (${module.value})`)); layers.append(label); }
   panel.append(layers);
-  const tools = node("div", "toolbar"); const bounds = {west:8.40,east:8.46,south:49.45,north:49.50};
-  const actions = [["＋",() => zoom(.7)],["－",() => zoom(1.4)],["←",() => pan(-1,0)],["→",() => pan(1,0)],["↑",() => pan(0,1)],["↓",() => pan(0,-1)],
-    ["Zurücksetzen",() => { Object.assign(bounds,{west:8.40,east:8.46,south:49.45,north:49.50}); draw().catch(error => message(error.message)); }]];
-  for (const [label,action] of actions) { const button = node("button", "secondary", label); button.type = "button"; button.addEventListener("click",action); tools.append(button); }
-  panel.append(tools);
-  const frame = node("div", "map-frame"); frame.append(node("span", "map-label", "Ludwigshafen · schematische Ansicht"));
-  const detail = node("div", "map-detail", "Standort auswählen, um Beispieldetails zu sehen."); panel.append(frame,detail); region.append(panel);
-  function zoom(factor) { const cx = (bounds.west+bounds.east)/2, cy=(bounds.south+bounds.north)/2;
-    const width=Math.min(.09,Math.max(.006,(bounds.east-bounds.west)*factor)); const height=Math.min(.08,Math.max(.005,(bounds.north-bounds.south)*factor));
-    Object.assign(bounds,{west:cx-width/2,east:cx+width/2,south:cy-height/2,north:cy+height/2}); draw().catch(error => message(error.message)); }
-  function pan(x,y) { const dx=(bounds.east-bounds.west)*.3*x,dy=(bounds.north-bounds.south)*.3*y;
-    bounds.west+=dx; bounds.east+=dx; bounds.south+=dy; bounds.north+=dy; draw().catch(error => message(error.message)); }
-  async function draw() { const params=new URLSearchParams(Object.fromEntries(Object.entries(bounds).map(([key,value]) => [key,String(value)])));
-    const objects=await api(`/api/map?${params}`); frame.querySelectorAll(".map-pin").forEach(pin => pin.remove());
-    for (const object of objects.filter(item => enabled.has(item.module_id))) { const pin=node("button", "map-pin", "●"); pin.type="button";
-      pin.title=object.label; pin.setAttribute("aria-label",object.label);
-      pin.style.left=`${(object.longitude-bounds.west)/(bounds.east-bounds.west)*100}%`;
-      pin.style.top=`${(bounds.north-object.latitude)/(bounds.north-bounds.south)*100}%`;
-      pin.addEventListener("click",() => { clear(detail); detail.append(node("strong", "", object.label));
+  const frame = node("div", "map-frame osm-map");
+  frame.setAttribute("aria-label", "Interaktive OpenStreetMap-Karte von Ludwigshafen");
+  const count = node("p", "map-note", "Karte wird geladen …");
+  const detail = node("div", "map-detail", "Beispielmarker auswählen, um Details zu sehen.");
+  panel.append(frame,count,detail); region.append(panel);
+  let map, markerLayer, objects = [], requestId = 0;
+  function drawMarkers() {
+    if (!markerLayer) return;
+    markerLayer.clearLayers();
+    const visible = objects.filter(item => enabled.has(item.module_id));
+    for (const object of visible) {
+      const icon = L.divIcon({className:"osm-marker", html:'<span aria-hidden="true"></span>', iconSize:[24,24], iconAnchor:[12,12]});
+      const marker = L.marker([object.latitude,object.longitude], {icon,keyboard:true,title:object.label,alt:object.label});
+      marker.on("click",() => {
+        clear(detail); detail.append(node("strong", "", object.label));
         detail.append(node("p", "", `${object.category} · ${object.status} · ${object.detail}`));
-        const open=node("button", "module-open", "Kartenmodul öffnen →"); open.addEventListener("click",() => navigate("module",object.module_id)); detail.append(open); }); frame.append(pin); }
-    frame.querySelector(".map-label").textContent=`Ludwigshafen · ${objects.filter(item => enabled.has(item.module_id)).length} Beispielmarker im Ausschnitt`;
+        if (object.synthetic) detail.append(node("p", "muted", "Synthetischer Beispielstandort"));
+        const open=node("button", "module-open", "Kartenmodul öffnen →");
+        open.addEventListener("click",() => navigate("module",object.module_id)); detail.append(open);
+      });
+      marker.addTo(markerLayer);
+    }
+    count.textContent = `${visible.length} Beispielmarker im sichtbaren Ausschnitt`;
   }
-  await draw();
+  async function loadVisible() {
+    if (!map || !frame.isConnected) return;
+    const bounds = map.getBounds(); const current = ++requestId;
+    const params = new URLSearchParams({west:String(bounds.getWest()),east:String(bounds.getEast()),
+      south:String(bounds.getSouth()),north:String(bounds.getNorth())});
+    try {
+      const result = await api(`/api/map?${params}`);
+      if (current !== requestId || !frame.isConnected) return;
+      objects = result; drawMarkers();
+    } catch (error) { if (current === requestId) count.textContent = `Kartenobjekte konnten nicht geladen werden: ${error.message}`; }
+  }
+  MapViews.mount(frame,{center:[49.477,8.438],zoom:13},instance => {
+    map=instance; markerLayer=L.layerGroup().addTo(map);
+    map.on("moveend",loadVisible); loadVisible();
+  });
 }
 function labeledInput(labelText, type, form) {
   const label = node("label", "", labelText); const input = node("input"); input.type = type; label.append(input); form.append(label); return input;

@@ -29,7 +29,9 @@ Das gemeinsame einfache **lokale Startpasswort** lautet `dashboard1234`. In der 
 
 ## Bedienung und vorhandene Ansichten
 
-„Übersicht“ zeigt Abteilungen. Admin kann weitere Abteilungen anlegen. In einer Abteilung stehen ihre Dashboards; ein Dashboard zeigt seine gewählten Module oder Teilmodule. Die alten Auswertungen bleiben erhalten: Gesamtübersicht, Mängelmelder mit Kennzahlen, Zeitreihe, Kategorien und paginierter Meldungsliste sowie die fünf Verkehrstechnik-Themen Markierung/Beschilderung, umweltsensitives Verkehrsmanagement, Beleuchtung, Parkscheinautomaten und Lichtsignalanlagen. Weitere alte Fachbereichskarten sind als leere Abteilungen vorhanden, da ihr früherer „Stand der Fachansicht“ nur ein Platzhalter war. Die lokale Stadtkarte zeigt fünf synthetische Ebenen und 30 anklickbare Beispielmarker; sie lädt keine externen Kartenkacheln.
+„Übersicht“ zeigt Abteilungen. Admin kann weitere Abteilungen anlegen. In einer Abteilung stehen ihre Dashboards; ein Dashboard zeigt seine gewählten Module oder Teilmodule. Die alten Auswertungen bleiben erhalten: Gesamtübersicht, Mängelmelder mit Kennzahlen, Zeitreihe, Kategorien und paginierter Meldungsliste sowie die fünf Verkehrstechnik-Themen Markierung/Beschilderung, umweltsensitives Verkehrsmanagement, Beleuchtung, Parkscheinautomaten und Lichtsignalanlagen. Weitere alte Fachbereichskarten sind als leere Abteilungen vorhanden, da ihr früherer „Stand der Fachansicht“ nur ein Platzhalter war. Die Stadtkarte nutzt OpenStreetMap als interaktiven Hintergrund und zeigt fünf synthetische Ebenen mit 30 anklickbaren Beispielmarkern. Die drei Fachteilmodule mit früheren Prozentpositionen zeigen ebenfalls OpenStreetMap; ihre Punkte bleiben als Liste erhalten, da ihnen belastbare Geokoordinaten fehlen.
+
+Die Kartenbibliothek Leaflet 1.9.4 wird lokal mit Lizenzdatei ausgeliefert. Die Karte lädt ausschließlich die aktuell sichtbaren Kacheln über `https://tile.openstreetmap.org`; es gibt keinen Vorabruf. Browser-Cache und sichtbare OpenStreetMap-Nennung bleiben aktiv. Beim Laden gehen IP-Adresse, Referrer-Origin und angeforderter Kartenausschnitt an die OpenStreetMap Foundation, aber keine gespeicherten Marker- oder Moduldaten. Für einen internen oder produktiven Einsatz sind Datenschutzfreigabe, städtische Karteninfrastruktur und die [OSM-Kachelnutzungsregeln](https://operations.osmfoundation.org/policies/tiles/) zu prüfen. Ohne Internetverbindung fehlen die Hintergrundkacheln; die Anwendung und ihre Datenbank bleiben erreichbar.
 
 Im Modulkatalog lässt sich jede Modulgruppe aufklappen und öffnen. Jeder Wert ist ein eigenes Teilmodul mit Detailseite für Herkunft, Datenqualität und Zeitpunkte. Katalog und Dashboard-Editor haben Suchfelder. Beim Erstellen kann Admin ganze Module oder einzelne Teilmodule auswählen. Auch bei Auswahl eines ganzen Moduls werden alle enthaltenen Teilmodule als eigenständige Felder dargestellt. Nur Admin erstellt Dashboards und ordnet sie Abteilungen zu. Admin kann Abteilungen umbenennen und leere Abteilungen löschen sowie Dashboards verschieben und löschen. Ein Dashboard kann außerdem pro Rolle freigegeben werden. Die Auswahl der Inhalte können Admin und entsprechend berechtigte Rollen bearbeiten. Nutzer mit Layoutrecht bewegen einzelne Felder am Griff oben rechts und ändern Breite sowie Höhe am Griff unten rechts direkt im Raster. Für die Tastatur lassen sich die Griffe mit den Pfeiltasten bedienen. Das Layout wird pro Nutzer und Teilmodul gespeichert.
 
@@ -109,7 +111,8 @@ Ein Adapter für `beispiel-excel` kann dann in **einem** `SourceBatch` alle aus 
 | Pfad | Aufgabe |
 | --- | --- |
 | `compose.yaml` | Nginx, FastAPI und PostgreSQL mit Healthchecks |
-| `platform/web/ui-core.js` und `dashboard-ui.js` | Gemeinsame Anzeigehelfer und Dashboard-Oberfläche ohne externe JavaScript-Anbieter |
+| `platform/web/ui-core.js`, `dashboard-ui.js` und `map-ui.js` | Gemeinsame Anzeigehelfer, Dashboards und OpenStreetMap-Karten |
+| `platform/web/vendor/leaflet/` | Lokal ausgelieferte Leaflet-Version 1.9.4 mit Lizenz |
 | `platform/api/app.py` | Anmeldung, Sessions, CSRF, Rechte, Dashboards und Karten-API |
 | `platform/api/modules/` | Je Modul eine Datei mit Teilmoduldefinitionen, zentraler Katalog und gemeinsame Typen |
 | `platform/api/sources/batch.py` | Geprüfte Zuordnung eines Quellenstands zu mehreren Teilmodulen |
@@ -127,6 +130,7 @@ Ein Adapter für `beispiel-excel` kann dann in **einem** `SourceBatch` alle aus 
 python -m compileall -q platform/api
 python -m unittest discover -s test -p '*_test.py'
 node --check platform/web/ui-core.js
+node --check platform/web/map-ui.js
 node --check platform/web/dashboard-ui.js
 $env:DASHBOARD_TEST_ADMIN_PASSWORD='dashboard1234'; python test/platform_smoke.py
 ```

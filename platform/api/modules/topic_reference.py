@@ -39,7 +39,7 @@ class TopicReference:
         return self._submodule(f"metric.{index}", title, "text", value, source_id)
 
     def locations(self, source_id: str = SYNTHETIC_SOURCE) -> Submodule:
-        return self._submodule("locations", "Schematische Karte", "schematic",
+        return self._submodule("locations", "Karte", "schematic",
                                self.topic["locations"], source_id)
 
     def series(self, source_id: str = SYNTHETIC_SOURCE) -> Submodule:

@@ -28,5 +28,6 @@ Stand: 09.12.2026. Diese Datei hält die Aufträge aus diesem Chat fest. Für Si
 
 - Die Rollen bilden eine Hierarchie für **voreingestellte Bedienfähigkeiten**. Datenfreigaben vererben sich aus Datenschutzgründen nicht automatisch zwischen Rollen; Admin legt sie explizit fest.
 - Bestehende Fachbezeichnungen, Kartenmarker und Dashboards sind synthetische Referenzen. Sie werden nicht als bestätigte städtische Daten oder Zuständigkeiten dargestellt.
+- Alle Kartenansichten nutzen OpenStreetMap als Hintergrund. Georeferenzierte synthetische Marker bleiben als Beispiele gekennzeichnet; Fachbeispiele ohne Geokoordinaten werden nicht als reale Kartenpositionen ausgegeben. Attribution und externe Kachelanfragen sind transparent dokumentiert.
 - Die spätere Entscheidung, den Besprechungsraum vollständig zu entfernen, ersetzt die frühere Vorgabe zu dessen Direktpfad.
 - Der lokale Reset betrifft nur das Docker-Volume dieses Projekts. Keine Produktionsdatenbank oder externe Quelle wird verändert.

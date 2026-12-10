@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .dashboard-tile{min-width:0;min-height:0;position:relative;overflow:hidden}
 .dashboard-tile>.panel{height:100%;overflow:auto;padding-right:42px;padding-bottom:24px}
 .dashboard-tile>.kind-table,.dashboard-tile>.kind-series,.dashboard-tile>.kind-distribution,.dashboard-tile>.kind-schematic,.dashboard-tile>.kind-reports{grid-column:auto}
-.dashboard-tile .schematic-frame{min-height:180px}
+.dashboard-tile .schematic-frame{height:190px}
 .dashboard-tile .move-handle,.dashboard-tile .resize-handle{position:absolute;z-index:2;display:grid;place-items:center;width:30px;height:30px;border:1px solid #dfe3e6;background:#fff;color:#5a6570;border-radius:8px;opacity:.72}
 .dashboard-tile .move-handle{top:9px;right:9px;cursor:grab}
 .dashboard-tile .resize-handle{bottom:8px;right:8px;cursor:nwse-resize;touch-action:none}
@@ -126,7 +126,10 @@ td{min-width:100px}
 .bar-row strong{text-align:right}
 .bar-track{height:9px;background:#edf0f2;border-radius:99px;overflow:hidden}
 .bar-fill{display:block;height:100%;background:#697783;border-radius:99px}
-.schematic-frame{position:relative;min-height:230px;border:1px solid #d9dfe2;border-radius:9px;background:linear-gradient(145deg,#f3f5f4 35%,#e8edee 35%,#e8edee 40%,#f6f7f5 40%);margin-top:14px}
+.schematic-frame{height:250px;margin-top:14px}
+.schematic-list{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.schematic-item{background:#f7f8f9;border:1px solid #dfe4e8;border-radius:8px;color:#37434d;padding:6px 10px;font-size:12px}
+.schematic-item:hover{background:#edf1f3}
 .fact-row{display:grid;grid-template-columns:170px 1fr;gap:15px;padding:9px 0;border-bottom:1px solid #eceef0;font-size:13px}
 .fact-row:last-child{border-bottom:0}
 .directory-card{display:flex;flex-direction:column;align-items:start;min-height:130px}
@@ -142,10 +145,17 @@ td{min-width:100px}
 .category-link{border:1px solid #e0e3e6;background:#fafbfb;border-radius:8px;padding:10px;text-align:left;color:#343e48}
 .category-link:hover{background:#f0f2f4}
 .layer-controls label{background:#f6f7f8;border:1px solid #e2e5e8;padding:7px 10px;border-radius:7px;font-size:13px}
-.map-frame{position:relative;min-height:420px;overflow:hidden;border-radius:10px;background:linear-gradient(30deg,#e7ebed 12%,transparent 12%,transparent 41%,#dde3e5 41%,#dde3e5 44%,transparent 44%),linear-gradient(125deg,#e8edeb 18%,#f3f5f2 18%,#f3f5f2 80%,#e8edeb 80%);border:1px solid #dce1e3}
-.map-frame:before{content:"";position:absolute;inset:30px 20%;border:7px solid #dce1e3;border-radius:45%;transform:rotate(-30deg)}
-.map-label{position:absolute;top:15px;left:15px;background:#ffffffea;padding:7px 10px;border-radius:5px;font-size:12px}
-.map-pin{position:absolute;border:3px solid #fff;box-shadow:0 2px 8px #20242a55;border-radius:50%;background:#606c78;color:#fff;width:32px;height:32px;font-weight:800;transform:translate(-50%,-50%)}
+.map-frame{height:min(62vh,560px);min-height:420px}
+.osm-map{overflow:hidden;border:1px solid #dce1e3;border-radius:11px;background:#e8ebea}
+.osm-map .leaflet-control-zoom{border:1px solid #d9dfe3!important;border-radius:9px;overflow:hidden;box-shadow:0 3px 12px #24313a1c}
+.osm-map .leaflet-control-zoom a{color:#33404a;background:#fff;border-color:#e4e8eb;font-size:19px}
+.osm-map .leaflet-control-zoom a:hover{background:#f1f3f4}
+.osm-map .leaflet-control-attribution{background:#ffffffeb;color:#59646d;font-size:11px;padding:2px 6px;border-radius:6px 0 0 0}
+.osm-map .leaflet-control-attribution a{color:#2e536b}
+.osm-marker{display:grid;place-items:center;border:0;background:transparent}
+.osm-marker span{display:block;width:17px;height:17px;border-radius:50%;background:#34424e;border:3px solid #fff;box-shadow:0 2px 10px #1e2d3880}
+.osm-marker:focus-visible span{outline:2px solid #1e2d38;outline-offset:3px}
+.map-note{color:#68727b;font-size:12px;margin:9px 0}
 .map-detail{background:#f6f7f8;padding:14px;border-radius:8px;margin-top:14px;min-height:55px}
 .map-detail p{margin:5px 0}
 @media(max-width:850px){.metric-cluster{grid-column:1/-1}}
