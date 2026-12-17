@@ -1,38 +1,63 @@
 const roleNames = {admin:"Admin",oberbuergermeister:"Oberbürgermeister",bereichsleitung:"Bereichsleitung",abteilungsleitung:"Abteilungsleitung",mitarbeiter:"Mitarbeiter"};
-const capabilityNames = {dashboard_layout:"Persönliches Layout ändern",dashboard_create:"Dashboard erstellen",dashboard_edit:"Dashboard-Inhalt ändern",dashboard_rename:"Dashboard umbenennen",dashboard_assign:"Dashboard zuordnen",dashboard_delete:"Dashboard löschen"};
+const capabilityNames = {dashboard_layout:"Persönliches Layout ändern",dashboard_create:"Dashboard erstellen",dashboard_edit:"Dashboard-Inhalt ändern",dashboard_rename:"Dashboard umbenennen",dashboard_assign:"Dashboard zuordnen",dashboard_delete:"Dashboard löschen",department_create:"Abteilung erstellen",department_rename:"Abteilung umbenennen",department_delete:"Abteilung löschen",user_create:"Nutzerkonto erstellen",user_department_assign:"Nutzer Abteilungen zuweisen",user_module_assign:"Teilmodule für Nutzer freigeben",user_profile_edit:"Nutzerprofil ändern",user_password_reset:"Passwort zurücksetzen",user_role_assign:"Nutzerrolle ändern",user_rights_assign:"Einzelrechte vergeben",user_delete:"Nutzerkonto löschen"};
 const can = name => state.user.role === "admin" || state.user.capabilities?.includes(name);
 const option = (value,label) => { const item=node("option","",label); item.value=value; return item; };
 const action = (label,run,style="secondary") => { const button=node("button",style,label); button.type="button"; button.addEventListener("click",()=>Promise.resolve(run()).catch(error=>message(error.message))); return button; };
-const pathFor = (route,detail) => ({overview:"/uebersicht",departments:"/uebersicht",department:`/abteilungen/${encodeURIComponent(detail)}`,dashboard:`/dashboards/${encodeURIComponent(detail)}`,management:"/dashboardverwaltung",manageDashboard:`/dashboardverwaltung/${encodeURIComponent(detail)}`,catalog:"/module",group:`/module/${encodeURIComponent(detail)}`,module:`/teilmodule/${encodeURIComponent(detail)}`,map:"/karte",builder:"/dashboard-erstellen",users:"/benutzer",permissions:"/rechte",account:"/konto",category:`/kategorien/${encodeURIComponent(detail)}`})[route] || "/uebersicht";
-function fromPath() { const bits=location.pathname.split("/").filter(Boolean).map(decodeURIComponent); const routes={uebersicht:"overview",abteilungen:"department",dashboards:"dashboard",dashboardverwaltung:bits.length>1?"manageDashboard":"management",module:bits.length>1?"group":"catalog",teilmodule:"module",karte:"map","dashboard-erstellen":"builder",benutzer:"users",rechte:"permissions",konto:"account",kategorien:"category"}; return [routes[bits[0]] || "overview",bits[1] || null]; }
+const pathFor = (route,detail) => ({overview:"/uebersicht",departments:"/uebersicht",department:`/abteilungen/${encodeURIComponent(detail)}`,dashboard:`/dashboards/${encodeURIComponent(detail)}`,management:"/dashboardverwaltung",manageDashboard:`/dashboardverwaltung/${encodeURIComponent(detail)}`,catalog:"/module",group:`/module/${encodeURIComponent(detail)}`,module:`/teilmodule/${encodeURIComponent(detail)}`,map:"/karte",builder:"/dashboard-erstellen",users:"/benutzer",userDetail:`/benutzer/${encodeURIComponent(detail)}`,newUser:"/benutzer/neu",permissions:"/rechte",account:"/konto",category:`/kategorien/${encodeURIComponent(detail)}`})[route] || "/uebersicht";
+function fromPath() { const bits=location.pathname.split("/").filter(Boolean).map(decodeURIComponent); const routes={uebersicht:"overview",abteilungen:"department",dashboards:"dashboard",dashboardverwaltung:bits.length>1?"manageDashboard":"management",module:bits.length>1?"group":"catalog",teilmodule:"module",karte:"map","dashboard-erstellen":"builder",benutzer:bits[1]==="neu"?"newUser":bits.length>1?"userDetail":"users",rechte:"permissions",konto:"account",kategorien:"category"}; return [routes[bits[0]] || "overview",bits[1] || null]; }
 function showWorkspace() { $("#login-view").hidden=true; $("#workspace").hidden=false; $("#identity").hidden=false; $("#user-name").textContent=state.user.display_name||state.user.id; renderNav(); const [route,detail]=fromPath(); navigate(route,detail,false); }
-function renderNav() { const nav=$("#navigation"); clear(nav); const views=[["overview","Übersicht"],["map","Karte"],["catalog","Module"]]; if(state.user.role==="admin"||Object.keys(capabilityNames).some(key=>key!=="dashboard_layout"&&can(key)))views.push(["management","Dashboardverwaltung"]); if(state.user.role==="admin")views.push(["users","Benutzerverwaltung"],["permissions","Berechtigungen"]); views.push(["account","Mein Konto"]); for(const [route,label] of views){const button=action(label,()=>navigate(route),"nav-button");button.dataset.route=route;nav.append(button);} }
-async function navigate(route,detail=null,push=true) { if(push) history.pushState({},"",pathFor(route,detail)); state.route=route;message(""); const active=({department:"overview",dashboard:"overview",manageDashboard:"management",group:"catalog",module:"catalog",category:"catalog"})[route]||route; document.querySelectorAll(".nav-button").forEach(button=>button.classList.toggle("active",button.dataset.route===active)); const titles={overview:"Übersicht",department:"Abteilung",dashboard:"Dashboard",management:"Dashboardverwaltung",manageDashboard:"Dashboard bearbeiten",catalog:"Module",group:"Modul",module:"Teilmodul",map:"Karte",builder:"Dashboard erstellen",users:"Benutzerverwaltung",permissions:"Berechtigungen",account:"Mein Konto",category:"Meldekategorie"}; $("#page-title").textContent=titles[route]||"Dashboard"; $("#page-intro").textContent=""; const region=$("#content-region");clear(region); try { if(route==="overview") await renderOverview(region); else if(route==="department") await renderDepartmentPage(detail,region); else if(route==="dashboard") await renderDashboardPage(detail,region); else if(route==="management") await renderManagementPage(region); else if(route==="manageDashboard") await renderDashboardPage(detail,region,true); else if(route==="catalog") await renderCatalogPage(region); else if(route==="group") await renderGroupPage(detail,region); else if(route==="module") await renderModuleDetail(detail,region); else if(route==="category") await renderCategory(detail,region); else if(route==="builder") await renderBuilderPage(region); else if(route==="map") await renderMap(region); else if(route==="users") await renderUsersPage(region); else if(route==="permissions") await renderPermissionsPage(region); else if(route==="account") renderAccount(region); } catch(error){message(error.message);} }
+function renderNav() {
+  const nav=$("#navigation");clear(nav);const views=[["overview","Übersicht"],["map","Karte"],["catalog","Module"]];
+  if(Object.keys(capabilityNames).some(key=>(key.startsWith("dashboard_")&&key!=="dashboard_layout"||key.startsWith("department_"))&&can(key)))views.push(["management","Dashboardverwaltung"]);
+  if(state.user.role==="admin"||Object.keys(capabilityNames).some(key=>key.startsWith("user_")&&can(key)))views.push(["users","Benutzerverwaltung"]);
+  if(can("user_create"))views.push(["newUser","Neuen Nutzer anlegen"]);
+  if(state.user.role==="admin")views.push(["permissions","Rollenverwaltung"]);
+  views.push(["account","Mein Konto"]);
+  for(const [route,label] of views){const button=action(label,()=>navigate(route),"nav-button");button.dataset.route=route;if(route==="newUser")button.classList.add("nav-subitem");nav.append(button);}
+}
+async function navigate(route,detail=null,push=true) { if(push) history.pushState({},"",pathFor(route,detail)); state.route=route;message(""); const active=({department:"overview",dashboard:"overview",manageDashboard:"management",group:"catalog",module:"catalog",category:"catalog",userDetail:"users"})[route]||route; document.querySelectorAll(".nav-button").forEach(button=>button.classList.toggle("active",button.dataset.route===active)); const titles={overview:"Übersicht",department:"Abteilung",dashboard:"Dashboard",management:"Dashboardverwaltung",manageDashboard:"Dashboard bearbeiten",catalog:"Module",group:"Modul",module:"Teilmodul",map:"Karte",builder:"Dashboard erstellen",users:"Benutzerverwaltung",userDetail:"Nutzer bearbeiten",newUser:"Neuen Nutzer anlegen",permissions:"Rollenverwaltung",account:"Mein Konto",category:"Meldekategorie"}; $("#page-title").textContent=titles[route]||"Dashboard"; $("#page-intro").textContent=""; const region=$("#content-region");clear(region); try { if(route==="overview") await renderOverview(region); else if(route==="department") await renderDepartmentPage(detail,region); else if(route==="dashboard") await renderDashboardPage(detail,region); else if(route==="management") await renderManagementPage(region); else if(route==="manageDashboard") await renderManageDashboardPage(detail,region); else if(route==="catalog") await renderCatalogPage(region); else if(route==="group") await renderGroupPage(detail,region); else if(route==="module") await renderModuleDetail(detail,region); else if(route==="category") await renderCategory(detail,region); else if(route==="builder") await renderBuilderPage(region); else if(route==="map") await renderMap(region); else if(route==="users") await renderUsersPage(region); else if(route==="userDetail") await renderUserDetail(detail,region); else if(route==="newUser") await renderNewUserPage(region); else if(route==="permissions") await renderPermissionsPage(region); else if(route==="account") renderAccount(region); } catch(error){message(error.message);} }
 window.addEventListener("popstate",()=>{const [route,detail]=fromPath();navigate(route,detail,false);});
 
 async function renderManagementPage(region){
-  if(state.user.role!=="admin"&&!Object.keys(capabilityNames).some(key=>key!=="dashboard_layout"&&can(key)))throw new Error("Nicht berechtigt");
-  if(can("dashboard_create"))region.append(action("Dashboard erstellen",()=>navigate("builder"),"primary"));
-  if(state.user.role==="admin"){
-    const form=node("form","toolbar section-space"),input=node("input"),submit=node("button","primary","Abteilung erstellen");
-    input.placeholder="Neue Abteilung";input.required=true;input.maxLength=80;submit.type="submit";form.append(input,submit);
-    form.addEventListener("submit",async event=>{event.preventDefault();await api("/api/departments",{method:"POST",body:JSON.stringify({title:input.value})});await navigate("management",null,false);});region.append(form);
-  }
+  if(!Object.keys(capabilityNames).some(key=>(key.startsWith("department_")||key.startsWith("dashboard_")&&key!=="dashboard_layout")&&can(key)))throw new Error("Nicht berechtigt");
   const [departments,dashboards]=await Promise.all([api("/api/departments"),api("/api/dashboards")]);
-  const panel=node("section","panel section-space");panel.append(node("h2","","Dashboards"));
-  for(const dashboard of dashboards){const row=node("div","catalog-row");row.append(node("span","",dashboard.title),action("Bearbeiten →",()=>navigate("manageDashboard",dashboard.id)));panel.append(row);}region.append(panel);
-  if(state.user.role==="admin"){
-    const section=node("section","panel section-space");section.append(node("h2","","Abteilungen"));
-    for(const department of departments){const row=node("div","catalog-row");row.append(node("span","",department.title),action("Umbenennen",async()=>{const title=prompt("Neuer Abteilungsname",department.title);if(title?.trim()){await api(`/api/departments/${encodeURIComponent(department.id)}`,{method:"PATCH",body:JSON.stringify({title:title.trim()})});await navigate("management",null,false);}}));if(!department.dashboard_count)row.append(action("Löschen",async()=>{if(confirm(`Abteilung „${department.title}“ löschen?`)){await api(`/api/departments/${encodeURIComponent(department.id)}`,{method:"DELETE"});await navigate("management",null,false);}}));section.append(row);}region.append(section);
+  const intro=node("section","panel management-intro");intro.append(node("h2","","Dashboards zentral verwalten"),node("p","muted","Hier legen Sie Dashboards an und bearbeiten Name, Abteilungen und Inhalte an einer Stelle."));
+  if(can("dashboard_create"))intro.append(action("Neues Dashboard erstellen",()=>navigate("builder"),"primary"));region.append(intro);
+  const list=node("section","panel section-space");const heading=node("div","panel-heading");heading.append(node("h2","","Dashboards"),node("span","muted",`${dashboards.length} Einträge`));list.append(heading);
+  const search=node("input");search.type="search";search.placeholder="Dashboards suchen";search.setAttribute("aria-label","Dashboards suchen");list.append(search);const rows=node("div","management-list");list.append(rows);
+  function draw(){clear(rows);const term=search.value.toLocaleLowerCase("de").trim();for(const dashboard of dashboards.filter(item=>item.title.toLocaleLowerCase("de").includes(term))){const row=node("div","management-row"),info=node("div"),names=dashboard.department_ids.map(id=>departments.find(item=>item.id===id)?.title||id);info.append(node("strong","",dashboard.title),node("small","",names.join(" · ")));row.append(info,action("Verwalten →",()=>navigate("manageDashboard",dashboard.id),"secondary"));rows.append(row);}if(!rows.children.length)rows.append(node("p","muted","Keine Dashboards gefunden."));}
+  search.addEventListener("input",draw);draw();region.append(list);
+  if(can("department_create")||can("department_rename")||can("department_delete")){
+    const panel=node("section","panel section-space");panel.append(node("h2","","Abteilungen"),node("p","muted","Abteilungen bündeln Dashboards und steuern den automatischen Zugriff."));
+    if(can("department_create")){const form=node("form","toolbar"),input=node("input"),submit=node("button","primary","Abteilung erstellen");input.placeholder="Name der neuen Abteilung";input.required=true;input.maxLength=80;submit.type="submit";form.append(input,submit);form.addEventListener("submit",async event=>{event.preventDefault();await api("/api/departments",{method:"POST",body:JSON.stringify({title:input.value})});await navigate("management",null,false);});panel.append(form);}
+    for(const department of departments){const row=node("div","management-row"),info=node("div"),tools=node("div","management-actions");info.append(node("strong","",department.title),node("small","",`${department.dashboard_count} Dashboards`));if(can("department_rename"))tools.append(action("Umbenennen",async()=>{const title=prompt("Neuer Abteilungsname",department.title);if(title?.trim()){await api(`/api/departments/${encodeURIComponent(department.id)}`,{method:"PATCH",body:JSON.stringify({title:title.trim()})});await navigate("management",null,false);}}));if(can("department_delete")){const remove=action("Löschen",async()=>{if(confirm(`Abteilung „${department.title}“ löschen?`)){await api(`/api/departments/${encodeURIComponent(department.id)}`,{method:"DELETE"});await navigate("management",null,false);}},"danger");remove.disabled=department.dashboard_count>0;remove.title=remove.disabled?"Zuerst alle Dashboards aus der Abteilung entfernen":"Abteilung löschen";tools.append(remove);}row.append(info,tools);panel.append(row);}region.append(panel);
   }
+}
+
+async function renderManageDashboardPage(id,region){
+  const dashboard=await api(`/api/dashboards/${encodeURIComponent(id)}`),[departments,ownDepartments]=await Promise.all([api("/api/departments"),api("/api/me/departments")]);
+  $("#page-title").textContent="Dashboard verwalten";$("#page-intro").textContent=dashboard.title;
+  const top=node("div","toolbar");top.append(action("← Dashboardverwaltung",()=>navigate("management")),action("Dashboard ansehen →",()=>navigate("dashboard",id)));region.append(top);
+  const general=node("section","panel section-space");general.append(node("h2","","Name"));
+  if(can("dashboard_rename")){const form=node("form","management-form"),label=node("label","","Dashboardtitel"),input=node("input"),button=node("button","primary","Namen speichern");input.value=dashboard.title;input.required=true;input.maxLength=100;label.append(input);button.type="submit";form.append(label,button);form.addEventListener("submit",async event=>{event.preventDefault();await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({title:input.value.trim()})});await navigate("manageDashboard",id,false);});general.append(form);}else general.append(node("p","",dashboard.title));region.append(general);
+  const assignment=node("section","panel section-space");assignment.append(node("h2","","Abteilungen"),node("p","muted","Nutzer dieser Abteilungen sehen das Dashboard und seine Teilmodule automatisch."));
+  const selected=new Set(dashboard.department_ids),tags=node("div","management-tags"),picker=node("select");for(const item of ownDepartments)picker.append(option(item.id,item.title));
+  function drawTags(){clear(tags);for(const departmentId of selected){const item=departments.find(entry=>entry.id===departmentId),tag=node("div","management-tag");tag.append(node("span","",item?.title||departmentId));if(can("dashboard_assign"))tag.append(action("Entfernen",()=>{if(selected.size>1){selected.delete(departmentId);drawTags();}}));tags.append(tag);}}
+  drawTags();assignment.append(tags);if(can("dashboard_assign"))assignment.append(picker,action("Abteilung hinzufügen",()=>{selected.add(picker.value);drawTags();}),action("Zuordnung speichern",async()=>{const ids=[...selected];await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({title:dashboard.title,department_id:ids[0],department_ids:ids})});message("Zuordnung gespeichert.");},"primary"));region.append(assignment);
+  const content=node("section","panel section-space");content.append(node("h2","","Inhalte"));const groups=await api("/api/module-groups"),chosen=dashboard.selected_items.map(item=>item.group_id?{group_id:item.group_id}:{module_id:item.module_id}),chosenList=node("div","management-list");content.append(chosenList);
+  function drawChosen(){clear(chosenList);for(const [index,item] of chosen.entries()){const title=item.group_id?groups.find(group=>group.id===item.group_id)?.title:groups.flatMap(group=>group.submodules).find(child=>child.id===item.module_id)?.title;const row=node("div","management-row");row.append(node("span","",title||item.group_id||item.module_id));if(can("dashboard_edit"))row.append(action("Entfernen",()=>{chosen.splice(index,1);drawChosen();}));chosenList.append(row);}if(!chosenList.children.length)chosenList.append(node("p","muted","Keine Inhalte ausgewählt."));}
+  drawChosen();if(can("dashboard_edit")){content.append(modulePicker(groups,chosen,drawChosen,true),action("Inhalte speichern",async()=>{if(!chosen.length)throw new Error("Mindestens ein Modul oder Teilmodul wählen.");await api(`/api/dashboards/${encodeURIComponent(id)}/blocks`,{method:"PUT",body:JSON.stringify(chosen)});await navigate("manageDashboard",id,false);},"primary"));}region.append(content);
+  if(state.user.role==="admin"&&id==="legacy-maengel"){const source=node("section","panel section-space"),controls=node("div","toolbar");source.append(node("h2","","Datenquelle"),controls);region.append(source);await renderMaengelRefresh(controls,region,id);}
+  if(can("dashboard_delete")){const danger=node("section","panel section-space management-danger");danger.append(node("h2","","Dashboard löschen"),node("p","muted","Das Dashboard wird aus allen zugeordneten Abteilungen entfernt."),action("Dashboard endgültig löschen",async()=>{if(confirm(`Dashboard „${dashboard.title}“ löschen?`)){await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"DELETE"});await navigate("management");}},"danger"));region.append(danger);}
 }
 
 async function renderOverview(region){
   const [departments,dashboards]=await Promise.all([api("/api/departments"),api("/api/dashboards")]);
   region.append(node("p","muted",`${dashboards.length} Dashboards · ${departments.length} Abteilungen`));
   const grid=node("div","grid section-space");
-  for(const department of departments){
-    const card=node("article","panel directory-card");card.append(node("h2","",department.title),node("p","muted",`${department.dashboard_count} Dashboards`),action("Öffnen →",()=>navigate("department",department.id),"module-open"));
+  for(const department of departments.filter(item=>state.user.role==="admin"||dashboards.some(dashboard=>dashboard.department_ids.includes(item.id)))){
+    const count=dashboards.filter(dashboard=>dashboard.department_ids.includes(department.id)).length;
+    const card=node("article","panel directory-card");card.append(node("h2","",department.title),node("p","muted",`${count} Dashboards`),action("Öffnen →",()=>navigate("department",department.id),"module-open"));
     grid.append(card);
   }
   region.append(grid);
@@ -46,24 +71,11 @@ function createBlock(block){
   wrap.append(metricCard(block.submodules[0]));
   return wrap;
 }
-async function renderDashboardPage(id,region,manage=false){
+async function renderDashboardPage(id,region){
   if(!id)throw new Error("Dashboard nicht gefunden");
   const dashboard=await api(`/api/dashboards/${encodeURIComponent(id)}`);
   $("#page-title").textContent=dashboard.title;
-  const controls=node("div","toolbar");
-  controls.append(action(manage?"← Dashboardverwaltung":"← Abteilung",()=>navigate(manage?"management":"department",dashboard.department_id)));
-  if(manage&&can("dashboard_rename"))controls.append(action("Umbenennen",async()=>{const title=prompt("Neuer Dashboardtitel",dashboard.title);if(title&&title.trim()){await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({title:title.trim()})});await navigate("manageDashboard",id,false);}}));
-  if(manage&&can("dashboard_edit"))controls.append(action("Inhalt bearbeiten",()=>renderBlockEditor(dashboard,region)));
-  if(manage&&can("dashboard_assign")){
-    const departments=await api("/api/departments"),selected=new Set(dashboard.department_ids),picker=node("select"),tags=node("div","toolbar");
-    picker.setAttribute("aria-label","Abteilung hinzufügen");for(const item of departments)picker.append(option(item.id,item.title));
-    function draw(){clear(tags);for(const departmentId of selected){const item=departments.find(entry=>entry.id===departmentId);tags.append(action(`${item?.title||departmentId} ×`,()=>{if(selected.size>1){selected.delete(departmentId);draw();}}));}}
-    draw();controls.append(picker,action("Hinzufügen",()=>{selected.add(picker.value);draw();}),tags,action("Zuordnung speichern",async()=>{await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify({title:dashboard.title,department_id:[...selected][0],department_ids:[...selected]})});message("Abteilungen gespeichert.");}));
-
-    if(state.user.role==="admin"&&dashboard.id==="legacy-maengel")await renderMaengelRefresh(controls,region,id);
-  }
-  if(manage&&can("dashboard_delete"))controls.append(action("Dashboard löschen",async()=>{if(!confirm(`Dashboard „${dashboard.title}“ löschen?`))return;await api(`/api/dashboards/${encodeURIComponent(id)}`,{method:"DELETE"});await navigate("management");}));
-  region.append(controls);
+  region.append(action("← Übersicht",()=>navigate("overview")));
   const grid=node("div","dashboard-grid");region.append(grid);
   const blocks=[...dashboard.blocks];let dragged=null;
   async function save(){await api(`/api/dashboards/${encodeURIComponent(id)}/layout`,{method:"PUT",body:JSON.stringify(blocks.map((block,position)=>({block_id:block.block_id,module_id:block.module_id,position,width:block.width,height:block.height})))});}
@@ -112,7 +124,7 @@ async function renderMaengelRefresh(controls,region,dashboardId){
   });
   controls.append(button,status);
   async function update(){
-    if(!region.isConnected||state.route!=="dashboard")return;
+    if(!region.isConnected||state.route!=="manageDashboard")return;
     const info=await api("/api/admin/sources/maengelmelder/refresh");
     const run=info.run;
     button.disabled=!info.available||["queued","running"].includes(run?.state);
@@ -131,14 +143,12 @@ async function renderMaengelRefresh(controls,region,dashboardId){
     const changed=!firstStatus&&finished&&finished!==lastFinished;
     firstStatus=false;lastFinished=finished;
     if(run?.state==="succeeded"&&(refreshAfterSuccess||changed)){
-      refreshAfterSuccess=false;await navigate("dashboard",dashboardId,false);return;
+      refreshAfterSuccess=false;await navigate("manageDashboard",dashboardId,false);return;
     }
     setTimeout(update,["queued","running"].includes(run?.state)?2000:30000);
   }
   await update();
 }
-async function renderBlockEditor(dashboard,region){const groups=await api("/api/module-groups");const panel=node("section","panel section-space");panel.append(node("h2","","Inhalt auswählen"));const selected=dashboard.selected_items.map(item=>item.group_id?{group_id:item.group_id}:{module_id:item.module_id});const list=node("div");panel.append(list);const picker=modulePicker(groups,selected,()=>draw(),true);panel.append(picker);const save=action("Inhalt speichern",async()=>{await api(`/api/dashboards/${encodeURIComponent(dashboard.id)}/blocks`,{method:"PUT",body:JSON.stringify(selected)});await navigate("manageDashboard",dashboard.id,false);},"primary");panel.append(save);region.prepend(panel);function draw(){clear(list);for(const [index,item] of selected.entries()){const group=item.group_id?groups.find(g=>g.id===item.group_id):null;const child=item.module_id?groups.flatMap(g=>g.submodules).find(m=>m.id===item.module_id):null;const row=node("div","catalog-row");row.append(node("span","",group?.title||child?.title||"Modul"),action("Entfernen",()=>{selected.splice(index,1);draw();}));list.append(row);}}draw();}
-
 function modulePicker(groups,selected,onChange,withGroup){
   const box=node("div","module-picker"),search=node("input"),list=node("div");
   search.type="search";search.placeholder="Module und Teilmodule suchen";search.setAttribute("aria-label","Module suchen");box.append(search,list);
@@ -179,76 +189,91 @@ async function renderGroupPage(id,region){
 
 async function renderBuilderPage(region){
   if(!can("dashboard_create"))throw new Error("Nicht berechtigt");
-  const departments=await api("/api/departments");
-  const panel=node("section","panel"),form=node("form","builder");panel.append(form);
-  const title=labeledInput("Titel","text",form);title.required=true;title.maxLength=100;
-  const depLabel=node("label","","Abteilung"),department=node("select");
-  for(const item of departments)department.append(option(item.id,item.title));depLabel.append(department);form.append(depLabel);
-  const selectedDepartments=new Set(),departmentTags=node("div","toolbar");form.append(action("Abteilung hinzufügen",()=>{selectedDepartments.add(department.value);drawDepartments();}),departmentTags);
-  function drawDepartments(){clear(departmentTags);for(const id of selectedDepartments)departmentTags.append(action(`${departments.find(item=>item.id===id)?.title||id} ×`,()=>{selectedDepartments.delete(id);drawDepartments();}));}
-  const viewLabel=node("label","","Darstellung"),view=node("select");
-  view.append(option("overview","Übersicht"),option("department","Dashboard"));viewLabel.append(view);form.append(viewLabel);
-  form.append(node("h2","","Inhalt"));const selected=[],selectedList=node("div"),pickerHolder=node("div");form.append(selectedList,pickerHolder);
-  function drawSelected(){clear(selectedList);for(const [index,item] of selected.entries()){
-    const row=node("div","catalog-row");row.append(node("span","",item.group_id?`Modul: ${item.group_id}`:`Teilmodul: ${item.module_id}`),action("Entfernen",()=>{selected.splice(index,1);drawSelected();}));selectedList.append(row);
-  }}
-  async function loadPicker(){clear(pickerHolder);selected.splice(0);drawSelected();const groups=await api("/api/module-groups");pickerHolder.append(modulePicker(groups,selected,drawSelected,true));}
-  view.addEventListener("change",()=>loadPicker().catch(error=>message(error.message)));await loadPicker();
-  const submit=node("button","primary","Dashboard erstellen");submit.type="submit";form.append(submit);
-  form.addEventListener("submit",async event=>{event.preventDefault();if(!selected.length){message("Bitte ein Modul oder Teilmodul wählen.");return;}
-    try{selectedDepartments.add(department.value);const result=await api("/api/dashboards",{method:"POST",body:JSON.stringify({title:title.value.trim(),view:view.value,department_id:department.value,department_ids:[...selectedDepartments],items:selected})});await navigate("manageDashboard",result.id);}catch(error){message(error.message);}
-  });region.append(panel);
+  const departments=await api("/api/me/departments"),groups=await api("/api/module-groups");
+  region.append(action("← Dashboardverwaltung",()=>navigate("management")));
+  const panel=node("section","panel section-space"),form=node("form","builder");panel.append(node("h2","","Neues Dashboard"),node("p","muted","Name, zugeordnete Abteilungen und Inhalte festlegen."),form);
+  const title=labeledInput("Dashboardtitel","text",form);title.required=true;title.maxLength=100;
+  form.append(node("h2","","Abteilungen"),node("p","muted","Nutzer dieser Abteilungen erhalten automatisch Zugriff auf die Inhalte."));
+  const picker=node("select"),selectedDepartments=new Set(),tags=node("div","management-tags");for(const item of departments)picker.append(option(item.id,item.title));
+  function drawTags(){clear(tags);for(const id of selectedDepartments){const tag=node("div","management-tag");tag.append(node("span","",departments.find(item=>item.id===id)?.title||id),action("Entfernen",()=>{selectedDepartments.delete(id);drawTags();}));tags.append(tag);}}
+  form.append(picker,action("Abteilung hinzufügen",()=>{selectedDepartments.add(picker.value);drawTags();}),tags);
+  form.append(node("h2","","Inhalte"));const selected=[],selectedList=node("div","management-list");form.append(selectedList);
+  function drawSelected(){clear(selectedList);for(const [index,item] of selected.entries()){const name=item.group_id?groups.find(group=>group.id===item.group_id)?.title:groups.flatMap(group=>group.submodules).find(child=>child.id===item.module_id)?.title;const row=node("div","management-row");row.append(node("span","",name||item.group_id||item.module_id),action("Entfernen",()=>{selected.splice(index,1);drawSelected();}));selectedList.append(row);}}
+  form.append(modulePicker(groups,selected,drawSelected,true));const submit=node("button","primary","Dashboard erstellen");submit.type="submit";form.append(submit);
+  form.addEventListener("submit",async event=>{event.preventDefault();if(!selected.length){message("Mindestens ein Modul oder Teilmodul wählen.");return;}if(!selectedDepartments.size){message("Mindestens eine Abteilung wählen.");return;}const ids=[...selectedDepartments];try{const result=await api("/api/dashboards",{method:"POST",body:JSON.stringify({title:title.value.trim(),view:"department",department_id:ids[0],department_ids:ids,items:selected})});await navigate("manageDashboard",result.id);}catch(error){message(error.message);}});region.append(panel);
 }
-async function renderPermissionsPage(region){if(state.user.role!=="admin")throw new Error("Nicht berechtigt");const data=await api("/api/admin/permissions");const select=node("select");select.setAttribute("aria-label","Rolle auswählen");for(const role of data.roles)select.append(option(role,roleNames[role]));region.append(select);const content=node("div");region.append(content);function draw(){clear(content);const role=select.value;const capabilityPanel=node("section","panel section-space");capabilityPanel.append(node("h2","","Dashboard-Berechtigungen"));for(const [key,label] of Object.entries(capabilityNames).filter(([key])=>key==="dashboard_layout")){const record=data.capabilities.find(item=>item.role===role&&item.capability===key);const row=node("div","catalog-row");const button=action(record?.enabled?"Erlaubt":"Nicht erlaubt",async()=>{const enabled=!record.enabled;await api(`/api/admin/roles/${role}/capabilities/${key}`,{method:"PUT",body:JSON.stringify({enabled})});record.enabled=enabled;button.textContent=enabled?"Erlaubt":"Nicht erlaubt";});row.append(node("span","",label),button);capabilityPanel.append(row);}content.append(capabilityPanel);const modulePanel=node("section","panel section-space");modulePanel.append(node("h2","","Modulrechte"));const search=node("input");search.type="search";search.placeholder="Teilmodule suchen";modulePanel.append(search);const list=node("div");modulePanel.append(list);function drawModules(){clear(list);const term=search.value.toLocaleLowerCase("de");for(const group of data.groups){const children=data.modules.filter(item=>item.group_id===group.id&&(!term||group.title.toLocaleLowerCase("de").includes(term)||item.title.toLocaleLowerCase("de").includes(term)));if(!children.length)continue;const details=node("details","picker-group");details.append(node("summary","",`${group.title} · ${children.length}`));if(term)details.open=true;for(const child of children){const enabled=data.module_permissions.some(item=>item.role===role&&item.module_id===child.id);const row=node("div","catalog-row");const button=action(enabled?"Erlaubt":"Nicht erlaubt",async()=>{const next=!data.module_permissions.some(item=>item.role===role&&item.module_id===child.id);await api(`/api/admin/roles/${role}/modules/${encodeURIComponent(child.id)}`,{method:"PUT",body:JSON.stringify({can_read:next})});data.module_permissions=data.module_permissions.filter(item=>!(item.role===role&&item.module_id===child.id));if(next)data.module_permissions.push({role,module_id:child.id});button.textContent=next?"Erlaubt":"Nicht erlaubt";});row.append(node("span","",child.title),button);details.append(row);}list.append(details);}}search.addEventListener("input",drawModules);drawModules();content.append(modulePanel);}select.addEventListener("change",draw);draw();}
-
-async function renderUsersPage(region){if(state.user.role!=="admin")throw new Error("Nicht berechtigt");const users=await api("/api/admin/users");const search=node("input");search.type="search";search.placeholder="Nutzer suchen";search.setAttribute("aria-label","Nutzer suchen");region.append(search);const panel=node("section","panel section-space");region.append(panel);const rows=[];for(const user of users){const row=node("div","catalog-row user-row");rows.push(row);const details=node("div","user-details");details.append(node("strong","",user.display_name||user.id),node("span","muted",`${user.id} · ${user.email||"Keine E-Mail"}`),node("span","pill",roleNames[user.role]||user.role));if(user.id!==state.user.id){const role=node("select");role.setAttribute("aria-label",`Rolle von ${user.id}`);for(const name of Object.keys(roleNames))role.append(option(name,roleNames[name]));role.value=user.role;role.addEventListener("change",async()=>{try{await api(`/api/admin/users/${encodeURIComponent(user.id)}/role`,{method:"PATCH",body:JSON.stringify({role:role.value})});await navigate("users",null,false);}catch(error){message(error.message);role.value=user.role;}});details.append(role);const rights=action("Teilmodule",()=>openUserRights(user.id,row));details.append(rights,action("Abteilungen und Rechte",()=>openUserAssignments(user.id,row)),action("Profil",()=>openUserProfile(user,row)));const reset=node("details");reset.append(node("summary","","Passwort setzen"));const form=node("form","reset-form");const password=labeledInput("Neues Passwort","password",form);password.required=true;password.minLength=12;const save=node("button","primary","Speichern");save.type="submit";form.append(save);form.addEventListener("submit",async event=>{event.preventDefault();try{await api(`/api/admin/users/${encodeURIComponent(user.id)}/password`,{method:"POST",body:JSON.stringify({new_password:password.value})});password.value="";reset.open=false;message("Passwort geändert.");}catch(error){message(error.message);}});reset.append(form);details.append(reset,action("Löschen",async()=>{if(!confirm(`Konto ${user.id} löschen?`))return;await api(`/api/admin/users/${encodeURIComponent(user.id)}`,{method:"DELETE"});await navigate("users",null,false);}));}row.append(details);panel.append(row);}search.addEventListener("input",()=>{const term=search.value.toLocaleLowerCase("de");for(const row of rows)row.hidden=!row.textContent.toLocaleLowerCase("de").includes(term);});const form=node("form","builder section-space");form.append(node("h2","","Konto anlegen"));const id=labeledInput("Kennung","text",form);id.required=true;id.pattern="[a-z](?:[a-z0-9._]|-){2,79}";id.maxLength=80;id.title="3 bis 80 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich; erstes Zeichen ein Kleinbuchstabe";id.autocomplete="off";const roleLabel=node("label","","Rolle");const role=node("select");for(const name of Object.keys(roleNames))role.append(option(name,roleNames[name]));roleLabel.append(role);form.append(roleLabel);const email=labeledInput("E-Mail","email",form);email.required=true;email.maxLength=254;const displayName=labeledInput("Name / Anzeigename","text",form);displayName.required=true;displayName.maxLength=100;const password=labeledInput("Startpasswort (mindestens 12 Zeichen)","password",form);password.required=true;password.minLength=12;password.maxLength=200;password.autocomplete="new-password";const submit=node("button","primary","Konto anlegen");submit.type="submit";form.append(submit);form.addEventListener("submit",async event=>{event.preventDefault();try{await api("/api/admin/users",{method:"POST",body:JSON.stringify({id:id.value,role:role.value,password:password.value,email:email.value,display_name:displayName.value})});await navigate("users",null,false);}catch(error){message(error.message);}});region.append(form);}
-function openUserProfile(user,row){
-  row.querySelector(".user-profile")?.remove();const form=node("form","user-profile builder"),email=labeledInput("E-Mail","email",form),name=labeledInput("Name / Anzeigename","text",form);
-  email.value=user.email||"";email.required=true;email.maxLength=254;name.value=user.display_name||"";name.required=true;name.maxLength=100;
-  const save=node("button","primary","Profil speichern");save.type="submit";form.append(save);form.addEventListener("submit",async event=>{event.preventDefault();await api(`/api/admin/users/${encodeURIComponent(user.id)}/profile`,{method:"PATCH",body:JSON.stringify({email:email.value,display_name:name.value})});await navigate("users",null,false);});row.append(form);
-}
-async function openUserAssignments(userId,row){
-  row.querySelector(".user-assignments")?.remove();
-  const [departments,grants,capabilities]=await Promise.all([api("/api/departments"),api(`/api/admin/users/${encodeURIComponent(userId)}/departments`),api(`/api/admin/users/${encodeURIComponent(userId)}/capabilities`)]);
-  const selected=new Set(grants.map(item=>item.department_id)),allowed=new Set(capabilities.map(item=>item.capability)),box=node("div","user-assignments panel");
-  box.append(node("h3","","Abteilungen"));const picker=node("select"),tags=node("div","toolbar");for(const item of departments)picker.append(option(item.id,item.title));
-  function draw(){clear(tags);for(const id of selected)tags.append(action(`${departments.find(item=>item.id===id)?.title||id} ×`,()=>{selected.delete(id);draw();}));}
-  draw();box.append(picker,action("Hinzufügen",()=>{selected.add(picker.value);draw();}),tags,action("Abteilungen speichern",async()=>{await api(`/api/admin/users/${encodeURIComponent(userId)}/departments`,{method:"PUT",body:JSON.stringify({department_ids:[...selected]})});message("Abteilungen gespeichert.");}));
-  box.append(node("h3","","Dashboardverwaltung"));for(const key of ["dashboard_create","dashboard_rename","dashboard_edit","dashboard_assign","dashboard_delete"]){const button=action(allowed.has(key)?"Erlaubt":"Nicht erlaubt",()=>{allowed.has(key)?allowed.delete(key):allowed.add(key);button.textContent=allowed.has(key)?"Erlaubt":"Nicht erlaubt";});const line=node("div","catalog-row");line.append(node("span","",capabilityNames[key]),button);box.append(line);}
-  box.append(action("Berechtigungen speichern",async()=>{await api(`/api/admin/users/${encodeURIComponent(userId)}/capabilities`,{method:"PUT",body:JSON.stringify({capabilities:[...allowed]})});message("Berechtigungen gespeichert.");},"primary"));row.append(box);
-}
-async function openUserRights(userId,row){
-  row.querySelector(".user-rights")?.remove();
-  const [grants,data]=await Promise.all([api(`/api/admin/users/${encodeURIComponent(userId)}/modules`),api("/api/admin/permissions")]);
-  const enabled=new Set(grants.map(item=>item.module_id));const box=node("div","user-rights");
-  box.append(node("h3","",`Zusätzliche Modulrechte für ${userId}`));
-  const search=node("input");search.type="search";search.placeholder="Module suchen";box.append(search);
-  const list=node("div");box.append(list);
-  function draw(){
-    clear(list);const term=search.value.toLocaleLowerCase("de");
-    const targetRole=data.roles.find(name=>name===row.querySelector("select")?.value)||"admin";
-    for(const group of data.groups){
-      const allChildren=data.modules.filter(item=>item.group_id===group.id);
-      const children=allChildren.filter(item=>!term||group.title.toLocaleLowerCase("de").includes(term)||item.title.toLocaleLowerCase("de").includes(term));
-      if(!children.length)continue;
-      const details=node("details","picker-group");details.append(node("summary","",group.title));if(term)details.open=true;
-      const whole=action(allChildren.every(item=>enabled.has(item.id))?"Ganzes Modul entziehen":"Ganzes Modul freigeben",async()=>{
-        const grant=!allChildren.every(item=>enabled.has(item.id));
-        await api(`/api/admin/users/${encodeURIComponent(userId)}/groups/${encodeURIComponent(group.id)}`,{method:"PUT",body:JSON.stringify({can_read:grant})});
-        for(const child of allChildren)grant?enabled.add(child.id):enabled.delete(child.id);
-        draw();
-      });details.append(whole);
-      for(const child of children){
-        const line=node("div","catalog-row");
-        const button=action(enabled.has(child.id)?"Zusätzlich erlaubt":"Zusätzlich freigeben",async()=>{
-          const grant=!enabled.has(child.id);
-          await api(`/api/admin/users/${encodeURIComponent(userId)}/modules/${encodeURIComponent(child.id)}`,{method:"PUT",body:JSON.stringify({can_read:grant})});
-          grant?enabled.add(child.id):enabled.delete(child.id);button.textContent=grant?"Zusätzlich erlaubt":"Zusätzlich freigeben";
-        });line.append(node("span","",child.title),button);details.append(line);
-      }
-      list.append(details);
-    }
+async function renderPermissionsPage(region){
+  if(state.user.role!=="admin")throw new Error("Nicht berechtigt");
+  const data=await api("/api/role-management");
+  region.append(node("p","muted","Admin hat immer alle Rechte. Der Rang bestimmt, welche niedrigeren Rollen Nutzer verwalten dürfen."));
+  const rankPanel=node("section","panel admin-section section-space");rankPanel.append(node("h2","","Rollenhierarchie"));
+  for(const item of data.roles){
+    const row=node("div","catalog-row"),input=node("input");input.type="number";input.min="1";input.max="99";input.value=item.rank;input.setAttribute("aria-label",`Rang für ${roleNames[item.role]}`);
+    row.append(node("span","",roleNames[item.role]),input,action("Rang speichern",async()=>{await api(`/api/role-management/${item.role}/rank`,{method:"PUT",body:JSON.stringify({rank:Number(input.value)})});message("Rang gespeichert.");}));rankPanel.append(row);
   }
-  search.addEventListener("input",draw);draw();row.append(box);
+  region.append(rankPanel);
+  const roleLabel=node("label","","Rolle auswählen"),select=node("select");for(const item of data.roles)select.append(option(item.role,roleNames[item.role]));roleLabel.append(select);region.append(roleLabel);
+  const content=node("div","admin-section");region.append(content);
+  const categories={"Dashboards":["dashboard_layout","dashboard_create","dashboard_edit","dashboard_rename","dashboard_assign","dashboard_delete"],"Abteilungen":["department_create","department_rename","department_delete"],"Benutzer":["user_create","user_department_assign","user_module_assign","user_profile_edit","user_password_reset","user_role_assign","user_rights_assign","user_delete"]};
+  function draw(){clear(content);for(const [title,keys] of Object.entries(categories)){const panel=node("section","panel section-space");panel.append(node("h2","",title));for(const key of keys){const current=data.capabilities.find(item=>item.role===select.value&&item.capability===key),row=node("div","catalog-row");const button=action(current?.enabled?"Erlaubt":"Nicht erlaubt",async()=>{const enabled=!current?.enabled;await api(`/api/admin/roles/${select.value}/capabilities/${key}`,{method:"PUT",body:JSON.stringify({enabled})});if(current)current.enabled=enabled;else data.capabilities.push({role:select.value,capability:key,enabled});button.textContent=enabled?"Erlaubt":"Nicht erlaubt";});row.append(node("span","",capabilityNames[key]),button);panel.append(row);}content.append(panel);}}
+  select.addEventListener("change",draw);draw();
+}
+
+async function renderUsersPage(region){
+  const users=await api("/api/admin/users"),search=node("input"),list=node("div","admin-list");
+  search.type="search";search.placeholder="Nach Kennung, Name oder E-Mail suchen";search.setAttribute("aria-label","Nutzer suchen");region.append(search,list);
+  function draw(){clear(list);const term=search.value.toLocaleLowerCase("de").trim();for(const user of users.filter(item=>`${item.id} ${item.display_name} ${item.email} ${roleNames[item.role]}`.toLocaleLowerCase("de").includes(term))){const row=node("article","admin-list-row"),info=node("div");info.append(node("strong","",user.display_name||user.id),node("small","",`${user.id} · ${user.email||"Keine E-Mail"} · ${roleNames[user.role]||user.role}`));row.append(info,action("Bearbeiten →",()=>navigate("userDetail",user.id)));list.append(row);}if(!list.children.length)list.append(node("p","muted","Keine Nutzer gefunden."));}
+  search.addEventListener("input",draw);draw();
+}
+
+async function renderNewUserPage(region){
+  if(!can("user_create"))throw new Error("Nicht berechtigt");
+  const roles=(await api("/api/roles")).roles;
+  region.append(action("← Benutzerverwaltung",()=>navigate("users")));
+  const form=node("form","builder panel section-space");form.append(node("h2","","Anmeldedaten"));
+  const email=labeledInput("E-Mail","email",form),password=labeledInput("Startpasswort","password",form);email.required=true;email.maxLength=254;password.required=true;password.minLength=12;password.maxLength=200;
+  form.append(node("h2","","Profil"));const name=labeledInput("Name / Anzeigename","text",form),id=labeledInput("Kennung","text",form);name.required=true;name.maxLength=100;id.required=true;id.pattern="[a-z][a-z0-9._-]{2,79}";id.maxLength=80;
+  const label=node("label","","Rolle"),role=node("select");if(state.user.role==="admin")role.append(option("admin","Admin"));for(const item of roles)role.append(option(item.role,roleNames[item.role]));label.append(role);form.append(label);
+  const submit=node("button","primary","Nutzer anlegen");submit.type="submit";form.append(submit);form.addEventListener("submit",async event=>{event.preventDefault();const result=await api("/api/admin/users",{method:"POST",body:JSON.stringify({id:id.value,email:email.value,display_name:name.value,password:password.value,role:role.value})});await navigate("userDetail",result.id);});region.append(form);
+}
+
+async function renderUserDetail(id,region){
+  const [users,roleData]=await Promise.all([api("/api/admin/users"),api("/api/roles")]);const user=users.find(item=>item.id===id);if(!user)throw new Error("Nutzer nicht gefunden");
+  $("#page-title").textContent=user.display_name||user.id;region.append(node("p","muted",`${user.id} · ${user.email||"Keine E-Mail"} · ${roleNames[user.role]||user.role}`),action("← Benutzerverwaltung",()=>navigate("users")));
+  const tabs=node("div","admin-tabs"),content=node("div","admin-section");region.append(tabs,content);
+  const sections=[["profile","Profil und Rolle",can("user_profile_edit")?"user_profile_edit":"user_role_assign"],["departments","Abteilungen","user_department_assign"],["modules","Teilmodule","user_module_assign"],["rights","Einzelrechte","user_rights_assign"],["security","Sicherheit",can("user_password_reset")?"user_password_reset":"user_delete"]].filter(([key,,cap])=>can(cap)&&!(id===state.user.id&&key==="security"));
+  async function show(key){clear(content);for(const button of tabs.children)button.classList.toggle("active",button.dataset.key===key);if(key==="profile")await userProfilePanel(user,roleData.roles,content);else if(key==="departments")await userDepartmentsPanel(id,content);else if(key==="modules")await userModulesPanel(id,content);else if(key==="rights")await userRightsPanel(id,content);else if(key==="security")userSecurityPanel(user,content);}
+  for(const [key,label] of sections){const button=action(label,()=>show(key));button.dataset.key=key;tabs.append(button);}if(sections.length)await show(sections[0][0]);
+}
+
+async function userProfilePanel(user,roles,region){
+  const panel=node("section","panel");panel.append(node("h2","","Profil"));const form=node("form","builder"),email=labeledInput("E-Mail","email",form),name=labeledInput("Name / Anzeigename","text",form);email.value=user.email||"";name.value=user.display_name||"";email.required=name.required=true;form.append(action("Profil speichern",async()=>{await api(`/api/admin/users/${encodeURIComponent(user.id)}/profile`,{method:"PATCH",body:JSON.stringify({email:email.value,display_name:name.value})});message("Profil gespeichert.");},"primary"));if(can("user_profile_edit"))panel.append(form);
+  if(user.id!==state.user.id&&can("user_role_assign")){const label=node("label","","Rolle"),select=node("select");if(state.user.role==="admin")select.append(option("admin","Admin"));for(const item of roles)select.append(option(item.role,roleNames[item.role]));select.value=user.role;label.append(select);panel.append(label,action("Rolle speichern",async()=>{await api(`/api/admin/users/${encodeURIComponent(user.id)}/role`,{method:"PATCH",body:JSON.stringify({role:select.value})});await navigate("userDetail",user.id,false);}));}
+  region.append(panel);
+}
+
+async function userDepartmentsPanel(id,region){
+  const [departments,grants]=await Promise.all([api("/api/departments"),api(`/api/admin/users/${encodeURIComponent(id)}/departments`)]),selected=new Set(grants.map(item=>item.department_id)),panel=node("section","panel");panel.append(node("h2","","Zugewiesene Abteilungen"));
+  const picker=node("select"),list=node("div","admin-list");for(const item of departments.filter(item=>item.id!=="allgemein"))picker.append(option(item.id,item.title));
+  function draw(){clear(list);for(const item of departments.filter(item=>selected.has(item.id))){const row=node("div","admin-list-row");row.append(node("span","",item.title),action("Entfernen",()=>{selected.delete(item.id);draw();}));list.append(row);}if(!list.children.length)list.append(node("p","muted","Noch keine Fachabteilung zugewiesen."));}
+  draw();panel.append(picker,action("Abteilung hinzufügen",()=>{selected.add(picker.value);draw();}),list,action("Zuweisungen speichern",async()=>{await api(`/api/admin/users/${encodeURIComponent(id)}/departments`,{method:"PUT",body:JSON.stringify({department_ids:[...selected]})});message("Abteilungen gespeichert.");},"primary"));region.append(panel);
+}
+
+async function userModulesPanel(id,region){
+  const [catalog,grants,inherited]=await Promise.all([api("/api/user-management/modules"),api(`/api/admin/users/${encodeURIComponent(id)}/modules`),api(`/api/admin/users/${encodeURIComponent(id)}/module-access`)]),enabled=new Set(grants.map(item=>item.module_id)),fromDepartment=new Set(inherited.map(item=>item.module_id)),panel=node("section","panel");panel.append(node("h2","","Teilmodulfreigaben"),node("p","muted","Abteilungen und allgemeine Dashboards gewähren Zugriff automatisch. Persönliche Freigaben bleiben nach einem Abteilungswechsel erhalten."));
+  const search=node("input"),group=node("select"),list=node("div","admin-list");search.type="search";search.placeholder="Teilmodule suchen";group.append(option("","Alle Module"));for(const item of catalog.groups)group.append(option(item.id,item.title));panel.append(search,group,list);
+  function draw(){clear(list);const term=search.value.toLocaleLowerCase("de").trim();for(const item of catalog.modules.filter(item=>(!group.value||item.group_id===group.value)&&(!term||item.title.toLocaleLowerCase("de").includes(term)))){const row=node("div","admin-list-row"),info=node("div"),button=action(enabled.has(item.id)?"Persönliche Freigabe entfernen":"Persönlich freigeben",async()=>{const grant=!enabled.has(item.id);await api(`/api/admin/users/${encodeURIComponent(id)}/modules/${encodeURIComponent(item.id)}`,{method:"PUT",body:JSON.stringify({can_read:grant})});grant?enabled.add(item.id):enabled.delete(item.id);draw();});info.append(node("strong","",item.title),node("small","",`${fromDepartment.has(item.id)?"Über Abteilung/Allgemein sichtbar":"Kein Abteilungsrecht"} · ${enabled.has(item.id)?"persönlich freigegeben":"keine persönliche Freigabe"}`));row.append(info,button);list.append(row);}if(!list.children.length)list.append(node("p","muted","Keine Teilmodule gefunden."));}
+  search.addEventListener("input",draw);group.addEventListener("change",draw);draw();region.append(panel);
+}
+
+async function userRightsPanel(id,region){
+  const grants=await api(`/api/admin/users/${encodeURIComponent(id)}/capabilities`),enabled=new Set(grants.map(item=>item.capability)),panel=node("section","panel");panel.append(node("h2","","Zusätzliche Dashboardrechte"));
+  for(const key of ["dashboard_create","dashboard_edit","dashboard_rename","dashboard_assign","dashboard_delete"]){const row=node("div","catalog-row"),button=action(enabled.has(key)?"Erlaubt":"Nicht erlaubt",()=>{enabled.has(key)?enabled.delete(key):enabled.add(key);button.textContent=enabled.has(key)?"Erlaubt":"Nicht erlaubt";});row.append(node("span","",capabilityNames[key]),button);panel.append(row);}
+  panel.append(action("Einzelrechte speichern",async()=>{await api(`/api/admin/users/${encodeURIComponent(id)}/capabilities`,{method:"PUT",body:JSON.stringify({capabilities:[...enabled]})});message("Einzelrechte gespeichert.");},"primary"));region.append(panel);
+}
+
+function userSecurityPanel(user,region){
+  const panel=node("section","panel"),form=node("form","builder");if(can("user_password_reset")){panel.append(node("h2","","Passwort zurücksetzen"));const password=labeledInput("Neues Passwort","password",form);password.required=true;password.minLength=12;const button=node("button","primary","Passwort speichern");button.type="submit";form.append(button);form.addEventListener("submit",async event=>{event.preventDefault();await api(`/api/admin/users/${encodeURIComponent(user.id)}/password`,{method:"POST",body:JSON.stringify({new_password:password.value})});password.value="";message("Passwort geändert.");});panel.append(form);}
+  if(user.id!==state.user.id&&can("user_delete"))panel.append(action("Nutzerkonto löschen",async()=>{if(confirm(`Konto ${user.id} löschen?`)){await api(`/api/admin/users/${encodeURIComponent(user.id)}`,{method:"DELETE"});await navigate("users");}}));region.append(panel);
 }
 initialize();
