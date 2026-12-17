@@ -7,7 +7,24 @@ async function api(path, options = {}) {
   if (state.user && options.method && options.method !== "GET") headers["X-CSRF-Token"] = state.user.csrf;
   const response = await fetch(path, { ...options, headers, credentials: "same-origin" });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+  if (!response.ok) {
+    if (response.status === 422 && Array.isArray(result.detail)) {
+      const fieldNames = { id: "Kennung", role: "Rolle", password: "Startpasswort", new_password: "Neues Passwort" };
+      const reasons = {
+        missing: "fehlt",
+        string_pattern_mismatch: "hat ein ungültiges Format",
+        string_too_short: "ist zu kurz",
+        string_too_long: "ist zu lang",
+        literal_error: "enthält einen unbekannten Wert",
+      };
+      const errors = result.detail.map(item => {
+        const field = fieldNames[item.loc?.at(-1)] || "Eingabe";
+        return `${field} ${reasons[item.type] || "ist ungültig"}`;
+      });
+      throw new Error(errors.join("; ") || "Eingabe ungültig");
+    }
+    throw new Error(typeof result.detail === "string" ? result.detail : `HTTP ${response.status}`);
+  }
   return result;
 }
 function node(tag, className = "", text = "") {
