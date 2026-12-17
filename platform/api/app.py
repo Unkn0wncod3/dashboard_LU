@@ -28,7 +28,8 @@ DATABASE_URL = os.environ.get("DATABASE_URL", "")
 MIGRATIONS = Path(__file__).parent / "migrations"
 MANAGED_ROLES = ("oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter")
 ALL_ROLES = ("admin",) + MANAGED_ROLES
-CAPABILITIES = ("dashboard_layout", "dashboard_edit", "dashboard_rename")
+CAPABILITIES = ("dashboard_layout", "dashboard_create", "dashboard_edit", "dashboard_rename", "dashboard_assign", "dashboard_delete")
+MANAGEMENT_CAPABILITIES = CAPABILITIES[1:]
 REFRESH_SOURCE = "legacy-local-import"
 logger = logging.getLogger(__name__)
 schedule_stop = threading.Event()
@@ -113,7 +114,7 @@ def health():
 
 
 class Login(BaseModel):
-    username: str = Field(min_length=1, max_length=80)
+    email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=1, max_length=200)
 
 
@@ -127,7 +128,7 @@ def same_origin(request: Request) -> None:
 def login(data: Login, request: Request, response: Response):
     same_origin(request)
     with db() as connection:
-        user = connection.execute("SELECT * FROM users WHERE id=%s AND active", (data.username,)).fetchone()
+        user = connection.execute("SELECT * FROM users WHERE lower(email)=lower(%s) AND active", (data.email,)).fetchone()
         stored_hash = user["password_hash"] if user else "00000000000000000000000000000000:4f0e78d62da82a2779ab8bdcd9c8a9e85c17c1694f12ac68d8aa4ae23ac11d0e"
         if not password_matches(data.password, stored_hash) or not user:
             raise HTTPException(401, "Anmeldung fehlgeschlagen")
@@ -147,7 +148,7 @@ def current_user(request: Request) -> dict:
         raise HTTPException(401, "Anmeldung erforderlich")
     with db() as connection:
         user = connection.execute(
-            """SELECT u.id,u.role,u.scope,u.can_manage,s.csrf_token FROM sessions s JOIN users u ON u.id=s.user_id
+            """SELECT u.id,u.role,u.scope,u.can_manage,u.display_name,u.email,s.csrf_token FROM sessions s JOIN users u ON u.id=s.user_id
                WHERE s.token_hash=%s AND s.expires_at>now() AND u.active""",
             (hashlib.sha256(token.encode()).hexdigest(),),
         ).fetchone()
@@ -169,7 +170,7 @@ def require_csrf(request: Request, user: dict) -> None:
 def me(user: User):
     with db() as connection:
         capabilities = [name for name in CAPABILITIES if has_capability(connection, user, name)]
-    return {"id": user["id"], "role": user["role"], "scope": user["scope"], "can_manage": user["can_manage"],
+    return {"id": user["id"], "display_name": user["display_name"], "email": user["email"], "role": user["role"], "scope": user["scope"], "can_manage": user["can_manage"],
             "capabilities": capabilities, "csrf": user["csrf_token"], "data_mode": DATA_MODE}
 
 
@@ -209,6 +210,10 @@ def module_query(connection, user: dict, view: str | None = None):
 def has_capability(connection, user: dict, capability: str) -> bool:
     if user["role"] == "admin":
         return True
+    if capability in MANAGEMENT_CAPABILITIES:
+        return bool(connection.execute("SELECT 1 FROM user_capabilities WHERE user_id=%s AND capability=%s", (user["id"], capability)).fetchone())
+    if capability != "dashboard_layout":
+        return False
     return bool(connection.execute(
         "SELECT 1 FROM role_capabilities WHERE role=%s AND capability=%s AND enabled",
         (user["role"], capability),
@@ -269,10 +274,10 @@ def allowed_dashboard(row: dict, user: dict) -> bool:
 def dashboard_permission(connection, dashboard_id: str, user: dict) -> bool:
     if user["role"] == "admin":
         return True
-    return bool(connection.execute(
-        "SELECT 1 FROM dashboard_visibility WHERE dashboard_id=%s AND role=%s AND can_view",
-        (dashboard_id, user["role"]),
-    ).fetchone())
+    return bool(connection.execute("""SELECT 1 FROM dashboard_departments dd
+        WHERE dd.dashboard_id=%s AND (dd.department_id='allgemein' OR EXISTS
+        (SELECT 1 FROM user_departments ud WHERE ud.user_id=%s AND ud.department_id=dd.department_id))""",
+        (dashboard_id, user["id"])).fetchone())
 
 
 @app.get("/api/dashboards")
@@ -285,18 +290,16 @@ def dashboards(user: User):
         available = module_query(connection, user)
         allowed_modules = {module["id"] for module in available}
         allowed_groups = {module["group_id"] for module in available}
-        visible_ids = (
-            {row["id"] for row in rows} if user["role"] == "admin" else
-            {entry["dashboard_id"] for entry in connection.execute(
-                "SELECT dashboard_id FROM dashboard_visibility WHERE role=%s AND can_view", (user["role"],)
-            ).fetchall()}
-        )
         usable_ids = {entry["dashboard_id"] for entry in connection.execute(
             """SELECT b.dashboard_id,b.module_id,b.group_id FROM dashboard_blocks b
                JOIN dashboards d ON d.id=b.dashboard_id"""
         ).fetchall() if entry["module_id"] in allowed_modules or entry["group_id"] in allowed_groups}
-    return [{key: row[key] for key in ("id", "title", "view", "department_id", "version", "updated_at")}
-            for row in rows if allowed_dashboard(row, user) and row["id"] in visible_ids and row["id"] in usable_ids]
+        department_links = connection.execute("SELECT dashboard_id,department_id FROM dashboard_departments").fetchall()
+        own_departments = {entry["department_id"] for entry in connection.execute("SELECT department_id FROM user_departments WHERE user_id=%s", (user["id"],))}
+    return [{**{key: row[key] for key in ("id", "title", "view", "department_id", "version", "updated_at")},
+             "department_ids": [link["department_id"] for link in department_links if link["dashboard_id"] == row["id"]]}
+            for row in rows if allowed_dashboard(row, user) and row["id"] in usable_ids
+            and (user["role"] == "admin" or any(link["dashboard_id"] == row["id"] and link["department_id"] in own_departments | {"allgemein"} for link in department_links))]
 
 
 def visible_blocks(connection, dashboard_row: dict, user: dict) -> list[dict]:
@@ -342,9 +345,11 @@ def dashboard(dashboard_id: str, user: User):
             "SELECT group_id,module_id FROM dashboard_blocks WHERE dashboard_id=%s ORDER BY position,id",
             (dashboard_id,),
         ).fetchall()
+        department_ids = [entry["department_id"] for entry in connection.execute("SELECT department_id FROM dashboard_departments WHERE dashboard_id=%s", (dashboard_id,))]
     if not blocks:
         raise HTTPException(404, "Dashboard nicht gefunden")
     return {**{key: row[key] for key in ("id", "title", "view", "department_id", "version", "updated_at")},
+            "department_ids": department_ids,
             "blocks": blocks, "selected_items": selections,
             "items": [{"module_id": child["id"], "module": child, "position": block["position"]}
                       for block in blocks for child in block["submodules"]]}
@@ -394,28 +399,39 @@ class DashboardInput(BaseModel):
     view: Literal["overview", "department"]
     items: list[DashboardItem] = Field(min_length=1, max_length=24)
     department_id: str = Field(min_length=1, max_length=80)
+    department_ids: list[str] = Field(default_factory=list, max_length=30)
     visible_roles: list[str] = Field(default_factory=list)
 
 
 @app.post("/api/dashboards", status_code=201)
 def create_dashboard(data: DashboardInput, request: Request, user: User):
     require_csrf(request, user)
-    if user["role"] != "admin":
-        raise HTTPException(403, "Nicht erlaubt")
+    with db() as connection:
+        require_capability(connection, user, "dashboard_create")
     if len(set(data.visible_roles)) != len(data.visible_roles):
         raise HTTPException(422, "Rolle doppelt angegeben")
     if not set(data.visible_roles) <= set(MANAGED_ROLES):
         raise HTTPException(422, "Unbekannte Rolle")
     with db() as connection:
-        department = connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (data.department_id,user["scope"])).fetchone()
-        if not department:
+        departments = set(data.department_ids or [data.department_id])
+        if data.department_id not in departments:
+            raise HTTPException(422, "Hauptabteilung muss zugeordnet sein")
+        if user["role"] != "admin":
+            own = {entry["department_id"] for entry in connection.execute("SELECT department_id FROM user_departments WHERE user_id=%s", (user["id"],))}
+            if not departments <= own | {"allgemein"} and not has_capability(connection, user, "dashboard_assign"):
+                raise HTTPException(403, "Abteilungsberechtigung fehlt")
+            if set(data.visible_roles) - {user["role"]} and not has_capability(connection, user, "dashboard_assign"):
+                raise HTTPException(403, "Freigabeberechtigung fehlt")
+        if not departments or len(departments) != len(data.department_ids or [data.department_id]) or any(not connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (department_id,user["scope"])).fetchone() for department_id in departments):
             raise HTTPException(404, "Abteilung nicht gefunden")
         validate_blocks(connection, user, data.items)
         dashboard_id = f"user-{secrets.token_hex(8)}"
         connection.execute("INSERT INTO dashboards(id,title,view,owner_id,scope,department_id) VALUES (%s,%s,%s,%s,%s,%s)", (dashboard_id, data.title, data.view, user["id"], user["scope"], data.department_id))
+        for department_id in departments:
+            connection.execute("INSERT INTO dashboard_departments(dashboard_id,department_id) VALUES (%s,%s)", (dashboard_id, department_id))
         for position, item in enumerate(data.items):
             connection.execute("INSERT INTO dashboard_blocks(dashboard_id,position,group_id,module_id,width,height) VALUES (%s,%s,%s,%s,%s,%s)", (dashboard_id, position, item.group_id, item.module_id, block_width(connection, item), block_height(connection, item)))
-        for role in data.visible_roles:
+        for role in set(data.visible_roles) | ({user["role"]} if user["role"] != "admin" else set()):
             connection.execute("INSERT INTO dashboard_visibility(dashboard_id,role,can_view) VALUES (%s,%s,true)", (dashboard_id, role))
         connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'dashboard.create',%s)", (user["id"], dashboard_id))
     return {"id": dashboard_id}
@@ -426,9 +442,9 @@ def departments(user: User):
     visible = {item["id"] for item in dashboards(user)}
     with db() as connection:
         rows = connection.execute("SELECT id,title FROM departments WHERE scope=%s ORDER BY title", (user["scope"],)).fetchall()
-        links = connection.execute("SELECT id,department_id FROM dashboards WHERE scope=%s", (user["scope"],)).fetchall()
-    return [{**row, "dashboard_count": sum(link["department_id"] == row["id"] and link["id"] in visible for link in links)}
-            for row in rows if user["role"] == "admin" or any(link["department_id"] == row["id"] and link["id"] in visible for link in links)]
+        links = connection.execute("SELECT dashboard_id,department_id FROM dashboard_departments").fetchall()
+    return [{**row, "dashboard_count": sum(link["department_id"] == row["id"] and link["dashboard_id"] in visible for link in links)}
+            for row in rows if user["role"] == "admin" or any(link["department_id"] == row["id"] and link["dashboard_id"] in visible for link in links)]
 
 
 class DepartmentInput(BaseModel):
@@ -481,22 +497,38 @@ def delete_department(department_id: str, request: Request, user: User):
 class DashboardRename(BaseModel):
     title: str = Field(min_length=2, max_length=100)
     department_id: str | None = None
+    department_ids: list[str] | None = Field(default=None, max_length=30)
 
 
 @app.patch("/api/dashboards/{dashboard_id}")
 def rename_dashboard(dashboard_id: str, data: DashboardRename, request: Request, user: User):
     require_csrf(request, user)
     with db() as connection:
-        require_capability(connection, user, "dashboard_rename")
         row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
         if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
             raise HTTPException(404, "Dashboard nicht gefunden")
-        if data.department_id is not None and user["role"] != "admin":
-            raise HTTPException(403, "Nur Admin kann Abteilungen zuordnen")
+        if data.title != row["title"]:
+            require_capability(connection, user, "dashboard_rename")
+        if data.department_id is None and data.department_ids is None and data.title == row["title"]:
+            return {"status": "ok"}
+        if data.department_id is not None or data.department_ids is not None:
+            require_capability(connection, user, "dashboard_assign")
         department_id = data.department_id or row["department_id"]
         if not connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (department_id, user["scope"])).fetchone():
             raise HTTPException(404, "Abteilung nicht gefunden")
         connection.execute("UPDATE dashboards SET title=%s,department_id=%s,updated_at=now() WHERE id=%s", (data.title, department_id, dashboard_id))
+        if data.department_ids is not None:
+            if not data.department_ids or len(set(data.department_ids)) != len(data.department_ids):
+                raise HTTPException(422, "Abteilungen fehlen oder sind doppelt")
+            for entry in data.department_ids:
+                if not connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (entry, user["scope"])).fetchone():
+                    raise HTTPException(404, "Abteilung nicht gefunden")
+            connection.execute("DELETE FROM dashboard_departments WHERE dashboard_id=%s", (dashboard_id,))
+            for entry in data.department_ids:
+                connection.execute("INSERT INTO dashboard_departments(dashboard_id,department_id) VALUES (%s,%s)", (dashboard_id, entry))
+        elif data.department_id is not None:
+            connection.execute("DELETE FROM dashboard_departments WHERE dashboard_id=%s", (dashboard_id,))
+            connection.execute("INSERT INTO dashboard_departments(dashboard_id,department_id) VALUES (%s,%s)", (dashboard_id, department_id))
         connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'dashboard.rename',%s)", (user["id"], dashboard_id))
     return {"status": "ok"}
 
@@ -504,9 +536,9 @@ def rename_dashboard(dashboard_id: str, data: DashboardRename, request: Request,
 @app.delete("/api/dashboards/{dashboard_id}")
 def delete_dashboard(dashboard_id: str, request: Request, user: User):
     require_csrf(request, user)
-    require_admin(user)
     with db() as connection:
-        if not connection.execute("SELECT 1 FROM dashboards WHERE id=%s AND scope=%s", (dashboard_id, user["scope"])).fetchone():
+        require_capability(connection, user, "dashboard_delete")
+        if not connection.execute("SELECT 1 FROM dashboards WHERE id=%s AND scope=%s", (dashboard_id, user["scope"])).fetchone() or not dashboard_permission(connection, dashboard_id, user):
             raise HTTPException(404, "Dashboard nicht gefunden")
         connection.execute("DELETE FROM dashboards WHERE id=%s", (dashboard_id,))
         connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'dashboard.delete',%s)", (user["id"], dashboard_id))
@@ -781,6 +813,8 @@ class NewUser(BaseModel):
     id: str = Field(pattern=r"^[a-z][a-z0-9._-]{2,79}$")
     role: Literal["admin", "oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter"]
     password: str = Field(min_length=12, max_length=200)
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    display_name: str = Field(min_length=1, max_length=100)
 
 class UserRoleInput(BaseModel):
     role: Literal["admin", "oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter"]
@@ -816,7 +850,7 @@ def list_users(user: User):
     require_admin(user)
     with db() as connection:
         return connection.execute(
-            "SELECT id,role,scope,can_manage,active FROM users WHERE scope=%s AND active ORDER BY id",
+            "SELECT id,email,display_name,role,scope,can_manage,active FROM users WHERE scope=%s AND active ORDER BY id",
             (user["scope"],),
         ).fetchall()
 
@@ -828,12 +862,94 @@ def create_user(data: NewUser, request: Request, user: User):
     with db() as connection:
         if connection.execute("SELECT 1 FROM users WHERE id=%s", (data.id,)).fetchone():
             raise HTTPException(409, "Kennung bereits vergeben")
+        if connection.execute("SELECT 1 FROM users WHERE lower(email)=lower(%s)", (data.email,)).fetchone():
+            raise HTTPException(409, "E-Mail bereits vergeben")
         connection.execute(
-            "INSERT INTO users(id,password_hash,role,scope,can_manage) VALUES (%s,%s,%s,%s,%s)",
-            (data.id, password_hash(data.password), data.role, user["scope"], data.role == "admin"),
+            "INSERT INTO users(id,password_hash,role,scope,can_manage,email,display_name) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            (data.id, password_hash(data.password), data.role, user["scope"], data.role == "admin", data.email, data.display_name),
         )
         connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.create',%s)", (user["id"], data.id))
     return {"id": data.id}
+
+
+class UserProfileInput(BaseModel):
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    display_name: str = Field(min_length=1, max_length=100)
+
+
+@app.patch("/api/admin/users/{user_id}/profile")
+def update_user_profile(user_id: str, data: UserProfileInput, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Konto nicht gefunden")
+        if connection.execute("SELECT 1 FROM users WHERE lower(email)=lower(%s) AND id<>%s", (data.email, user_id)).fetchone():
+            raise HTTPException(409, "E-Mail bereits vergeben")
+        connection.execute("UPDATE users SET email=%s,display_name=%s WHERE id=%s", (data.email, data.display_name, user_id))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.profile_set',%s)", (user["id"], user_id))
+    return {"status": "ok"}
+
+
+@app.get("/api/admin/users/{user_id}/departments")
+def get_user_departments(user_id: str, user: User):
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Konto nicht gefunden")
+        return connection.execute("SELECT department_id FROM user_departments WHERE user_id=%s ORDER BY department_id", (user_id,)).fetchall()
+
+
+class DepartmentAssignments(BaseModel):
+    department_ids: list[str] = Field(max_length=100)
+
+
+@app.put("/api/admin/users/{user_id}/departments")
+def set_user_departments(user_id: str, data: DepartmentAssignments, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Konto nicht gefunden")
+        if len(set(data.department_ids)) != len(data.department_ids):
+            raise HTTPException(422, "Abteilung doppelt")
+        for department_id in data.department_ids:
+            if not connection.execute("SELECT 1 FROM departments WHERE id=%s AND scope=%s", (department_id, user["scope"])).fetchone():
+                raise HTTPException(404, "Abteilung nicht gefunden")
+        connection.execute("DELETE FROM user_departments WHERE user_id=%s", (user_id,))
+        for department_id in data.department_ids:
+            connection.execute("INSERT INTO user_departments(user_id,department_id) VALUES (%s,%s)", (user_id, department_id))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.departments_set',%s)", (user["id"], user_id))
+    return {"status": "ok"}
+
+
+@app.get("/api/admin/users/{user_id}/capabilities")
+def get_user_capabilities(user_id: str, user: User):
+    require_admin(user)
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Konto nicht gefunden")
+        return connection.execute("SELECT capability FROM user_capabilities WHERE user_id=%s ORDER BY capability", (user_id,)).fetchall()
+
+
+class CapabilityAssignments(BaseModel):
+    capabilities: list[str] = Field(max_length=10)
+
+
+@app.put("/api/admin/users/{user_id}/capabilities")
+def set_user_capabilities(user_id: str, data: CapabilityAssignments, request: Request, user: User):
+    require_csrf(request, user)
+    require_admin(user)
+    if len(set(data.capabilities)) != len(data.capabilities) or not set(data.capabilities) <= set(MANAGEMENT_CAPABILITIES):
+        raise HTTPException(422, "Unbekannte Berechtigung")
+    with db() as connection:
+        if not connection.execute("SELECT 1 FROM users WHERE id=%s AND scope=%s AND active", (user_id, user["scope"])).fetchone():
+            raise HTTPException(404, "Konto nicht gefunden")
+        connection.execute("DELETE FROM user_capabilities WHERE user_id=%s", (user_id,))
+        for capability in data.capabilities:
+            connection.execute("INSERT INTO user_capabilities(user_id,capability) VALUES (%s,%s)", (user_id, capability))
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.capabilities_set',%s)", (user["id"], user_id))
+    return {"status": "ok"}
 
 
 @app.post("/api/admin/users/{user_id}/password")

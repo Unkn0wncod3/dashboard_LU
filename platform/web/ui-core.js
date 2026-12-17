@@ -255,7 +255,7 @@ function renderAccount(region) {
   panel.append(form); region.append(panel);
 }
 $("#login-form").addEventListener("submit", async event => { event.preventDefault(); $("#login-error").textContent = "";
-  try { await api("/api/login", {method:"POST",body:JSON.stringify({username:$("#username").value,password:$("#password").value})}); state.user = await api("/api/me"); $("#password").value = ""; showWorkspace(); }
+  try { await api("/api/login", {method:"POST",body:JSON.stringify({email:$("#username").value,password:$("#password").value})}); state.user = await api("/api/me"); $("#password").value = ""; showWorkspace(); }
   catch { $("#login-error").textContent = "Anmeldung fehlgeschlagen."; }
 });
 $("#logout").addEventListener("click", async () => { try { await api("/api/logout", {method:"POST"}); } finally { state.user = null; $("#workspace").hidden = true; $("#identity").hidden = true; $("#login-view").hidden = false; } });
