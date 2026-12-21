@@ -9,7 +9,7 @@ async function api(path, options = {}) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 422 && Array.isArray(result.detail)) {
-      const fieldNames = { id: "Kennung", role: "Rolle", password: "Startpasswort", new_password: "Neues Passwort" };
+      const fieldNames = { email: "E-Mail", display_name: "Name", role: "Rolle", password: "Startpasswort", new_password: "Neues Passwort" };
       const reasons = {
         missing: "fehlt",
         string_pattern_mismatch: "hat ein ungültiges Format",

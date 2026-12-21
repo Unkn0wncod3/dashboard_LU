@@ -1,12 +1,15 @@
 """Authorization checks for configurable role hierarchy and user management."""
 import sys
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi import HTTPException
+from starlette.requests import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "platform" / "api"))
-from app import require_lower_role, require_user_action  # noqa: E402
+from app import NewUser, create_user, require_lower_role, require_user_action  # noqa: E402
 
 
 class Connection:
@@ -37,6 +40,30 @@ class Result:
 
 
 class RoleManagementTest(unittest.TestCase):
+    def test_new_user_uses_generated_internal_id(self):
+        class UserConnection:
+            def __init__(self):
+                self.statements = []
+
+            def execute(self, query, params):
+                self.statements.append((query, params))
+                return Result(None)
+
+        connection = UserConnection()
+
+        @contextmanager
+        def fake_db():
+            yield connection
+
+        data = NewUser(role="mitarbeiter", password="a long password", email="person@example.invalid", display_name="Beispiel Person")
+        actor = {"id": "admin", "role": "admin", "scope": "demo"}
+        request = Request({"type": "http", "method": "POST", "path": "/api/admin/users", "headers": []})
+        with patch("app.db", fake_db), patch("app.require_csrf"), patch("app.require_capability"), patch("app.require_delegable_role"), patch("app.password_hash", return_value="hash"):
+            result = create_user(data, request, actor)
+        self.assertRegex(result["id"], r"^user-[0-9a-f]{24}$")
+        self.assertEqual(connection.statements[1][1][0], result["id"])
+        self.assertEqual(connection.statements[2][1], ("admin", result["id"]))
+
     def test_lower_role_only(self):
         connection = Connection()
         actor = {"id": "lead", "role": "bereichsleitung", "scope": "demo"}

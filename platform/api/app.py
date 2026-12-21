@@ -845,7 +845,6 @@ def legacy_category_summary(category: str, user: User):
 
 
 class NewUser(BaseModel):
-    id: str = Field(pattern=r"^[a-z][a-z0-9._-]{2,79}$")
     role: Literal["admin", "oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter"]
     password: str = Field(min_length=12, max_length=200)
     email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
@@ -946,16 +945,15 @@ def create_user(data: NewUser, request: Request, user: User):
     with db() as connection:
         require_capability(connection, user, "user_create")
         require_delegable_role(connection, user, data.role)
-        if connection.execute("SELECT 1 FROM users WHERE id=%s", (data.id,)).fetchone():
-            raise HTTPException(409, "Kennung bereits vergeben")
         if connection.execute("SELECT 1 FROM users WHERE lower(email)=lower(%s)", (data.email,)).fetchone():
             raise HTTPException(409, "E-Mail bereits vergeben")
+        user_id = f"user-{secrets.token_hex(12)}"
         connection.execute(
             "INSERT INTO users(id,password_hash,role,scope,can_manage,email,display_name) VALUES (%s,%s,%s,%s,%s,%s,%s)",
-            (data.id, password_hash(data.password), data.role, user["scope"], data.role == "admin", data.email, data.display_name),
+            (user_id, password_hash(data.password), data.role, user["scope"], data.role == "admin", data.email, data.display_name),
         )
-        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.create',%s)", (user["id"], data.id))
-    return {"id": data.id}
+        connection.execute("INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'user.create',%s)", (user["id"], user_id))
+    return {"id": user_id}
 
 
 class UserProfileInput(BaseModel):

@@ -21,15 +21,15 @@ docker compose ps
 
 Die Oberfläche läuft unter [http://localhost:8080](http://localhost:8080). Nur Nginx ist an `127.0.0.1:8080` gebunden. API und PostgreSQL haben keine Hostports. Das benannte Volume `dashboard_db` bewahrt Daten über Containerneustarts. `docker compose down` stoppt nur die Dienste.
 
-Die SQL-Migrationen erzeugen diese lokalen Testkonten. Die Anmeldung erfolgt mit E-Mail und Passwort; die technische Kennung dient der Suche in der Benutzerverwaltung. Die E-Mail-Adressen mit `localhost.invalid` sind ausschließlich lokale Platzhalter:
+Die SQL-Migrationen erzeugen diese lokalen Testkonten. Die Anmeldung erfolgt mit E-Mail und Passwort. In der Benutzerverwaltung lassen sich Konten nach Name oder E-Mail suchen; die interne ID wird bei neuen Konten automatisch erzeugt. Die E-Mail-Adressen mit `localhost.invalid` sind ausschließlich lokale Platzhalter:
 
-| Kennung | E-Mail | Rolle |
+| E-Mail | Rolle |
 | --- | --- |
-| `admin` | `admin@localhost.invalid` | Admin |
-| `oberbuergermeister` | `oberbuergermeister@localhost.invalid` | Oberbürgermeister |
-| `bereichsleitung` | `bereichsleitung@localhost.invalid` | Bereichsleitung |
-| `abteilungsleitung` | `abteilungsleitung@localhost.invalid` | Abteilungsleitung |
-| `mitarbeiter` | `mitarbeiter@localhost.invalid` | Mitarbeiter |
+| `admin@localhost.invalid` | Admin |
+| `oberbuergermeister@localhost.invalid` | Oberbürgermeister |
+| `bereichsleitung@localhost.invalid` | Bereichsleitung |
+| `abteilungsleitung@localhost.invalid` | Abteilungsleitung |
+| `mitarbeiter@localhost.invalid` | Mitarbeiter |
 
 „Module“ ist das Handbuch der Module und Teilmodule. Die „Übersicht“ öffnet Abteilungen und deren Dashboards ohne Verwaltungsaktionen. Erstellung, Umbenennung, Inhaltsänderung, Zuordnung und Löschen liegen in der „Dashboardverwaltung“. Ein Dashboard kann mehreren Abteilungen zugeordnet werden. „Allgemein“ macht ein Dashboard unabhängig von der Abteilungszuweisung sichtbar, sofern die enthaltenen Teilmodule freigegeben sind. Benutzer erhalten feste Abteilungszuweisungen und können einzelne Dashboard-Verwaltungsrechte erhalten; standardmäßig hat nur Admin diese Rechte. E-Mail und Anzeigename werden als Profilangaben verwaltet. Bestehende Konten haben zunächst keine feste Fachabteilung und müssen in der Benutzerverwaltung zugeordnet werden.
 

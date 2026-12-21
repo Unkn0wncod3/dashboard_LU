@@ -38,9 +38,9 @@ def sign_in(name, password):
 
 assert call(client(), "/api/modules")[0] == 401
 password = os.environ.get("DASHBOARD_TEST_ADMIN_PASSWORD") or getpass.getpass("Lokales Startpasswort: ")
-admin, me = sign_in("admin", password)
+admin, me = sign_in("admin@localhost.invalid", password)
 roles = ("oberbuergermeister", "bereichsleitung", "abteilungsleitung", "mitarbeiter")
-accounts = {role: sign_in(role, password) for role in roles}
+accounts = {role: sign_in(f"{role}@localhost.invalid", password) for role in roles}
 assert all(data["role"] == role for role, (_, data) in accounts.items())
 assert call(client(), "/api/login", {"username": "wallboard", "password": password})[0] == 401
 assert call(admin, "/api/me")[1]["capabilities"] == ["dashboard_layout", "dashboard_edit", "dashboard_rename"]
@@ -89,24 +89,27 @@ finally:
     assert call(admin, capability_path, {"enabled": False}, me["csrf"], "PUT")[0] == 200
 
 temp = "test." + secrets.token_hex(4)
+temp_email = temp + "@localhost.invalid"
 temp_password = secrets.token_urlsafe(18)
-assert call(admin, "/api/admin/users", {"id": temp, "role": "mitarbeiter", "password": temp_password}, me["csrf"])[0] == 201
+status, created_user = call(admin, "/api/admin/users", {"email": temp_email, "display_name": "Testnutzer", "role": "mitarbeiter", "password": temp_password}, me["csrf"])
+assert status == 201 and created_user["id"]
+temp_id = created_user["id"]
 try:
-    temporary, _ = sign_in(temp, temp_password)
-    grant_path = f"/api/admin/users/{temp}/modules/legacy.topic.lsa.table.1"
+    temporary, _ = sign_in(temp_email, temp_password)
+    grant_path = f"/api/admin/users/{temp_id}/modules/legacy.topic.lsa.table.1"
     assert call(admin, grant_path, {"can_read": True}, me["csrf"], "PUT")[0] == 200
     assert call(temporary, "/api/modules/legacy.topic.lsa.table.1")[0] == 200
-    assert call(admin, f"/api/admin/users/{temp}/modules")[1] == [{"module_id": "legacy.topic.lsa.table.1"}]
-    group_path = f"/api/admin/users/{temp}/groups/lichtsignalanlagen"
+    assert call(admin, f"/api/admin/users/{temp_id}/modules")[1] == [{"module_id": "legacy.topic.lsa.table.1"}]
+    group_path = f"/api/admin/users/{temp_id}/groups/lichtsignalanlagen"
     assert call(admin, group_path, {"can_read": True}, me["csrf"], "PUT")[1]["count"] == 8
-    assert len(call(admin, f"/api/admin/users/{temp}/modules")[1]) == 8
+    assert len(call(admin, f"/api/admin/users/{temp_id}/modules")[1]) == 8
     assert call(admin, group_path, {"can_read": False}, me["csrf"], "PUT")[0] == 200
-    assert call(admin, f"/api/admin/users/{temp}/modules")[1] == []
-    assert call(admin, f"/api/admin/users/{temp}/groups/wallboard", {"can_read": True}, me["csrf"], "PUT")[0] == 404
-    assert call(admin, f"/api/admin/users/{temp}/role", {"role": "bereichsleitung"}, me["csrf"], "PATCH")[0] == 200
+    assert call(admin, f"/api/admin/users/{temp_id}/modules")[1] == []
+    assert call(admin, f"/api/admin/users/{temp_id}/groups/wallboard", {"can_read": True}, me["csrf"], "PUT")[0] == 404
+    assert call(admin, f"/api/admin/users/{temp_id}/role", {"role": "bereichsleitung"}, me["csrf"], "PATCH")[0] == 200
     assert call(temporary, "/api/me")[0] == 401
 finally:
-    assert call(admin, f"/api/admin/users/{temp}", csrf=me["csrf"], method="DELETE")[0] == 200
+    assert call(admin, f"/api/admin/users/{temp_id}", csrf=me["csrf"], method="DELETE")[0] == 200
 
 dashboard = {"title": "Temporäres Testdashboard", "view": "department", "department_id": "verkehrstechnik", "items": [{"group_id": "lichtsignalanlagen"}, {"module_id": "legacy.maengel.total"}], "visible_roles": ["mitarbeiter"]}
 status, created = call(admin, "/api/dashboards", dashboard, me["csrf"])
