@@ -3,21 +3,18 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import logging
 import os
 import re
 import secrets
-import threading
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
-from psycopg.types.json import Jsonb
 from data_mode import DATA_MODE, visible_classification
 from modules.catalog import synchronize_catalog
 from modules.map_points import synchronize_map_points
@@ -34,23 +31,6 @@ CAPABILITIES = ("dashboard_layout", "dashboard_create", "dashboard_edit", "dashb
                 "user_module_assign", "user_profile_edit", "user_password_reset", "user_role_assign", "user_rights_assign", "user_delete")
 PERSONAL_CAPABILITIES = {"dashboard_create", "dashboard_edit", "dashboard_rename", "dashboard_assign", "dashboard_delete"}
 REFRESH_SOURCE = "legacy-local-import"
-logger = logging.getLogger(__name__)
-schedule_stop = threading.Event()
-schedule_thread: threading.Thread | None = None
-
-
-def auto_refresh_config() -> tuple[bool, int]:
-    enabled = os.environ.get("MAENGELMELDER_AUTO_REFRESH_ENABLED", "0")
-    if enabled not in {"0", "1"}:
-        raise ValueError("MAENGELMELDER_AUTO_REFRESH_ENABLED muss 0 oder 1 sein")
-    raw_minutes = os.environ.get("MAENGELMELDER_AUTO_REFRESH_MINUTES", "30")
-    try:
-        minutes = int(raw_minutes)
-    except ValueError as error:
-        raise ValueError("MAENGELMELDER_AUTO_REFRESH_MINUTES muss eine ganze Zahl sein") from error
-    if not 15 <= minutes <= 1440:
-        raise ValueError("MAENGELMELDER_AUTO_REFRESH_MINUTES muss zwischen 15 und 1440 liegen")
-    return enabled == "1", minutes
 
 
 @contextmanager
@@ -72,7 +52,6 @@ def password_matches(password: str, stored: str) -> bool:
 
 @app.on_event("startup")
 def initialize() -> None:
-    auto_enabled, auto_minutes = auto_refresh_config()
     with db() as connection:
         with connection.transaction():
             connection.execute("CREATE TABLE IF NOT EXISTS schema_migrations(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())")
@@ -84,30 +63,6 @@ def initialize() -> None:
                 connection.execute("INSERT INTO schema_migrations(version) VALUES (%s)", (version,))
             synchronize_catalog(connection)
             synchronize_map_points(connection)
-            connection.execute(
-                """UPDATE source_refresh_runs SET state='failed',finished_at=now(),
-                   message='Abgleich durch Neustart unterbrochen'
-                   WHERE state IN ('queued','running')"""
-            )
-            connection.execute(
-                """UPDATE source_refresh_schedule SET enabled=%s,interval_minutes=%s,
-                   next_run_at=CASE WHEN NOT %s THEN NULL
-                     WHEN enabled AND interval_minutes=%s AND next_run_at IS NOT NULL THEN next_run_at
-                     ELSE now()+make_interval(mins => %s) END,
-                   updated_at=now(),updated_by='environment' WHERE source_id=%s""",
-                (auto_enabled, auto_minutes, auto_enabled, auto_minutes, auto_minutes, REFRESH_SOURCE),
-            )
-    global schedule_thread
-    schedule_stop.clear()
-    schedule_thread = threading.Thread(target=refresh_schedule_loop, name="maengel-refresh-schedule", daemon=True)
-    schedule_thread.start()
-
-
-@app.on_event("shutdown")
-def stop_refresh_schedule() -> None:
-    schedule_stop.set()
-    if schedule_thread is not None:
-        schedule_thread.join(timeout=3)
 
 
 @app.get("/health")
@@ -670,71 +625,6 @@ def legacy_source(user: User):
     return row or {"status": "empty"}
 
 
-def run_maengel_refresh() -> None:
-    """Run the bounded importer outside the UI request and persist its result."""
-    with db() as connection:
-        connection.execute(
-            "UPDATE source_refresh_runs SET state='running' WHERE source_id='legacy-local-import' AND state='queued'"
-        )
-    try:
-        from fetch_maengelmelder import refresh
-        summary = refresh()
-    except PermissionError as error:
-        state, message, summary = "blocked", str(error)[:300], None
-    except Exception as error:
-        state, message, summary = "failed", f"Abruf fehlgeschlagen ({type(error).__name__})", None
-    else:
-        state, message = "succeeded", "Abgleich abgeschlossen"
-    with db() as connection:
-        connection.execute(
-            """UPDATE source_refresh_runs SET state=%s,finished_at=now(),message=%s,summary=%s
-               WHERE source_id='legacy-local-import'""",
-            (state, message, Jsonb(summary) if summary is not None else None),
-        )
-
-
-def claim_scheduled_refresh() -> bool:
-    """Claim one due run atomically across API workers; never contact the source here."""
-    if os.environ.get("MAENGELMELDER_WEB_CRAWL_ENABLED") != "1":
-        return False
-    with db() as connection:
-        with connection.transaction():
-            schedule = connection.execute(
-                """SELECT enabled FROM source_refresh_schedule
-                   WHERE source_id=%s AND enabled AND next_run_at<=now() FOR UPDATE""",
-                (REFRESH_SOURCE,),
-            ).fetchone()
-            if not schedule:
-                return False
-            started = connection.execute(
-                """INSERT INTO source_refresh_runs(source_id,state,requested_by)
-                   VALUES (%s,'queued','system')
-                   ON CONFLICT(source_id) DO UPDATE SET state='queued',requested_by='system',
-                     requested_at=now(),finished_at=NULL,summary=NULL,message=''
-                   WHERE source_refresh_runs.state NOT IN ('queued','running')
-                   RETURNING source_id""",
-                (REFRESH_SOURCE,),
-            ).fetchone()
-            if not started:
-                return False
-            connection.execute(
-                """UPDATE source_refresh_schedule SET next_run_at=now()+make_interval(mins => interval_minutes)
-                   WHERE source_id=%s""", (REFRESH_SOURCE,),
-            )
-            return True
-
-
-def refresh_schedule_loop() -> None:
-    """A small DB timer; each due run uses the same importer as the admin button."""
-    while not schedule_stop.wait(30):
-        try:
-            if claim_scheduled_refresh():
-                run_maengel_refresh()
-        except Exception as error:
-            # Keep the timer alive without putting source or database details in logs.
-            logger.warning("Quellenplaner: Lauf fehlgeschlagen (%s)", type(error).__name__)
-
-
 @app.get("/api/admin/sources/maengelmelder/refresh")
 def maengel_refresh_status(user: User):
     if user["role"] != "admin":
@@ -755,7 +645,7 @@ def maengel_refresh_status(user: User):
 
 
 @app.post("/api/admin/sources/maengelmelder/refresh", status_code=202)
-def start_maengel_refresh(request: Request, background_tasks: BackgroundTasks, user: User):
+def start_maengel_refresh(request: Request, user: User):
     require_csrf(request, user)
     if user["role"] != "admin":
         raise HTTPException(403, "Nur Admin")
@@ -777,7 +667,6 @@ def start_maengel_refresh(request: Request, background_tasks: BackgroundTasks, u
             "INSERT INTO audit_events(actor_id,action,resource_id) VALUES (%s,'source.refresh_requested','legacy-local-import')",
             (user["id"],),
         )
-    background_tasks.add_task(run_maengel_refresh)
     return {"status": "queued"}
 
 

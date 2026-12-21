@@ -1,4 +1,4 @@
-"""Bounded manual or scheduled web refresh; PostgreSQL is the persistent inventory.
+"""Complete paginated web refresh; PostgreSQL is the persistent inventory.
 
 No JSON or HTML is saved locally. Requests are limited to the known host.
 The operator may explicitly disable the robots.txt check for this local crawler.
@@ -9,6 +9,7 @@ import argparse
 import os
 import time
 from datetime import datetime, timezone
+from typing import Callable
 from urllib.parse import urlencode, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.robotparser import RobotFileParser
@@ -24,6 +25,9 @@ ROBOTS_URL = f"https://{HOST}/robots.txt"
 USER_AGENT = "Stadt-Ludwigshafen-Dashboard/1.0 (begrenzter lokaler Datenabgleich)"
 ROWS_PER_PAGE = 100
 REQUEST_TIMEOUT = 15
+MAX_PAGES = 1000
+MAX_REPORTS = 100_000
+MAX_RUN_SECONDS = 30 * 60
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -71,60 +75,74 @@ def fetch_page(opener, page: int) -> dict:
     return result
 
 
-def refresh(max_pages: int = 3, delay_seconds: float = 2.0) -> dict[str, int | str]:
+def refresh(max_pages: int = MAX_PAGES, delay_seconds: float = 2.0,
+            progress: Callable[[int, int, int], None] | None = None) -> dict[str, int | str]:
     if os.environ.get("MAENGELMELDER_WEB_CRAWL_ENABLED") != "1":
         raise PermissionError("Mängelmelder-Webcrawler ist deaktiviert")
-    if not 1 <= max_pages <= 20 or not 1 <= delay_seconds <= 30:
-        raise ValueError("Abrufgrenzen: 1–20 Seiten und 1–30 Sekunden Pause")
+    if not 1 <= max_pages <= MAX_PAGES or not 1 <= delay_seconds <= 30:
+        raise ValueError(f"Abrufgrenzen: 1–{MAX_PAGES} Seiten und 1–30 Sekunden Pause")
     opener = build_opener(NoRedirect())
     if os.environ.get("MAENGELMELDER_IGNORE_ROBOTS_TXT") != "1":
         allowed_by_robots(opener)
     with db() as connection:
         known_ids = {row["id"] for row in connection.execute("SELECT id FROM legacy_reports").fetchall()}
 
+    deadline = time.monotonic() + MAX_RUN_SECONDS
     collected: dict[str, dict] = {}
-    portal_totals: set[int] = set()
-    stop_reason = "Seitenlimit erreicht"
+    portal_total: int | None = None
     fetched_pages = 0
     for page_number in range(1, max_pages + 1):
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Gesamtabruf nach 30 Minuten abgebrochen; kein Teilbestand importiert")
         page = fetch_page(opener, page_number)
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Gesamtabruf nach 30 Minuten abgebrochen; kein Teilbestand importiert")
         fetched_pages += 1
-        if page["gemeldete_gesamtzahl"] is not None:
-            portal_totals.add(page["gemeldete_gesamtzahl"])
-        seen_known = False
+        reported_total = page["gemeldete_gesamtzahl"]
+        if page_number == 1:
+            if not isinstance(reported_total, int) or not 1 <= reported_total <= MAX_REPORTS:
+                raise ValueError("Portal-Gesamtzahl fehlt oder liegt außerhalb der Abrufgrenze")
+            portal_total = reported_total
+        elif reported_total is not None and reported_total != portal_total:
+            raise ValueError("Portal-Gesamtzahl hat sich während des Abrufs geändert")
+        previous_count = len(collected)
         for record in page["maengel"]:
             message_id = record["id"]
-            if message_id in known_ids:
-                seen_known = True
             collected.setdefault(message_id, {key: record[key] for key in (
                 "id", "beschreibung", "ort", "gemeldet_am", "kategorie", "status", "detail_url")})
-        if seen_known:
-            stop_reason = "Bekannte Meldung erreicht"
+        if len(collected) == previous_count:
+            raise ValueError(f"Listenseite {page_number} wiederholt nur bekannte Meldungen")
+        if len(collected) > portal_total:
+            raise ValueError("Mehr eindeutige Meldungen als vom Portal gemeldet")
+        if progress is not None:
+            progress(fetched_pages, len(collected), portal_total)
+        if len(collected) == portal_total:
             break
         if page_number < max_pages:
             time.sleep(delay_seconds)
+    if len(collected) != portal_total:
+        raise ValueError(f"Abruf unvollständig: {len(collected)} von {portal_total} Meldungen nach {fetched_pages} Seiten")
 
     now = datetime.now(timezone.utc).isoformat()
-    portal_total = next(iter(portal_totals)) if len(portal_totals) == 1 else None
     document = {
         "erstellt_am": now,
         "maengel": list(collected.values()),
         "abdeckung": {
             "vom_portal_gemeldete_gesamtzahl": portal_total,
-            "vollstaendig": False,
-            "hinweis": f"Begrenzter Webabgleich ({fetched_pages} Seiten; {stop_reason}). Ältere Statuswerte können veraltet sein.",
+            "vollstaendig": True,
+            "hinweis": f"Alle {portal_total} vom Portal gemeldeten Einträge auf {fetched_pages} Seiten abgerufen. Früher gespeicherte, dort nicht mehr sichtbare Einträge bleiben im Bestand.",
         },
     }
     validated, rows = validate_document(document)
     received, total = import_document(validated, rows)
     return {"abgerufene_seiten": fetched_pages, "gepruefte_meldungen": received,
             "neue_meldungen": sum(module_id not in known_ids for module_id in collected),
-            "datenbankbestand": total, "abbruchgrund": stop_reason}
+            "datenbankbestand": total, "portal_gesamtzahl": portal_total}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Mängelmelder begrenzt aus dem Web in PostgreSQL aktualisieren")
-    parser.add_argument("--max-pages", type=int, default=3)
+    parser = argparse.ArgumentParser(description="Alle Mängelmelder-Seiten geprüft in PostgreSQL aktualisieren")
+    parser.add_argument("--max-pages", type=int, default=MAX_PAGES)
     parser.add_argument("--delay-seconds", type=float, default=2.0)
     args = parser.parse_args()
     try:

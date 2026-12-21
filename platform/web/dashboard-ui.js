@@ -130,8 +130,16 @@ async function renderMaengelRefresh(controls,region,dashboardId){
     const run=info.run;
     button.disabled=!info.available||["queued","running"].includes(run?.state);
     if(!info.available)status.textContent=info.reason;
-    else if(run?.state==="queued"||run?.state==="running")status.textContent="Abruf läuft …";
-    else if(run?.state==="succeeded")status.textContent=`Letzter Abruf: ${run.summary?.neue_meldungen??0} neue Meldungen`;
+    else if(run?.state==="queued")status.textContent="Abruf wartet auf den Worker …";
+    else if(run?.state==="running"){
+      const progress=run.summary,done=progress?.gepruefte_meldungen,total=progress?.portal_gesamtzahl;
+      status.textContent=Number.isInteger(done)&&Number.isInteger(total)&&total>0
+        ?`Abruf läuft: Seite ${progress.abgerufene_seiten} · ${done.toLocaleString("de-DE")} von ${total.toLocaleString("de-DE")} Meldungen (${Math.floor(done/total*100)} %)`
+        :"Abruf läuft: erste Seite wird geladen …";
+    }
+    else if(run?.state==="succeeded")status.textContent=run.summary?.portal_gesamtzahl
+      ?`Letzter Abruf: ${run.summary.portal_gesamtzahl.toLocaleString("de-DE")} Meldungen auf ${run.summary.abgerufene_seiten} Seiten (${(run.summary.neue_meldungen??0).toLocaleString("de-DE")} neu)`
+      :"Letzter Abruf abgeschlossen";
     else if(run?.state==="blocked"||run?.state==="failed")status.textContent=run.message||"Abruf nicht abgeschlossen";
     else status.textContent="Noch kein Webabgleich gestartet";
     if(info.schedule?.enabled){

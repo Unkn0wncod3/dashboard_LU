@@ -50,17 +50,81 @@ class WebAdapterTests(unittest.TestCase):
         self.assertEqual(result["fehler"], [])
         self.assertNotIn("bild_url", result["maengel"][0])
 
-    def test_refresh_stops_at_existing_id_and_imports_only_fetched_rows(self):
-        page = _analysiere_html_inhalt(html_record("124") + html_record("123"), dateiname="synthetisch", seite=1)
+    def test_refresh_reads_every_page_even_after_existing_id(self):
+        pages = [
+            _analysiere_html_inhalt(html_record("124") + html_record("123") + '<span id="wdw-pager-total-entries" data-entries-count="4"></span>', dateiname="synthetisch", seite=1),
+            _analysiere_html_inhalt(html_record("122") + html_record("121") + '<span id="wdw-pager-total-entries" data-entries-count="4"></span>', dateiname="synthetisch", seite=2),
+        ]
         with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "1", "MAENGELMELDER_IGNORE_ROBOTS_TXT": "0"}),
               patch.object(web, "allowed_by_robots"), patch.object(web, "db", FakeDatabase()),
-              patch.object(web, "fetch_page", return_value=page) as fetch,
-              patch.object(web, "import_document", return_value=(2, 101)) as imported):
+              patch.object(web, "fetch_page", side_effect=pages) as fetch,
+              patch.object(web.time, "sleep"),
+              patch.object(web, "import_document", return_value=(4, 101)) as imported):
             result = web.refresh(max_pages=3, delay_seconds=1)
-        fetch.assert_called_once()
-        self.assertEqual(result["neue_meldungen"], 1)
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(result["neue_meldungen"], 3)
+        self.assertEqual(result["portal_gesamtzahl"], 4)
         self.assertEqual(result["datenbankbestand"], 101)
-        self.assertEqual([row[0] for row in imported.call_args.args[1]], ["124", "123"])
+        self.assertEqual([row[0] for row in imported.call_args.args[1]], ["124", "123", "122", "121"])
+        self.assertTrue(imported.call_args.args[0]["abdeckung"]["vollstaendig"])
+
+    def test_incomplete_page_limit_does_not_import(self):
+        page = _analysiere_html_inhalt(html_record("124") + '<span id="wdw-pager-total-entries" data-entries-count="2"></span>', dateiname="synthetisch", seite=1)
+        with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "1", "MAENGELMELDER_IGNORE_ROBOTS_TXT": "1"}),
+              patch.object(web, "db", FakeDatabase()), patch.object(web, "fetch_page", return_value=page),
+              patch.object(web, "import_document") as imported):
+            with self.assertRaisesRegex(ValueError, "Abruf unvollständig"):
+                web.refresh(max_pages=1, delay_seconds=1)
+        imported.assert_not_called()
+
+    def test_refresh_continues_beyond_three_pages(self):
+        pages = [
+            _analysiere_html_inhalt(
+                html_record(str(200 + number)) + '<span id="wdw-pager-total-entries" data-entries-count="4"></span>',
+                dateiname="synthetisch", seite=number,
+            ) for number in range(1, 5)
+        ]
+        progress = []
+        with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "1", "MAENGELMELDER_IGNORE_ROBOTS_TXT": "1"}),
+              patch.object(web, "db", FakeDatabase()), patch.object(web, "fetch_page", side_effect=pages) as fetch,
+              patch.object(web.time, "sleep"), patch.object(web, "import_document", return_value=(4, 105))):
+            result = web.refresh(delay_seconds=1, progress=lambda page, count, total: progress.append((page, count, total)))
+        self.assertEqual(fetch.call_count, 4)
+        self.assertEqual(result["gepruefte_meldungen"], 4)
+        self.assertEqual(progress, [(1, 1, 4), (2, 2, 4), (3, 3, 4), (4, 4, 4)])
+
+    def test_repeated_page_does_not_import(self):
+        page = _analysiere_html_inhalt(
+            html_record("124") + '<span id="wdw-pager-total-entries" data-entries-count="2"></span>',
+            dateiname="synthetisch", seite=1,
+        )
+        with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "1", "MAENGELMELDER_IGNORE_ROBOTS_TXT": "1"}),
+              patch.object(web, "db", FakeDatabase()), patch.object(web, "fetch_page", return_value=page),
+              patch.object(web.time, "sleep"), patch.object(web, "import_document") as imported):
+            with self.assertRaisesRegex(ValueError, "wiederholt"):
+                web.refresh(max_pages=2, delay_seconds=1)
+        imported.assert_not_called()
+
+    def test_deadline_stops_before_import(self):
+        with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "1", "MAENGELMELDER_IGNORE_ROBOTS_TXT": "1"}),
+              patch.object(web, "db", FakeDatabase()), patch.object(web, "MAX_RUN_SECONDS", -1),
+              patch.object(web, "fetch_page") as fetch, patch.object(web, "import_document") as imported):
+            with self.assertRaisesRegex(TimeoutError, "30 Minuten"):
+                web.refresh(delay_seconds=1)
+        fetch.assert_not_called()
+        imported.assert_not_called()
+
+    def test_changed_portal_total_does_not_import(self):
+        pages = [
+            _analysiere_html_inhalt(html_record("124") + '<span id="wdw-pager-total-entries" data-entries-count="3"></span>', dateiname="synthetisch", seite=1),
+            _analysiere_html_inhalt(html_record("125") + '<span id="wdw-pager-total-entries" data-entries-count="4"></span>', dateiname="synthetisch", seite=2),
+        ]
+        with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "1", "MAENGELMELDER_IGNORE_ROBOTS_TXT": "1"}),
+              patch.object(web, "db", FakeDatabase()), patch.object(web, "fetch_page", side_effect=pages),
+              patch.object(web.time, "sleep"), patch.object(web, "import_document") as imported):
+            with self.assertRaisesRegex(ValueError, "Gesamtzahl hat sich"):
+                web.refresh(max_pages=2, delay_seconds=1)
+        imported.assert_not_called()
 
     def test_disabled_crawler_makes_no_network_request(self):
         with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "0"}),
@@ -70,7 +134,7 @@ class WebAdapterTests(unittest.TestCase):
         robots.assert_not_called()
 
     def test_explicit_robots_override_skips_only_robots_request(self):
-        page = _analysiere_html_inhalt(html_record("123"), dateiname="synthetisch", seite=1)
+        page = _analysiere_html_inhalt(html_record("123") + '<span id="wdw-pager-total-entries" data-entries-count="1"></span>', dateiname="synthetisch", seite=1)
         with (patch.dict(os.environ, {"MAENGELMELDER_WEB_CRAWL_ENABLED": "1", "MAENGELMELDER_IGNORE_ROBOTS_TXT": "1"}),
               patch.object(web, "allowed_by_robots") as robots, patch.object(web, "db", FakeDatabase()),
               patch.object(web, "fetch_page", return_value=page) as fetch,

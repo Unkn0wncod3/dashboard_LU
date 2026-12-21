@@ -59,17 +59,13 @@ subprocess.run(['docker', 'compose', 'exec', '-T', 'api', 'python', 'import_maen
 '@ | python -
 ```
 
-Der frühere Abruf lieferte 10.592 eindeutige Meldungen und dokumentierte drei fehlende Ortsangaben. Diese Zahlen sind kein Beleg für einen vollständigen aktuellen Bestand. Quelle und lokale Übernahmezeit werden getrennt geführt. Der vorbereitete **manuelle, begrenzte Webabgleich** der öffentlich sichtbaren Liste wird so aufgerufen:
+Der frühere Abruf lieferte 10.592 eindeutige Meldungen und dokumentierte drei fehlende Ortsangaben. Diese Zahlen sind kein Beleg für einen vollständigen aktuellen Bestand. Quelle und lokale Übernahmezeit werden getrennt geführt. Ein berechtigter manueller Webabgleich wird im Mängelmelder-Dashboard mit „Webdaten aktualisieren“ angefordert und vom Worker ausgeführt.
 
-```powershell
-docker compose exec -T api python fetch_maengelmelder.py --max-pages 3
-```
+Der Webadapter ist standardmäßig mit `MAENGELMELDER_WEB_CRAWL_ENABLED=0` gesperrt. `MAENGELMELDER_IGNORE_ROBOTS_TXT=0` aktiviert die Prüfung von `robots.txt`; mit dem ausdrücklich gesetzten Wert `1` wird nur diese Prüfung übersprungen. Der Betreiber schließt den Listenendpunkt derzeit für Crawler aus. Die technische Einstellung ersetzt keine Prüfung von Nutzungsbedingungen, Datenrechten oder internen Vorgaben. Nach zulässiger Freigabe ruft der Adapter alle Listenseiten mit Pause und Timeout ab, auch wenn bereits gespeicherte IDs vorkommen. Die vom Portal gemeldete Gesamtzahl muss am Ende mit der Zahl eindeutiger abgerufener Meldungen übereinstimmen. Bei fehlenden oder widersprüchlichen Seiten und bei Überschreiten der Schutzgrenzen von 1000 Seiten beziehungsweise 100.000 Meldungen wird der Lauf ohne Import als Fehler beendet. Erst nach vollständiger Prüfung speichert er die Meldungen und berechnet Kennzahlen aus dem Datenbankbestand. Früher gespeicherte, inzwischen nicht mehr sichtbare Einträge werden nicht automatisch gelöscht. Kein Abruf läuft bei einem Dashboard-Aufruf oder Containerstart.
 
-Der Webadapter ist standardmäßig mit `MAENGELMELDER_WEB_CRAWL_ENABLED=0` gesperrt. `MAENGELMELDER_IGNORE_ROBOTS_TXT=0` aktiviert die Prüfung von `robots.txt`; mit dem ausdrücklich gesetzten Wert `1` wird nur diese Prüfung übersprungen. Der Betreiber schließt den Listenendpunkt derzeit für Crawler aus. Die technische Einstellung ersetzt keine Prüfung von Nutzungsbedingungen, Datenrechten oder internen Vorgaben. Der Adapter ruft höchstens die angegebene Zahl Seiten mit Pause und Timeout ab, verarbeitet pro Seite höchstens 100 Meldungen und stoppt nach der ersten Seite mit einer bereits gespeicherten ID. Er speichert neue Meldungen und geänderte Felder nach Validierung direkt in PostgreSQL und berechnet die Kennzahlen aus **allen** dort gespeicherten Meldungen. Bei einem Fehler bleibt der bisherige Bestand erhalten. Ältere Meldungsstatus können bei einem begrenzten Abgleich veraltet bleiben; der Datenqualitätsvermerk weist darauf hin. Kein Abruf läuft bei einem Dashboard-Aufruf oder Containerstart.
+Der Mängelmelder läuft als eigener Docker-Service `maengelmelder`. Die API liest für Ansichten nur den gespeicherten PostgreSQL-Bestand. Ein Klick auf „Webdaten aktualisieren“ legt einen Auftrag in der Datenbank ab; ausschließlich der Worker führt den Webabruf aus. Die Oberfläche zeigt währenddessen die bearbeitete Seite und die Anzahl erfasster Meldungen. Ein vollständiger Lauf kann bei vielen Seiten mehrere Minuten dauern; nach 30 Minuten wird er ohne Teilimport abgebrochen. Auch die Automatik läuft im Worker. Das Intervall wird in `.env` mit `MAENGELMELDER_AUTO_REFRESH_MINUTES=10` eingestellt (zulässig: 10 bis 1440 Minuten). Der Worker prüft alle fünf Sekunden auf Aufträge und fällige Läufe. Der nächste Termin steht in `source_refresh_schedule`, der Laufstatus in `source_refresh_runs`. Nach einem Lauf beginnt das Intervall erneut, damit lang dauernde Abrufe nicht unmittelbar den nächsten auslösen. Manuelle und automatische Läufe überlappen nicht. Nur Admin darf den Status lesen oder einen manuellen Abruf anfordern; der Start ist durch CSRF geschützt. Ein im Worker unterbrochener Abruf wird bei dessen Neustart als fehlgeschlagen markiert. Änderungen der `.env` erfordern `docker compose up -d --build --wait`.
 
-Im Mängelmelder-Dashboard sieht Admin „Webdaten aktualisieren“ und den Status der Automatik. Die Automatik wird ausschließlich in `.env` mit `MAENGELMELDER_AUTO_REFRESH_ENABLED=0` oder `1` und `MAENGELMELDER_AUTO_REFRESH_MINUTES=30` konfiguriert. Zulässig sind 15 bis 1440 Minuten. Nach einer Änderung muss `docker compose up -d --build --wait` ausgeführt werden, damit die API die neuen Werte übernimmt. Der nächste Lauf wird in `source_refresh_schedule` gespeichert; der API-Prozess prüft alle 30 Sekunden, ob er fällig ist. Manuelle und automatische Läufe verwenden denselben DB-Importer und überlappen nicht. Der Laufstatus wird in `source_refresh_runs` gespeichert. Nur Admin darf den Status lesen oder einen manuellen Abruf starten; der Start ist durch CSRF geschützt. Ein unterbrochener Abruf wird beim Neustart als fehlgeschlagen markiert.
-
-**Aktueller Zugriffsstand (10.12.2026):** Der Listenendpunkt ist durch `robots.txt` für Crawler ausgeschlossen. Der lokale Betreiber dieser Installation hat den begrenzten Einzelabruf ausdrücklich angefordert und kann den technischen Override in seiner nicht versionierten `.env` setzen. Die Automatik bleibt dabei ausgeschaltet. Die lokale historische Datenbank bleibt unabhängig vom Webabruf nutzbar.
+**Aktueller Zugriffsstand (10.12.2026):** Der Listenendpunkt ist durch `robots.txt` für Crawler ausgeschlossen. Deshalb bleiben `MAENGELMELDER_WEB_CRAWL_ENABLED=0` und `MAENGELMELDER_AUTO_REFRESH_ENABLED=0` die Voreinstellungen. Das Zehn-Minuten-Intervall ist technisch vorbereitet; die Freigabe für vollständige und regelmäßige Abrufe ist gesondert zu klären. Die lokale historische Datenbank bleibt unabhängig vom Webabruf nutzbar.
 
 ### Datenherkunft
 
@@ -77,7 +73,7 @@ Alle aktiven Quellenkennungen sind in `platform/api/sources/registry.py` beschri
 
 | Quelle | Ursprung | Weg in die Datenbank | Aktualisierung |
 | --- | --- | --- | --- |
-| `legacy-local-import` | Historische lokale JSON-Kopie und begrenzter Webabgleich der Mängelmelder-Liste | `import_maengelmelder.py` oder `fetch_maengelmelder.py`: validieren, in `legacy_reports` speichern und aus dem DB-Bestand Kennzahlen und Kategorien in `module_values` schreiben | Manuell oder optional alle 30 Minuten, sobald der Zugriff zulässig ist |
+| `legacy-local-import` | Historische lokale JSON-Kopie und vollständiger, geprüfter Abruf der Mängelmelder-Liste | `import_maengelmelder.py` oder der Worker `maengel_worker.py`: validieren, in `legacy_reports` speichern und aus dem DB-Bestand Kennzahlen und Kategorien in `module_values` schreiben | Manuell oder optional alle 10 Minuten, sobald der Zugriff zulässig ist |
 | `legacy-synthetic-reference` | `synthetic_departments_and_topics.json` und `synthetic_map_markers.json` unter `platform/api/reference_data/synthetic/` | Synthetische Referenzwerte aus den Moduldefinitionen; frühe SQL-Seeds bleiben als Migrationshistorie bestehen | Keine automatische Aktualisierung |
 
 Der historische Mängelmelder-Importer liest JSON über **Standardeingabe**. Der Webadapter verwendet den bereits gespeicherten Datenbankbestand und benötigt diese JSON-Datei nach dem Erstimport nicht mehr. Die Herkunftsbeschreibung im Code enthält weder den Datenbestand noch Zugangsdaten.
@@ -130,8 +126,10 @@ Ein Adapter für `beispiel-excel` kann dann in **einem** `SourceBatch` alle aus 
 | `platform/api/migrations/012_source_refresh_runs.sql` | Persistierter Status für Admin-Quellenabgleiche |
 | `platform/api/migrations/013_source_refresh_schedule.sql` | Persistierter Zeitpunkt für die Quellenplanung |
 | `platform/api/migrations/014_configurable_source_schedule.sql` | Konfigurierbares Intervall für die Quellenplanung |
+| `platform/api/migrations/018_ten_minute_source_schedule.sql` | Zehn-Minuten-Intervall für den separaten Worker |
 | `platform/api/import_maengelmelder.py` | Validierter lokaler Mängelmelder-Import |
-| `platform/api/fetch_maengelmelder.py` | Begrenzter manueller Webabgleich in den DB-Bestand |
+| `platform/api/fetch_maengelmelder.py` | Begrenzter Webadapter für den DB-Bestand |
+| `platform/api/maengel_worker.py` | Eigenständiger Timer und Auftragsverarbeitung |
 | `test/platform_smoke.py` | API- und Rechteprüfung des gestarteten Stacks |
 
 ```powershell

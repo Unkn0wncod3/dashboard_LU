@@ -23,10 +23,10 @@ SOURCES = {
     "legacy-local-import": SourceDefinition(
         id="legacy-local-import",
         title="Mängelmelder: lokaler Datenbankbestand",
-        origin="Historische JSON-Kopie und begrenzte Abrufe der öffentlichen Mängelmelder-Liste Ludwigshafen; Vollständigkeit ungeprüft.",
-        method="Validierter Erstimport oder begrenzter Webabgleich; Meldungen bleiben in PostgreSQL.",
-        update_mode="Webabgleich nur bei manuellem Aufruf und sofern die Zugriffsregeln ihn erlauben; keine Live-Daten.",
-        adapter="platform/api/import_maengelmelder.py; platform/api/fetch_maengelmelder.py",
+        origin="Historische JSON-Kopie und geprüfter Abruf aller Listenseiten des öffentlichen Mängelmelders Ludwigshafen; historische Vollständigkeit ungeprüft.",
+        method="Validierter Erstimport oder vollständiger, abgeglichener Webabruf; Meldungen bleiben in PostgreSQL.",
+        update_mode="Webabgleich im separaten Worker auf Admin-Anfrage oder optional alle zehn Minuten; nur bei erlaubtem Zugriff. Keine Live-Daten.",
+        adapter="platform/api/import_maengelmelder.py; platform/api/maengel_worker.py; platform/api/fetch_maengelmelder.py",
         reference="Früherer Git-Stand e683184:maengelmelder_daten/maengel.json; https://ludwigshafen.maengelmelder.de/bms/list.ajax",
     ),
     "legacy-synthetic-reference": SourceDefinition(
