@@ -223,7 +223,7 @@ async function renderPermissionsPage(region){
 async function renderUsersPage(region){
   const users=await api("/api/admin/users"),search=node("input"),list=node("div","admin-list");
   search.type="search";search.placeholder="Nach Name oder E-Mail suchen";search.setAttribute("aria-label","Nutzer suchen");region.append(search,list);
-  function draw(){clear(list);const term=search.value.toLocaleLowerCase("de").trim();for(const user of users.filter(item=>`${user.display_name===user.id?"":user.display_name} ${user.email}`.toLocaleLowerCase("de").includes(term))){const row=node("article","admin-list-row"),info=node("div");info.append(node("strong","",userLabel(user)),node("small","",`${user.email||"Keine E-Mail"} · ${roleNames[user.role]||user.role}`));row.append(info,action("Bearbeiten →",()=>navigate("userDetail",user.id)));list.append(row);}if(!list.children.length)list.append(node("p","muted","Keine Nutzer gefunden."));}
+  function draw(){clear(list);const term=search.value.toLocaleLowerCase("de").trim();for(const user of users.filter(item=>`${item.display_name===item.id?"":item.display_name} ${item.email}`.toLocaleLowerCase("de").includes(term))){const row=node("article","admin-list-row"),info=node("div");info.append(node("strong","",userLabel(user)),node("small","",`${user.email||"Keine E-Mail"} · ${roleNames[user.role]||user.role}`));row.append(info,action("Bearbeiten →",()=>navigate("userDetail",user.id)));list.append(row);}if(!list.children.length)list.append(node("p","muted","Keine Nutzer gefunden."));}
   search.addEventListener("input",draw);draw();
 }
 
