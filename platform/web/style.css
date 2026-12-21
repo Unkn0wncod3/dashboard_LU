@@ -165,7 +165,12 @@ td{min-width:100px}
 .category-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:7px;margin-top:15px}
 .category-link{border:1px solid #e0e3e6;background:#fafbfb;border-radius:8px;padding:10px;text-align:left;color:#343e48}
 .category-link:hover{background:#f0f2f4}
-.layer-controls label{background:#f6f7f8;border:1px solid #e2e5e8;padding:7px 10px;border-radius:7px;font-size:13px}
+.map-layer-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.map-layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0 18px}
+.map-layer-group{border:1px solid #e2e6ea;border-radius:11px;padding:12px;background:#fafbfc;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.map-layer-group h3{font-size:13px;margin:0 0 3px;color:#51606c}
+.map-layer-toggle{border:1px solid #dce1e6;background:#fff;color:#5a6570;border-radius:8px;padding:9px 11px;text-align:left;font-size:13px}
+.map-layer-toggle.active{background:#e8f0f3;border-color:#96b6c4;color:#244355;font-weight:650}
 .map-frame{height:min(62vh,560px);min-height:420px}
 .osm-map{overflow:hidden;border:1px solid #dce1e3;border-radius:11px;background:#e8ebea}
 .osm-map .leaflet-control-zoom{border:1px solid #d9dfe3!important;border-radius:9px;overflow:hidden;box-shadow:0 3px 12px #24313a1c}
@@ -173,11 +178,14 @@ td{min-width:100px}
 .osm-map .leaflet-control-zoom a:hover{background:#f1f3f4}
 .osm-map .leaflet-control-attribution{background:#ffffffeb;color:#59646d;font-size:11px;padding:2px 6px;border-radius:6px 0 0 0}
 .osm-map .leaflet-control-attribution a{color:#2e536b}
-.osm-marker{display:grid;place-items:center;border:0;background:transparent}
-.osm-marker span{display:block;width:17px;height:17px;border-radius:50%;background:#34424e;border:3px solid #fff;box-shadow:0 2px 10px #1e2d3880}
-.osm-marker:focus-visible span{outline:2px solid #1e2d38;outline-offset:3px}
+.osm-marker{border:0;background:transparent}
+.marker-pin{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#39586a;border:3px solid #fff;box-shadow:0 2px 10px #1e2d3880;color:#fff}
+.marker-symbol{display:block;transform:rotate(45deg);font-size:18px;line-height:1;font-weight:750}
+.marker-traffic_signal{background:#b24b44}.marker-road_marking{background:#a86a29}.marker-abfall{background:#54834c}.marker-beleuchtung{background:#a88727}.marker-verkehr{background:#4b6f93}.marker-gruen{background:#43875f}.marker-haltestelle{background:#5f5ba2}
+.osm-marker:focus-visible .marker-pin{outline:2px solid #1e2d38;outline-offset:3px}
 .map-note{color:#68727b;font-size:12px;margin:9px 0}
 .map-detail{background:#f6f7f8;padding:14px;border-radius:8px;margin-top:14px;min-height:55px}
 .map-detail p{margin:5px 0}
+.map-detail h3{margin:0 0 5px;font-size:17px}.map-detail-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:5px 0;border-top:1px solid #e3e7ea;font-size:13px}.map-detail-row strong{color:#53606b}.map-synthetic{color:#815b25;font-size:12px;font-weight:650}
 @media(max-width:850px){.metric-cluster{grid-column:1/-1}}
 @media(max-width:720px){.workspace{display:block}.sidebar{padding:8px 14px;border-right:0;border-bottom:1px solid #e6e8eb}.sidebar nav{display:flex;overflow:auto}.nav-button{white-space:nowrap}.sidebar-label{display:none}.content{padding:24px 16px}.topbar{padding:0 16px}.brand{font-size:15px}.kind-table,.kind-series,.kind-distribution,.kind-schematic,.kind-reports,.metric-cluster{grid-column:auto}.metric-cluster{grid-template-columns:1fr}.cluster-item{border-right:0;border-bottom:1px solid #eceef0}.cluster-item:last-child{border-bottom:0}.bar-row{grid-template-columns:minmax(90px,1.2fr) minmax(50px,1fr) 45px}.fact-row{grid-template-columns:1fr;gap:2px}.report-row{display:block}.report-footer{flex-wrap:wrap}}

@@ -20,6 +20,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from data_mode import DATA_MODE, visible_classification
 from modules.catalog import synchronize_catalog
+from modules.map_points import synchronize_map_points
 from sources.registry import public_source
 
 
@@ -82,6 +83,7 @@ def initialize() -> None:
                 connection.execute(path.read_text(encoding="utf-8"))
                 connection.execute("INSERT INTO schema_migrations(version) VALUES (%s)", (version,))
             synchronize_catalog(connection)
+            synchronize_map_points(connection)
             connection.execute(
                 """UPDATE source_refresh_runs SET state='failed',finished_at=now(),
                    message='Abgleich durch Neustart unterbrochen'
@@ -620,17 +622,25 @@ def replace_blocks(dashboard_id: str, data: list[DashboardItem], request: Reques
 
 
 @app.get("/api/map")
-def map_objects(user: User, west: float, south: float, east: float, north: float):
+def map_objects(user: User, west: float, south: float, east: float, north: float,
+                module_ids: list[str] | None = Query(None)):
     if not (-180 <= west < east <= 180 and -90 <= south < north <= 90 and east-west <= 2 and north-south <= 2):
         raise HTTPException(422, "Ungültiger Kartenausschnitt")
+    if module_ids is not None and (not 1 <= len(module_ids) <= 30 or any(not item or len(item) > 120 for item in module_ids)):
+        raise HTTPException(422, "Ungültige Kartenauswahl")
     with db() as connection:
         mode_filter = "AND NOT o.synthetic" if DATA_MODE == "real" else ("AND o.synthetic" if DATA_MODE == "synthetic" else "")
         permission_filter = "" if user["role"] == "admin" else f"AND ({module_access_sql()})"
-        parameters = (user["scope"], west, east, south, north) if user["role"] == "admin" else (user["scope"], user["id"], user["id"], west, east, south, north)
+        module_filter = "AND o.module_id = ANY(%s)" if module_ids is not None else ""
+        parameters = [user["scope"]] + ([] if user["role"] == "admin" else [user["id"], user["id"]])
+        if module_ids is not None:
+            parameters.append(module_ids)
+        parameters.extend((west, east, south, north))
         return connection.execute(
-            f"""SELECT o.id,o.label,o.longitude,o.latitude,o.detail,o.synthetic,o.category,o.status,o.source_id,o.source_at,o.module_id FROM map_objects o
+            f"""SELECT o.id,o.label,o.longitude,o.latitude,o.detail,o.synthetic,o.category,o.status,
+                      o.source_id,o.source_at,o.module_id,o.icon_key,m.title AS module_title,m.group_id FROM map_objects o
                JOIN modules m ON m.id=o.module_id
-               WHERE m.scope=%s AND 'map'=ANY(m.allowed_views) {permission_filter} {mode_filter}
+               WHERE m.scope=%s AND m.catalog_visible AND 'map'=ANY(m.allowed_views) {permission_filter} {module_filter} {mode_filter}
                AND o.longitude BETWEEN %s AND %s AND o.latitude BETWEEN %s AND %s
                ORDER BY o.id LIMIT 200""",
             parameters,

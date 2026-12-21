@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "description": "Frei erfundene Standorte im dargestellten Stadtgebiet. Keine bestätigten Anlagen oder Markierungen.",
+  "source_at": "2026-12-17T00:00:00+01:00",
+  "coordinate_reference_system": "EPSG:4326",
+  "points": [
+    {"id":"DEMO-LSA-01","topic":"lsa","title":"Beispiel-Lichtsignalanlage Nord","latitude":49.4911,"longitude":8.4379,"status":"Betrieb simuliert","detail":"Frei erfundener Standort und Betriebszustand.","icon_key":"traffic_signal"},
+    {"id":"DEMO-LSA-02","topic":"lsa","title":"Beispiel-Lichtsignalanlage Mitte","latitude":49.4796,"longitude":8.4416,"status":"Wartung simuliert","detail":"Frei erfundener Standort und Wartungshinweis.","icon_key":"traffic_signal"},
+    {"id":"DEMO-LSA-03","topic":"lsa","title":"Beispiel-Lichtsignalanlage Süd","latitude":49.4664,"longitude":8.4394,"status":"Betrieb simuliert","detail":"Frei erfundener Standort und Betriebszustand.","icon_key":"traffic_signal"},
+    {"id":"DEMO-MARK-01","topic":"markierung","title":"Beispiel-Markierung West","latitude":49.4824,"longitude":8.4209,"status":"Prüfung simuliert","detail":"Frei erfundener Standort einer Straßenmarkierung.","icon_key":"road_marking"},
+    {"id":"DEMO-MARK-02","topic":"markierung","title":"Beispiel-Markierung Mitte","latitude":49.4762,"longitude":8.4404,"status":"Erneuerung simuliert","detail":"Frei erfundener Standort einer Straßenmarkierung.","icon_key":"road_marking"},
+    {"id":"DEMO-MARK-03","topic":"markierung","title":"Beispiel-Markierung Süd","latitude":49.4679,"longitude":8.4298,"status":"Prüfung simuliert","detail":"Frei erfundener Standort einer Straßenmarkierung.","icon_key":"road_marking"}
+  ]
+}

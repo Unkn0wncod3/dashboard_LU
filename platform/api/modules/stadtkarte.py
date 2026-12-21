@@ -12,11 +12,14 @@ def create_module() -> Module:
     if data.get("synthetic") is not True:
         raise ValueError("Kartenreferenz muss synthetisch sein")
     children = tuple(
-        Submodule(f"legacy.map.{category['id']}", category["label"],
-                  "Synthetische Kartenebene aus der früheren Beispielkarte", "number",
+        Submodule(f"legacy.map.{category['id']}", f"Standorte: {category['label']}",
+                  "Synthetische Standortliste mit geografischen Beispielkoordinaten", "table",
                   "legacy-synthetic-reference",
-                  sum(marker["category"] == category["id"] for marker in data["markers"]),
-                  unit="Standorte", allowed_views=("map", "department"))
+                  {"columns": ["Standort", "Breitengrad", "Längengrad", "Status", "Beschreibung"],
+                   "rows": [[marker["title"], marker["latitude"], marker["longitude"],
+                             marker["status"], marker["description"]]
+                            for marker in data["markers"] if marker["category"] == category["id"]]},
+                  allowed_views=("map", "department"))
         for category in data["categories"]
     )
     return Module("stadtkarte", "Stadtkarte", children)

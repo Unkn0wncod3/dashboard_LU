@@ -5,6 +5,7 @@ from psycopg.types.json import Jsonb
 from sources.registry import SOURCES
 
 from .definitions import Module, Submodule, validate_catalog
+from .map_points import load_points
 from . import (lichtsignalanlagen, maengelmelder, markierung, parkscheinautomaten,
                stadtkarte, strassenbeleuchtung, verkehrsmanagement)
 
@@ -35,6 +36,7 @@ def synchronize_catalog(connection) -> None:
     existing_sources = {row["id"]: row["source_id"] for row in connection.execute(
         "SELECT id,source_id FROM modules"
     ).fetchall()}
+    point_source_at, _ = load_points()
     for group in MODULES:
         connection.execute(
             """INSERT INTO module_groups(id,title,description,scope) VALUES (%s,%s,%s,'demo')
@@ -55,8 +57,9 @@ def synchronize_catalog(connection) -> None:
             connection.execute(
                 """INSERT INTO module_values(module_id,value,source_at,synced_at,status,rule)
                    VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT(module_id) DO NOTHING""",
-                (child.id, Jsonb(child.value), SYNTHETIC_SOURCE_AT if child.value is not None else None,
-                 SYNTHETIC_SOURCE_AT if child.value is not None else None,
+                (child.id, Jsonb(child.value),
+                 point_source_at if child.id.endswith(".map_standorte") else SYNTHETIC_SOURCE_AT if child.value is not None else None,
+                 point_source_at if child.id.endswith(".map_standorte") else SYNTHETIC_SOURCE_AT if child.value is not None else None,
                  "stale" if child.value is not None else "empty", child.rule),
             )
             if child.id in existing_sources and existing_sources[child.id] != child.source_id:

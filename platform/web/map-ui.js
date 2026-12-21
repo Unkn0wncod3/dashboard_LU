@@ -12,7 +12,7 @@ const MapViews = (() => {
       record.observer.disconnect();
       record.map = L.map(element, {
         center:options.center || [49.477, 8.438], zoom:options.zoom || 13,
-        minZoom:11, maxZoom:18, zoomControl:false, scrollWheelZoom:false,
+        minZoom:11, maxZoom:18, zoomControl:false, scrollWheelZoom:options.scrollWheelZoom !== false,
         attributionControl:true, preferCanvas:true
       });
       L.tileLayer(tileUrl, {

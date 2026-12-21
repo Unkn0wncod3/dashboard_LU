@@ -190,52 +190,45 @@ async function renderReportList(container, fixedCategory = null) {
   await load();
 }
 async function renderMap(region) {
-  const panel = node("section", "panel city-map-panel"); panel.append(node("h2", "", "Stadtkarte"));
-  const layerModules = await api("/api/modules?view=map");
-  const layers = node("div", "layer-controls"); const enabled = new Set(layerModules.map(module => module.id));
-  for (const module of layerModules) { const label = node("label"); const input = node("input"); input.type = "checkbox"; input.checked = true;
-    input.addEventListener("change",() => { input.checked ? enabled.add(module.id) : enabled.delete(module.id); drawMarkers(); });
-    label.append(input,document.createTextNode(` ${module.title} (${module.value})`)); layers.append(label); }
-  panel.append(layers);
-  const frame = node("div", "map-frame osm-map");
-  frame.setAttribute("aria-label", "Interaktive OpenStreetMap-Karte von Ludwigshafen");
-  const count = node("p", "map-note", "Karte wird geladen …");
-  const detail = node("div", "map-detail", "Beispielmarker auswählen, um Details zu sehen.");
-  panel.append(frame,count,detail); region.append(panel);
-  let map, markerLayer, objects = [], requestId = 0;
-  function drawMarkers() {
-    if (!markerLayer) return;
-    markerLayer.clearLayers();
-    const visible = objects.filter(item => enabled.has(item.module_id));
-    for (const object of visible) {
-      const icon = L.divIcon({className:"osm-marker", html:'<span aria-hidden="true"></span>', iconSize:[24,24], iconAnchor:[12,12]});
-      const marker = L.marker([object.latitude,object.longitude], {icon,keyboard:true,title:object.label,alt:object.label});
-      marker.on("click",() => {
-        clear(detail); detail.append(node("strong", "", object.label));
-        detail.append(node("p", "", `${object.category} · ${object.status} · ${object.detail}`));
-        if (object.synthetic) detail.append(node("p", "muted", "Synthetischer Beispielstandort"));
-        const open=node("button", "module-open", "Kartenmodul öffnen →");
-        open.addEventListener("click",() => navigate("module",object.module_id)); detail.append(open);
-      });
-      marker.addTo(markerLayer);
-    }
-    count.textContent = `${visible.length} Beispielmarker im sichtbaren Ausschnitt`;
+  const [layerModules,groups]=await Promise.all([api("/api/modules?view=map"),api("/api/module-groups")]);
+  const groupNames=new Map(groups.map(group=>[group.id,group.title]));
+  const enabled=new Set(layerModules.map(module=>module.id));
+  const panel=node("section","panel city-map-panel");panel.append(node("h2","","Stadtkarte"),node("p","muted","Standort-Teilmodule einzeln ein- und ausblenden. Alle Beispielpunkte sind synthetisch."));
+  const controls=node("div","map-layer-toolbar");controls.append(action("Alle anzeigen",()=>{for(const module of layerModules)enabled.add(module.id);drawControls();loadVisible();}),action("Alle ausblenden",()=>{enabled.clear();drawControls();loadVisible();}));panel.append(controls);
+  const layers=node("div","map-layers");panel.append(layers);
+  const frame=node("div","map-frame osm-map");frame.setAttribute("aria-label","Interaktive Stadtkarte von Ludwigshafen; mit Mausrad oder Knöpfen zoomen");
+  const count=node("p","map-note","Karte wird geladen …");const detail=node("section","map-detail");detail.setAttribute("aria-live","polite");detail.append(node("p","muted","Punkt auf der Karte auswählen, um Details zu sehen."));
+  panel.append(frame,count,detail);region.append(panel);
+  let map,markerLayer,objects=[],requestId=0,selectedModuleId=null;
+  function drawControls(){
+    clear(layers);const byGroup=new Map();for(const module of layerModules){const items=byGroup.get(module.group_id)||[];items.push(module);byGroup.set(module.group_id,items);}
+    for(const [groupId,items] of byGroup){const group=node("section","map-layer-group");group.append(node("h3","",groupNames.get(groupId)||"Weitere Standorte"));
+      for(const module of items){const active=enabled.has(module.id),button=action(`${module.title} · ${module.value?.rows?.length??0}`,()=>{active?enabled.delete(module.id):enabled.add(module.id);drawControls();loadVisible();},"map-layer-toggle");button.setAttribute("aria-pressed",String(active));button.classList.toggle("active",active);group.append(button);}layers.append(group);}
+    if(!layerModules.length)layers.append(node("p","muted","Für dieses Konto sind keine Karten-Teilmodule freigegeben."));
   }
-  async function loadVisible() {
-    if (!map || !frame.isConnected) return;
-    const bounds = map.getBounds(); const current = ++requestId;
-    const params = new URLSearchParams({west:String(bounds.getWest()),east:String(bounds.getEast()),
-      south:String(bounds.getSouth()),north:String(bounds.getNorth())});
-    try {
-      const result = await api(`/api/map?${params}`);
-      if (current !== requestId || !frame.isConnected) return;
-      objects = result; drawMarkers();
-    } catch (error) { if (current === requestId) count.textContent = `Kartenobjekte konnten nicht geladen werden: ${error.message}`; }
+  drawControls();
+  const symbols={traffic_signal:"🚦",road_marking:"▰",abfall:"♻",beleuchtung:"✦",verkehr:"↔",gruen:"◆",haltestelle:"H"};
+  function markerIcon(object){const key=Object.hasOwn(symbols,object.icon_key)?object.icon_key:Object.hasOwn(symbols,object.category)?object.category:"standard";
+    const symbol=symbols[key]||"⌖";return L.divIcon({className:"osm-marker",html:`<span class="marker-pin marker-${key}" aria-hidden="true"><span class="marker-symbol">${symbol}</span></span>`,iconSize:[38,42],iconAnchor:[19,39]});}
+  function drawMarkers(){
+    if(!markerLayer)return;markerLayer.clearLayers();const visible=objects.filter(object=>enabled.has(object.module_id));
+    if(selectedModuleId&&!enabled.has(selectedModuleId)){selectedModuleId=null;clear(detail);detail.append(node("p","muted","Punkt auf der Karte auswählen, um Details zu sehen."));}
+    for(const object of visible){const marker=L.marker([object.latitude,object.longitude],{icon:markerIcon(object),keyboard:true,title:object.label,alt:object.label});marker.on("click",()=>{selectedModuleId=object.module_id;
+      clear(detail);detail.append(node("h3","",object.label),node("p","muted",object.module_title||object.category));
+      for(const [label,value] of [["Status",object.status],["Beschreibung",object.detail],["Koordinaten",`${Number(object.latitude).toFixed(5)}, ${Number(object.longitude).toFixed(5)}`],["Quelldaten",date(object.source_at)]]){const row=node("div","map-detail-row");row.append(node("strong","",label),node("span","",value||"Keine Angabe"));detail.append(row);}
+      if(object.synthetic)detail.append(node("p","map-synthetic","Synthetischer Beispielstandort – keine bestätigte Anlage"));
+      detail.append(action("Teilmodul öffnen →",()=>navigate("module",object.module_id),"module-open"));
+    });marker.addTo(markerLayer);}
+    count.textContent=`${visible.length} Punkte aus ${enabled.size} aktiven Teilmodulen im sichtbaren Ausschnitt${objects.length>=200?" · maximal 200 Punkte pro Ausschnitt":""}`;
   }
-  MapViews.mount(frame,{center:[49.477,8.438],zoom:13},instance => {
-    map=instance; markerLayer=L.layerGroup().addTo(map);
-    map.on("moveend",loadVisible); loadVisible();
-  });
+  async function loadVisible(){
+    const current=++requestId;if(!map||!frame.isConnected)return;if(!enabled.size){objects=[];drawMarkers();return;}
+    const bounds=map.getBounds(),params=new URLSearchParams({west:String(bounds.getWest()),east:String(bounds.getEast()),south:String(bounds.getSouth()),north:String(bounds.getNorth())});
+    for(const id of enabled)params.append("module_ids",id);
+    try{const result=await api(`/api/map?${params}`);if(current!==requestId||!frame.isConnected)return;objects=result;drawMarkers();}
+    catch(error){if(current===requestId)count.textContent=`Kartenobjekte konnten nicht geladen werden: ${error.message}`;}
+  }
+  MapViews.mount(frame,{center:[49.477,8.438],zoom:13,scrollWheelZoom:true},instance=>{map=instance;markerLayer=L.layerGroup().addTo(map);map.on("moveend",loadVisible);loadVisible();});
 }
 function labeledInput(labelText, type, form) {
   const label = node("label", "", labelText); const input = node("input"); input.type = type; label.append(input); form.append(label); return input;

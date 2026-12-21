@@ -35,8 +35,8 @@ SOURCES = {
         origin="Im Projekt hinterlegte Beispieldaten; kein bestätigter städtischer Datenbestand.",
         method="Lokale Referenzdateien für Verkehrstechnik und Stadtkarte.",
         update_mode="Keine automatische Aktualisierung.",
-        adapter="platform/api/modules/topic_reference.py; platform/api/modules/stadtkarte.py",
-        reference="platform/api/reference_data/synthetic/synthetic_departments_and_topics.json; synthetic_map_markers.json",
+        adapter="platform/api/modules/topic_reference.py; platform/api/modules/stadtkarte.py; platform/api/modules/map_points.py",
+        reference="platform/api/reference_data/synthetic/synthetic_departments_and_topics.json; synthetic_map_markers.json; synthetic_topic_map_points.json",
     ),
 }
 

@@ -39,8 +39,21 @@ class TopicReference:
         return self._submodule(f"metric.{index}", title, "text", value, source_id)
 
     def locations(self, source_id: str = SYNTHETIC_SOURCE) -> Submodule:
-        return self._submodule("locations", "Karte", "schematic",
+        return self._submodule("locations", "Schematische Standortskizze", "schematic",
                                self.topic["locations"], source_id)
+
+    def map_standorte(self) -> Submodule:
+        data = json.loads((REFERENCE_DATA / "synthetic_topic_map_points.json").read_text(encoding="utf-8"))
+        if data.get("synthetic") is not True:
+            raise ValueError("Standortreferenz muss synthetisch sein")
+        rows = [[point["title"], point["latitude"], point["longitude"], point["status"], point["detail"]]
+                for point in data["points"] if point["topic"] == self.topic["id"]]
+        return Submodule(f"{self.prefix}.map_standorte", "Beispielstandorte auf der Stadtkarte",
+                         "Frei erfundene Standorte mit geografischen Beispielkoordinaten; keine bestätigten Anlagen.",
+                         "table", SYNTHETIC_SOURCE,
+                         {"columns": ["Standort", "Breitengrad", "Längengrad", "Status", "Beschreibung"], "rows": rows},
+                         allowed_views=("map", "department"),
+                         rule="Synthetische Standortreferenz; keine realen Anlagen")
 
     def series(self, source_id: str = SYNTHETIC_SOURCE) -> Submodule:
         value = self.topic["series"]
