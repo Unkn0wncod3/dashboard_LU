@@ -65,54 +65,91 @@ async function renderOverview(region){
 }
 async function renderDepartmentPage(id,region){const [departments,dashboards]=await Promise.all([api("/api/departments"),api("/api/dashboards")]);const department=departments.find(item=>item.id===id);if(!department)throw new Error("Abteilung nicht gefunden");$("#page-title").textContent=department.title;region.append(action("← Übersicht",()=>navigate("overview")));const grid=node("div","grid section-space");for(const dashboard of dashboards.filter(item=>item.department_ids.includes(id))){const card=node("article","panel directory-card");card.append(node("h2","",dashboard.title),action("Öffnen →",()=>navigate("dashboard",dashboard.id),"module-open"));grid.append(card);}if(!grid.children.length)grid.append(node("p","panel","Hier gibt es noch kein Dashboard."));region.append(grid);}
 function blockKey(item){return item.group_id?`g:${item.group_id}`:`m:${item.module_id}`;}
-function createBlock(block){
+function resizePlacement(blocks,active,width,height){
+  const placed=[{id:active.id,x:active.x,y:active.y,width,height}],positions=new Map([[active.id,{x:active.x,y:active.y}]]);
+  const overlaps=(left,right)=>left.x<right.x+right.width&&right.x<left.x+left.width&&left.y<right.y+right.height&&right.y<left.y+left.height;
+  for(const block of blocks.filter(item=>!item.hidden&&item.id!==active.id).sort((a,b)=>a.y-b.y||a.x-b.x)){
+    let y=block.y,candidate={x:block.x,y,width:block.width,height:block.height};
+    while(placed.some(item=>overlaps(candidate,item))){candidate.y=++y;if(y+block.height>1000)return null;}
+    positions.set(block.id,{x:block.x,y});placed.push(candidate);
+  }
+  return positions;
+}
+function createBlock(block,range){
   const wrap=node("section","dashboard-tile");wrap.dataset.id=block.id;
-  wrap.style.gridColumn=`span ${Math.min(block.width,innerWidth<1050?2:4)}`;
-  wrap.style.gridRow=`span ${block.height}`;
-  wrap.append(metricCard(block.submodules[0]));
+  wrap.style.gridColumn=`${block.x+1} / span ${block.width}`;
+  wrap.style.gridRow=`${block.y+1} / span ${block.height}`;
+  const module=block.submodules[0];
+  const datedSeries=module.value_type==="series"&&!module.date_filter_applied&&Array.isArray(module.value)&&module.value.every(item=>/^\d{4}-\d{2}-\d{2}$/.test(String(item.label)));
+  const value=datedSeries?module.value.filter(item=>(!range.from_date||item.label>=range.from_date)&&(!range.to_date||item.label<=range.to_date)):module.value;
+  wrap.append(metricCard(datedSeries?{...module,value}:module,"metric",false,range));
   return wrap;
 }
 async function renderDashboardPage(id,region){
   if(!id)throw new Error("Dashboard nicht gefunden");
-  const dashboard=await api(`/api/dashboards/${encodeURIComponent(id)}`);
+  const endpoint=`/api/dashboards/${encodeURIComponent(id)}`;
+  const localDate=value=>`${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,"0")}-${String(value.getDate()).padStart(2,"0")}`;
+  const today=new Date(),start=new Date(today);start.setDate(start.getDate()-29);
+  const range={from_date:localDate(start),to_date:localDate(today)};
+  let dashboard=await api(`${endpoint}?${new URLSearchParams(range)}`),blocks=dashboard.blocks;
   $("#page-title").textContent=dashboard.title;
   region.append(action("← Übersicht",()=>navigate("overview")));
-  const grid=node("div","dashboard-grid");region.append(grid);
-  const blocks=[...dashboard.blocks];let dragged=null;
-  async function save(){await api(`/api/dashboards/${encodeURIComponent(id)}/layout`,{method:"PUT",body:JSON.stringify(blocks.map((block,position)=>({block_id:block.block_id,module_id:block.module_id,position,width:block.width,height:block.height})))});}
-  function move(block,offset){const from=blocks.findIndex(item=>item.id===block.id),to=Math.max(0,Math.min(blocks.length-1,from+offset));if(from===to)return;blocks.splice(to,0,blocks.splice(from,1)[0]);draw();save().catch(error=>message(error.message));}
+  const period=node("section","panel dashboard-period section-space"),periodTitle=node("h2","","Zeitraum"),from=node("input"),to=node("input"),filter=action("Anwenden",loadRange,"primary"),last14=action("Letzte 14 Tage",async()=>{const end=new Date(),begin=new Date(end);begin.setDate(begin.getDate()-13);from.value=localDate(begin);to.value=localDate(end);await loadRange();}),reset=action("Gesamter Zeitraum",async()=>{from.value="";to.value="";await loadRange();});
+  from.type=to.type="date";from.setAttribute("aria-label","Von Datum");to.setAttribute("aria-label","Bis Datum");
+  from.value=range.from_date;to.value=range.to_date;
+  const fromLabel=node("label","","Von"),toLabel=node("label","","Bis");fromLabel.append(from);toLabel.append(to);
+  period.append(periodTitle,fromLabel,toLabel,filter,last14,reset,node("p","muted","Der Zeitraum filtert Mängelmelder-Kennzahlen und datierte Zeitreihen. Module ohne Zeitraum bleiben unverändert."));region.append(period);
+  const hiddenBar=node("div","dashboard-hidden section-space"),grid=node("div","dashboard-grid");region.append(hiddenBar,grid);
+  async function loadRange(){
+    if(from.value&&to.value&&from.value>to.value)throw new Error("Der Beginn muss vor dem Ende liegen.");
+    range.from_date=from.value;range.to_date=to.value;
+    const params=new URLSearchParams();if(range.from_date)params.set("from_date",range.from_date);if(range.to_date)params.set("to_date",range.to_date);
+    dashboard=await api(endpoint+(params.size?`?${params}`:""));blocks=dashboard.blocks;draw();
+  }
+  async function save(){await api(`${endpoint}/layout`,{method:"PUT",body:JSON.stringify(blocks.map((block,position)=>({block_id:block.block_id,module_id:block.module_id,position,width:block.width,height:block.height,x:block.x,y:block.y})))});}
+  function canPlace(block,x,y,width=block.width,height=block.height){
+    if(x<0||y<0||x+width>4||y+height>1000)return false;
+    return blocks.every(other=>other.hidden||other.id===block.id||x+width<=other.x||other.x+other.width<=x||y+height<=other.y||other.y+other.height<=y);
+  }
+  function cellAt(event){const rect=grid.getBoundingClientRect(),step=(rect.width+12)/4;return [Math.max(0,Math.min(3,Math.floor((event.clientX-rect.left)/step))),Math.max(0,Math.floor((event.clientY-rect.top)/108))];}
   function draw(){
-    clear(grid);
-    for(const block of blocks){
-      const element=createBlock(block);
+    clear(grid);clear(hiddenBar);
+    const hidden=blocks.filter(block=>block.hidden);
+    if(hidden.length){hiddenBar.append(node("strong","","Für mich ausgeblendet:"));for(const block of hidden)hiddenBar.append(action(`${block.title} einblenden`,async()=>{await api(`${endpoint}/personal-visibility`,{method:"PUT",body:JSON.stringify({block_id:block.block_id,module_id:block.module_id,hidden:false})});await loadRange();}));}
+    hiddenBar.hidden=!hidden.length;
+    for(const block of blocks.filter(item=>!item.hidden)){
+      const element=createBlock(block,range),hide=action("Ausblenden",async()=>{await api(`${endpoint}/personal-visibility`,{method:"PUT",body:JSON.stringify({block_id:block.block_id,module_id:block.module_id,hidden:true})});block.hidden=true;draw();},"tile-hide");
+      const minHeight=["table","series","distribution","schematic","reports"].includes(block.submodules[0].value_type)?2:1;
+      hide.setAttribute("aria-label",`${block.title} nur für mich ausblenden`);element.append(hide);
       if(can("dashboard_layout")){
-        const moveHandle=node("button","move-handle","⠿");moveHandle.type="button";moveHandle.draggable=true;
-        moveHandle.title="Feld verschieben";moveHandle.setAttribute("aria-label",`${block.title} verschieben`);
-        moveHandle.addEventListener("dragstart",event=>{dragged=block.id;event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",block.id);element.classList.add("dragging");});
-        moveHandle.addEventListener("dragend",()=>{dragged=null;element.classList.remove("dragging");});
-        moveHandle.addEventListener("keydown",event=>{if(event.key==="ArrowLeft"||event.key==="ArrowUp"){event.preventDefault();move(block,-1);}if(event.key==="ArrowRight"||event.key==="ArrowDown"){event.preventDefault();move(block,1);}});
-        element.addEventListener("dragover",event=>{if(dragged&&dragged!==block.id){event.preventDefault();element.classList.add("drop-target");}});
-        element.addEventListener("dragleave",()=>element.classList.remove("drop-target"));
-        element.addEventListener("drop",event=>{event.preventDefault();element.classList.remove("drop-target");const from=blocks.findIndex(item=>item.id===dragged),to=blocks.findIndex(item=>item.id===block.id);if(from<0||to<0)return;blocks.splice(to,0,blocks.splice(from,1)[0]);dragged=null;draw();save().catch(error=>message(error.message));});
-        const resizeHandle=node("button","resize-handle","↘");resizeHandle.type="button";resizeHandle.title="Feldgröße im Raster ziehen";resizeHandle.setAttribute("aria-label",`${block.title} vergrößern oder verkleinern`);
+        const moveHandle=node("button","move-handle","⠿");moveHandle.type="button";moveHandle.title="Im Raster verschieben";moveHandle.setAttribute("aria-label",`${block.title} im Raster verschieben`);
+        moveHandle.addEventListener("pointerdown",event=>{
+          event.preventDefault();moveHandle.setPointerCapture(event.pointerId);element.classList.add("dragging");
+          const preview=node("div","grid-preview");grid.append(preview);let target=null;
+          moveHandle.onpointermove=next=>{const [x,y]=cellAt(next),valid=canPlace(block,x,y),columnWidth=(grid.clientWidth-36)/4;target=valid?[x,y]:null;preview.classList.toggle("invalid",!valid);preview.style.left=`${x*(columnWidth+12)}px`;preview.style.top=`${y*108}px`;preview.style.width=`${block.width*columnWidth+(block.width-1)*12}px`;preview.style.height=`${block.height*96+(block.height-1)*12}px`;};
+          const finish=next=>{moveHandle.onpointermove=moveHandle.onpointerup=moveHandle.onpointercancel=null;preview.remove();element.classList.remove("dragging");if(next.type==="pointercancel"||!target)return;[block.x,block.y]=target;draw();save().catch(error=>message(error.message));};
+          moveHandle.onpointerup=finish;moveHandle.onpointercancel=finish;
+        });
+        moveHandle.addEventListener("keydown",event=>{const deltas={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(!deltas[event.key])return;event.preventDefault();const [dx,dy]=deltas[event.key],x=block.x+dx,y=block.y+dy;if(canPlace(block,x,y)){block.x=x;block.y=y;draw();save().catch(error=>message(error.message));}});
+        const resizeHandle=node("button","resize-handle","↘");resizeHandle.type="button";resizeHandle.title="Im Raster vergrößern oder verkleinern";resizeHandle.setAttribute("aria-label",`${block.title} im Raster vergrößern oder verkleinern`);
         resizeHandle.addEventListener("pointerdown",event=>{
-          event.preventDefault();event.stopPropagation();const startX=event.clientX,startY=event.clientY,startWidth=block.width,startHeight=block.height;
-          resizeHandle.setPointerCapture(event.pointerId);element.classList.add("resizing");
-          const columns=innerWidth<720?1:innerWidth<1050?2:4;
-          const columnStep=(grid.clientWidth+12)/columns,rowStep=108;
+          event.preventDefault();resizeHandle.setPointerCapture(event.pointerId);element.classList.add("resizing");
+          const startX=event.clientX,startY=event.clientY,oldWidth=block.width,oldHeight=block.height;let width=oldWidth,height=oldHeight,positions=null;
           resizeHandle.onpointermove=next=>{
-            block.width=Math.max(1,Math.min(4,startWidth+Math.round((next.clientX-startX)/columnStep)));
-            block.height=Math.max(1,Math.min(4,startHeight+Math.round((next.clientY-startY)/rowStep)));
-            element.style.gridColumn=`span ${Math.min(block.width,columns)}`;element.style.gridRow=`span ${block.height}`;
+            const nextWidth=Math.max(1,Math.min(4-block.x,oldWidth+Math.round((next.clientX-startX)/((grid.clientWidth+12)/4)))),nextHeight=Math.max(minHeight,Math.min(8,oldHeight+Math.round((next.clientY-startY)/108)));
+            const candidate=resizePlacement(blocks,block,nextWidth,nextHeight);if(!candidate)return;
+            width=nextWidth;height=nextHeight;positions=candidate;
+            for(const tile of grid.querySelectorAll(".dashboard-tile")){const item=blocks.find(entry=>entry.id===tile.dataset.id),position=candidate.get(item.id);tile.style.gridColumn=`${position.x+1} / span ${item.id===block.id?width:item.width}`;tile.style.gridRow=`${position.y+1} / span ${item.id===block.id?height:item.height}`;}
           };
-          const finish=()=>{resizeHandle.onpointermove=null;resizeHandle.onpointerup=null;resizeHandle.onpointercancel=null;element.classList.remove("resizing");if(block.width!==startWidth||block.height!==startHeight)save().catch(error=>message(error.message));};
+          const finish=next=>{resizeHandle.onpointermove=resizeHandle.onpointerup=resizeHandle.onpointercancel=null;element.classList.remove("resizing");if(next.type==="pointercancel"){draw();return;}if(positions&&(width!==oldWidth||height!==oldHeight)){block.width=width;block.height=height;for(const item of blocks){const position=positions.get(item.id);if(position){item.x=position.x;item.y=position.y;}}draw();save().catch(error=>message(error.message));}};
           resizeHandle.onpointerup=finish;resizeHandle.onpointercancel=finish;
         });
-        resizeHandle.addEventListener("keydown",event=>{if(event.key.startsWith("Arrow")){event.preventDefault();if(event.key==="ArrowRight")block.width=Math.min(4,block.width+1);if(event.key==="ArrowLeft")block.width=Math.max(1,block.width-1);if(event.key==="ArrowDown")block.height=Math.min(4,block.height+1);if(event.key==="ArrowUp")block.height=Math.max(1,block.height-1);draw();save().catch(error=>message(error.message));}});
+        resizeHandle.addEventListener("keydown",event=>{const deltas={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(!deltas[event.key])return;event.preventDefault();const [dw,dh]=deltas[event.key],width=block.width+dw,height=block.height+dh;if(width<1||width>4-block.x||height<minHeight||height>8)return;const positions=resizePlacement(blocks,block,width,height);if(!positions)return;block.width=width;block.height=height;for(const item of blocks){const position=positions.get(item.id);if(position){item.x=position.x;item.y=position.y;}}draw();save().catch(error=>message(error.message));});
         element.append(moveHandle,resizeHandle);
       }
       grid.append(element);
     }
+    if(!grid.children.length)grid.append(node("p","muted","Alle Felder sind für dich ausgeblendet."));
   }
   draw();
 }

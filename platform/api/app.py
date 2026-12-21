@@ -290,9 +290,14 @@ def visible_blocks(connection, dashboard_row: dict, user: dict) -> list[dict]:
         (dashboard_row["id"],),
     ).fetchall()
     saved = {(item["block_id"], item["module_id"]): item for item in connection.execute(
-        """SELECT l.block_id,l.module_id,l.position,l.width,l.height FROM user_dashboard_layout l
+        """SELECT l.block_id,l.module_id,l.position,l.width,l.height,l.grid_x,l.grid_y FROM user_dashboard_layout l
            JOIN dashboard_blocks b ON b.id=l.block_id WHERE b.dashboard_id=%s AND l.user_id=%s""",
         (dashboard_row["id"], user["id"]),
+    ).fetchall()}
+    hidden = {(item["block_id"], item["module_id"]) for item in connection.execute(
+        """SELECT h.block_id,h.module_id FROM user_dashboard_hidden h
+           JOIN dashboard_blocks b ON b.id=h.block_id
+           WHERE b.dashboard_id=%s AND h.user_id=%s""", (dashboard_row["id"], user["id"]),
     ).fetchall()}
     result: list[dict] = []
     for row in rows:
@@ -306,17 +311,89 @@ def visible_blocks(connection, dashboard_row: dict, user: dict) -> list[dict]:
                            "title": child["title"], "submodules": [child],
                            "position": layout["position"] if layout else len(result),
                            "width": layout["width"] if layout else default_width,
-                           "height": layout["height"] if layout else default_height})
-    return sorted(result, key=lambda item: (item["position"], item["id"]))
+                           "height": layout["height"] if layout else default_height,
+                           "x": layout["grid_x"] if layout else None,
+                           "y": layout["grid_y"] if layout else None,
+                           "hidden": (row["id"], child["id"]) in hidden})
+    ordered = sorted(result, key=lambda item: (item["position"], item["id"]))
+    occupied: set[tuple[int, int]] = set()
+    for block in ordered:
+        width, height = block["width"], block["height"]
+        def fits(x: int, y: int) -> bool:
+            return x + width <= 4 and all((column, row) not in occupied
+                                          for column in range(x, x + width)
+                                          for row in range(y, y + height))
+        x, y = block["x"], block["y"]
+        if x is None or y is None or not fits(x, y):
+            x, y = next((column, row) for row in range(1001) for column in range(4) if fits(column, row))
+        block["x"], block["y"] = x, y
+        if not block["hidden"]:
+            occupied.update((column, row) for column in range(x, x + width) for row in range(y, y + height))
+    return ordered
+
+
+def filtered_maengel_values(connection, from_date: date | None, to_date: date | None) -> dict[str, object]:
+    predicates = []
+    params: list[date] = []
+    if from_date:
+        predicates.append("reported_on >= %s")
+        params.append(from_date)
+    if to_date:
+        predicates.append("reported_on <= %s")
+        params.append(to_date)
+    where = " WHERE " + " AND ".join(predicates) if predicates else ""
+    daily = connection.execute(
+        "SELECT reported_on AS day,count(*) AS count FROM legacy_reports" + where + " GROUP BY reported_on ORDER BY reported_on", params,
+    ).fetchall()
+    statuses = {row["status"]: row["count"] for row in connection.execute(
+        "SELECT status,count(*) AS count FROM legacy_reports" + where + " GROUP BY status", params,
+    ).fetchall()}
+    categories = sorted(connection.execute(
+        "SELECT category,count(*) AS count FROM legacy_reports" + where + " GROUP BY category", params,
+    ).fetchall(), key=lambda row: (-row["count"], row["category"]))
+    total = sum(row["count"] for row in daily)
+    first, last = (daily[0]["day"], daily[-1]["day"]) if daily else (None, None)
+    weekdays = [0] * 7
+    for row in daily:
+        weekdays[row["day"].weekday()] += row["count"]
+    values: dict[str, object] = {
+        "total": total, "resolved": statuses.get("Gelöst", 0),
+        "active": statuses.get("Offen", 0) + statuses.get("In Bearbeitung", 0),
+        "recent": sum(row["count"] for row in daily if last and row["day"] >= last - timedelta(days=6)),
+        "top_category": categories[0]["category"] if categories else None,
+        "category_count": len(categories),
+        "daily_average": round(total / ((last - first).days + 1), 1) if first and last else 0,
+        "data_as_of": last.isoformat() if last else None,
+        "in_progress": statuses.get("In Bearbeitung", 0), "open": statuses.get("Offen", 0),
+        "first_date": first.isoformat() if first else None,
+        "summary_consistency": "Zeitraum gefiltert",
+        "timeline": [{"label": row["day"].isoformat(), "value": row["count"]} for row in daily],
+        "status_distribution": [{"label": key, "value": statuses.get(key, 0)} for key in ("Gelöst", "In Bearbeitung", "Offen")],
+        "category_counts": [{"label": row["category"], "value": row["count"]} for row in categories],
+        "weekday_counts": [{"label": name, "value": weekdays[index]} for index, name in enumerate(("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"))],
+        "reports": {"count": total},
+    }
+    values.update({"category." + hashlib.sha256(row["category"].encode("utf-8")).hexdigest()[:16]: row["count"]
+                   for row in categories})
+    return values
 
 
 @app.get("/api/dashboards/{dashboard_id}")
-def dashboard(dashboard_id: str, user: User):
+def dashboard(dashboard_id: str, user: User, from_date: date | None = None, to_date: date | None = None):
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(422, "Zeitraum ungültig")
     with db() as connection:
         row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
         if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
             raise HTTPException(404, "Dashboard nicht gefunden")
         blocks = visible_blocks(connection, row, user)
+        if (from_date or to_date) and any(block["module_id"].startswith("legacy.maengel.") for block in blocks):
+            filtered = filtered_maengel_values(connection, from_date, to_date)
+            for block in blocks:
+                if block["module_id"].startswith("legacy.maengel."):
+                    key = block["module_id"].removeprefix("legacy.maengel.")
+                    value = filtered[key] if key in filtered else 0 if key.startswith("category.") else block["submodules"][0]["value"]
+                    block["submodules"][0] = {**block["submodules"][0], "value": value, "date_filter_applied": key in filtered or key.startswith("category.")}
         selections = connection.execute(
             "SELECT group_id,module_id FROM dashboard_blocks WHERE dashboard_id=%s ORDER BY position,id",
             (dashboard_id,),
@@ -534,7 +611,9 @@ class LayoutItem(BaseModel):
     module_id: str = Field(min_length=1, max_length=120)
     position: int = Field(ge=0, le=10_000)
     width: int = Field(ge=1, le=4)
-    height: int = Field(ge=1, le=4)
+    height: int = Field(ge=1, le=8)
+    x: int = Field(ge=0, le=3)
+    y: int = Field(ge=0, le=1000)
 
 
 @app.put("/api/dashboards/{dashboard_id}/layout")
@@ -547,13 +626,54 @@ def save_layout(dashboard_id: str, data: list[LayoutItem], request: Request, use
         row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
         if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
             raise HTTPException(404, "Dashboard nicht gefunden")
-        allowed = {(block["block_id"], block["module_id"]) for block in visible_blocks(connection, row, user)}
+        blocks = visible_blocks(connection, row, user)
+        allowed = {(block["block_id"], block["module_id"]) for block in blocks}
         if len(data) != len(allowed) or {(item.block_id, item.module_id) for item in data} != allowed or len({item.position for item in data}) != len(data):
             raise HTTPException(422, "Layout passt nicht zum Dashboard")
+        hidden = {(block["block_id"], block["module_id"]) for block in blocks if block["hidden"]}
+        occupied: set[tuple[int, int]] = set()
         for item in data:
-            connection.execute("""INSERT INTO user_dashboard_layout(user_id,block_id,module_id,position,width,height) VALUES (%s,%s,%s,%s,%s,%s)
-               ON CONFLICT(user_id,block_id,module_id) DO UPDATE SET position=EXCLUDED.position,width=EXCLUDED.width,height=EXCLUDED.height""",
-               (user["id"], item.block_id, item.module_id, item.position, item.width, item.height))
+            if item.x + item.width > 4:
+                raise HTTPException(422, "Feld ragt aus dem Raster")
+            if (item.block_id, item.module_id) in hidden:
+                continue
+            cells = {(x, y) for x in range(item.x, item.x + item.width)
+                     for y in range(item.y, item.y + item.height)}
+            if cells & occupied:
+                raise HTTPException(422, "Felder dürfen sich nicht überlappen")
+            occupied.update(cells)
+        for item in data:
+            connection.execute("""INSERT INTO user_dashboard_layout(user_id,block_id,module_id,position,width,height,grid_x,grid_y)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+               ON CONFLICT(user_id,block_id,module_id) DO UPDATE SET position=EXCLUDED.position,width=EXCLUDED.width,
+                   height=EXCLUDED.height,grid_x=EXCLUDED.grid_x,grid_y=EXCLUDED.grid_y""",
+               (user["id"], item.block_id, item.module_id, item.position, item.width, item.height, item.x, item.y))
+    return {"status": "ok"}
+
+
+class PersonalVisibilityInput(BaseModel):
+    block_id: int
+    module_id: str = Field(min_length=1, max_length=120)
+    hidden: bool
+
+
+@app.put("/api/dashboards/{dashboard_id}/personal-visibility")
+def set_personal_visibility(dashboard_id: str, data: PersonalVisibilityInput, request: Request, user: User):
+    require_csrf(request, user)
+    with db() as connection:
+        row = connection.execute("SELECT * FROM dashboards WHERE id=%s", (dashboard_id,)).fetchone()
+        if not row or not allowed_dashboard(row, user) or not dashboard_permission(connection, dashboard_id, user):
+            raise HTTPException(404, "Dashboard nicht gefunden")
+        if (data.block_id, data.module_id) not in {
+            (block["block_id"], block["module_id"]) for block in visible_blocks(connection, row, user)
+        }:
+            raise HTTPException(404, "Feld nicht gefunden")
+        if data.hidden:
+            connection.execute("""INSERT INTO user_dashboard_hidden(user_id,block_id,module_id)
+               VALUES (%s,%s,%s) ON CONFLICT DO NOTHING""", (user["id"], data.block_id, data.module_id))
+        else:
+            connection.execute("""DELETE FROM user_dashboard_hidden WHERE user_id=%s AND block_id=%s AND module_id=%s""",
+                               (user["id"], data.block_id, data.module_id))
     return {"status": "ok"}
 
 

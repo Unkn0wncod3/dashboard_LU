@@ -119,7 +119,7 @@ detail = call(admin, path)[1]
 assert len(detail["selected_items"]) == 2 and len(detail["blocks"]) == 9
 assert sum(block["group_id"] == "lichtsignalanlagen" for block in detail["blocks"]) == 8
 layout = [{"block_id": block["block_id"], "module_id": block["module_id"], "position": len(detail["blocks"]) - index - 1,
-           "width": 2, "height": 4 if index == 0 else 2} for index, block in enumerate(detail["blocks"])]
+           "width": 2, "height": 4 if index == 0 else 2, "x": (index % 2) * 2, "y": (index // 2) * 4} for index, block in enumerate(detail["blocks"])]
 assert call(admin, path + "/layout", layout, me["csrf"], "PUT")[0] == 200
 updated = call(admin, path)[1]["blocks"]
 assert updated[0]["module_id"] == layout[-1]["module_id"]
